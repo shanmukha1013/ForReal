@@ -7,7 +7,8 @@ import useNotificationStore from '@/store/useNotificationStore';
 import { useSocketEvent, usePageTitle } from '@/hooks';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { notificationsQuery } from '@/lib/queries';
-import { Avatar, Button, EmptyState, ErrorState, Handoff, PageHeader, RowSkeletons } from '@/components/ui';
+import { Avatar, Button, EmptyState, ErrorState, Handoff, RowSkeletons } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { describeNotification } from '@/lib/notifications';
 import { timeAgo } from '@/lib/format';
 
@@ -68,18 +69,16 @@ export default function Notifications() {
   };
 
   return (
-    <div>
-      <PageHeader
-        title="Notifications"
-        description="Replies, endorsements, follows and debate results."
-        actions={unread > 0 && (
-          <Button variant="secondary" size="sm" onClick={markAll}>
-            <CheckCheck size={17} strokeWidth={2.25} aria-hidden="true" /> Mark all as read
-          </Button>
-        )}
-      />
-
-      <Handoff isLoading={first.status === 'loading'} label="Loading notifications" skeleton={<RowSkeletons count={5} />}>
+    <Page
+      title="Notifications"
+      description="Replies, endorsements, follows and debate results."
+      actions={unread > 0 && (
+        <button type="button" className="action" onClick={markAll}>
+          <CheckCheck size={17} strokeWidth={2.25} aria-hidden="true" /> Mark all as read
+        </button>
+      )}
+    >
+      <Handoff isLoading={first.status === 'loading'} label="Loading notifications" skeleton={<div className="panel-first"><RowSkeletons count={5} isPanel /></div>}>
         {first.status === 'error' ? (
           <ErrorState title="Your notifications didn’t load" message={first.error?.message} onRetry={first.retry} />
         ) : items.length === 0 ? (
@@ -87,7 +86,7 @@ export default function Notifications() {
             When somebody replies to your argument, endorses it or follows you, you’ll see it here.
           </EmptyState>
         ) : (
-          <ul className="-mx-4 -mt-4 divide-y divide-line border-b border-line">
+          <ul className="panel panel-first">
             {items.map((n) => {
               const { text, link } = describeNotification(n);
               return (
@@ -116,6 +115,6 @@ export default function Notifications() {
           <Button variant="secondary" onClick={loadOlder} isLoading={rest.status === 'loading'} loadingLabel="Loading">Load older</Button>
         </div>
       )}
-    </div>
+    </Page>
   );
 }

@@ -23,7 +23,7 @@ export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, on
 
   return (
     <article
-      className={`flex gap-3 px-4 pb-1 pt-3 [content-visibility:auto] [contain-intrinsic-size:auto_120px] ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
+      className={`flex gap-3 px-4 pt-3 ${commentsOpen ? 'pb-4' : 'pb-1'} [content-visibility:auto] [contain-intrinsic-size:auto_120px] ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
       aria-busy={talk.isOptimistic || undefined}
     >
       {/* The name next to it is the same link. */}

@@ -13,8 +13,8 @@ export const DebateStarter = ({ onStart }) => {
   const ideas = Array.from({ length: SHOWN }, (_, i) => DEBATE_STARTERS[(offset + i) % DEBATE_STARTERS.length]);
 
   return (
-    <section className="on-primary mb-4 rounded-card bg-primary p-4 text-background" aria-labelledby="starter-title">
-      <h2 id="starter-title" className="text-[1.3rem] !text-background">What should people argue about today?</h2>
+    <section className="on-primary rounded-card bg-primary p-4 text-background" aria-labelledby="starter-title">
+      <h2 id="starter-title" className="text-[1.25rem] !text-background">What should people argue about today?</h2>
       <form
         className="mt-3 flex items-center gap-2 rounded-control bg-background p-1"
         onSubmit={(e) => {
@@ -31,15 +31,15 @@ export const DebateStarter = ({ onStart }) => {
           maxLength={200}
           placeholder="Ask one clear question"
           autoComplete="off"
-          className="h-9 min-w-0 flex-1 bg-transparent px-2.5 pointer-coarse:h-11 text-text focus-visible:outline-none"
+          className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-text focus-visible:outline-none pointer-coarse:h-11"
         />
-        <button type="submit" className="flex h-9 shrink-0 items-center gap-1.5 rounded-[0.45rem] bg-primary px-3.5 text-[0.9375rem] font-semibold pointer-coarse:h-11 text-background transition-colors hover:bg-primary-hover">
+        <button type="submit" className="flex h-9 shrink-0 items-center gap-1.5 rounded-[0.45rem] bg-primary px-3.5 text-[0.9375rem] font-semibold text-background transition-colors hover:bg-primary-hover pointer-coarse:h-11">
           <span className="max-sm:sr-only">Open it</span> <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
         </button>
       </form>
       <div className="mt-2 flex items-center justify-between gap-3">
         <p className="text-sm text-background/85">No question yet? Borrow one of these.</p>
-        <button type="button" onClick={() => setOffset((n) => (n + SHOWN) % DEBATE_STARTERS.length)} className="action !text-ivory hover:!bg-background/10" aria-label="Show other ideas">
+        <button type="button" onClick={() => setOffset((n) => (n + SHOWN) % DEBATE_STARTERS.length)} className="action -mr-2.5 !text-ivory hover:!bg-background/10" aria-label="Show other ideas">
           <Shuffle size={16} aria-hidden="true" /> More ideas
         </button>
       </div>

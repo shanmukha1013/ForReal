@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { Avatar, CountdownTimer, Mark, Skeleton, VoteBar } from '@/components/ui';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
@@ -10,9 +10,9 @@ import { HOUSE_RULES, MARKS } from '@/lib/marks';
 import { contactsQuery, debateListQuery, prefetchDebate } from '@/lib/queries';
 
 const Block = ({ title, link, children }) => (
-  <section className="rounded-card border border-line px-4 py-3">
+  <section className="card p-4">
     <div className="flex items-baseline justify-between gap-3">
-      <h2 className="text-[1.25rem] font-extrabold">{title}</h2>
+      <h2 className="text-[1.125rem]">{title}</h2>
       {link}
     </div>
     {children}
@@ -71,7 +71,7 @@ const People = () => {
                 <span className="block truncate leading-tight text-muted">{presence[person._id]?.isOnline ? 'online' : `@${person.username}`}</span>
               </span>
             </Link>
-            <button type="button" onClick={() => navigate(`/messages?user=${person._id}`)} className="icon-button" aria-label={`Message ${displayName(person)}`} title="Message">
+            <button type="button" onClick={() => navigate(`/messages?user=${person._id}`)} className="icon-button -mr-2.5" aria-label={`Message ${displayName(person)}`} title="Message">
               <MessageCircle size={20} aria-hidden="true" />
             </button>
           </li>
@@ -81,32 +81,26 @@ const People = () => {
   );
 };
 
-// Scrolls with the page and rests against whichever edge it reaches, so a
-// tall rail is readable to the end without a scrollbar of its own.
-const useRestingRail = () => {
+// .page-aside needs the column's height to know which edge it rests against.
+const useMeasuredHeight = () => {
   const ref = useRef(null);
   useLayoutEffect(() => {
-    const rail = ref.current;
-    const update = () => {
-      rail.style.top = `${Math.min(0, window.innerHeight - rail.offsetHeight)}px`;
-    };
+    const el = ref.current;
+    const update = () => el.style.setProperty('--aside-height', `${el.offsetHeight}px`);
     update();
     const observer = new ResizeObserver(update);
-    observer.observe(rail);
-    window.addEventListener('resize', update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', update);
-    };
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
   return ref;
 };
 
-export const RightRail = ({ pathname }) => {
+export const RightRail = () => {
+  const { pathname } = useLocation();
   const reducedMotion = useReducedMotion();
-  const railRef = useRestingRail();
+  const railRef = useMeasuredHeight();
   return (
-    <aside ref={railRef} className="sticky top-0 hidden min-w-0 max-w-[24.5rem] flex-1 space-y-4 self-start py-3 pl-6 pr-1 lg:block" aria-label="More on ForReal">
+    <section ref={railRef} className="page-aside hidden min-w-0 space-y-(--page-gap) self-start xl:block" aria-label="More on ForReal">
       {pathname !== '/debates' && <OpenDebates />}
       <People />
       <Block title="What the marks mean">
@@ -130,6 +124,6 @@ export const RightRail = ({ pathname }) => {
           <a href="https://github.com/shanmukha1013/ForReal" target="_blank" rel="noopener noreferrer" className="link">Source code</a>
         </p>
       </Block>
-    </aside>
+    </section>
   );
 };

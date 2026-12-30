@@ -10,6 +10,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import {
   ArgumentSkeletons, Avatar, Button, CopyButton, CountdownTimer, EmptyState, ErrorState, Handoff, Mark, Menu, Skeleton, StatusBadge, Tabs,
 } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { RichText } from '@/components/feed/TalkContent';
 import { VotePanel } from '@/features/debates/VotePanel';
 import { VerdictPanel } from '@/features/debates/VerdictPanel';
@@ -48,8 +49,7 @@ const adjustPulse = (pulse, comment, delta) => {
 
 const DebateSkeleton = () => (
   <div>
-    <Skeleton className="h-5 w-28" />
-    <div className="mt-6 flex gap-3"><Skeleton className="h-6 w-14" /><Skeleton className="h-6 w-24" /></div>
+    <div className="flex gap-3"><Skeleton className="h-6 w-14" /><Skeleton className="h-6 w-24" /></div>
     <Skeleton className="mt-4 h-10 w-4/5 sm:h-12" />
     <Skeleton className="mt-5 h-4 w-3/5" />
     <Skeleton className="mt-2.5 h-4 w-1/2" />
@@ -275,9 +275,24 @@ export default function DebateView() {
     [args, filter.sort, isComplete]
   );
 
+  const isCreator = sameId(user?._id, debate?.creator?._id);
+  const inFrame = (content, actions) => (
+    <Page
+      aside={false}
+      leading={(
+        <Link to="/debates" className="action -ml-2.5">
+          <ArrowLeft size={17} strokeWidth={2.25} aria-hidden="true" /> All debates
+        </Link>
+      )}
+      actions={actions}
+    >
+      {content}
+    </Page>
+  );
+
   if (loadError) {
     const isGone = loadError.status === 404;
-    return (
+    return inFrame(
       <ErrorState
         title={isGone ? 'This debate doesn’t exist' : 'This debate didn’t load'}
         message={isGone ? 'Its creator may have deleted it.' : loadError.message}
@@ -288,7 +303,6 @@ export default function DebateView() {
 
   const renderDebate = () => {
     const isOpen = debate.status === 'live' || debate.status === 'ending_soon';
-    const isCreator = sameId(user?._id, debate.creator?._id);
     const isPair = debate.options.length === 2;
     const showColumns = isPair && hasRoomForColumns && filter.side === 'all';
     const { pulse } = debate;
@@ -313,21 +327,7 @@ export default function DebateView() {
 
     return (
       <div>
-        <div className="flex items-center justify-between gap-3">
-          <Link to="/debates" className="action -ml-2.5 !text-sm">
-            <ArrowLeft size={17} strokeWidth={2.25} aria-hidden="true" /> All debates
-          </Link>
-          <div className="-mr-2 flex items-center gap-1">
-            <CopyButton text={`${window.location.origin}/debates/${debate._id}`} />
-            {isCreator && (
-              <Menu items={[{ label: 'Delete debate', icon: Trash2, onSelect: deleteDebate }]} label="Debate options">
-                <MoreHorizontal size={20} aria-hidden="true" />
-              </Menu>
-            )}
-          </div>
-        </div>
-
-        <header className="mt-3">
+        <header>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium text-muted">
             <StatusBadge status={debate.status} />
             {isOpen ? (
@@ -363,7 +363,7 @@ export default function DebateView() {
         </div>
 
         <section aria-labelledby="floor-heading" className="mt-8">
-          <h2 id="floor-heading" className="mb-3 text-[1.3rem]">Arguments</h2>
+          <h2 id="floor-heading" className="mb-3 text-[1.25rem]">Arguments</h2>
 
           {isOpen ? (
             <ArgumentComposer ref={composerRef} debate={debate} onPosted={handlePosted} />
@@ -424,9 +424,19 @@ export default function DebateView() {
     );
   };
 
-  return (
+  return inFrame(
     <Handoff isLoading={!debate} label="Loading debate" skeleton={<DebateSkeleton />}>
       {debate && renderDebate()}
-    </Handoff>
+    </Handoff>,
+    debate && (
+      <>
+        <CopyButton text={`${window.location.origin}/debates/${debate._id}`} />
+        {isCreator && (
+          <Menu items={[{ label: 'Delete debate', icon: Trash2, onSelect: deleteDebate }]} label="Debate options">
+            <MoreHorizontal size={20} aria-hidden="true" />
+          </Menu>
+        )}
+      </>
+    )
   );
 }

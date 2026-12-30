@@ -37,7 +37,7 @@ export const TalkFeed = ({ feed, empty }) => {
 
     return (
       <>
-        <div className="-mx-4 divide-y divide-line border-b border-line">
+        <div className="panel">
           {talks.map((talk) => (
             <TalkCard
               key={talk._id}

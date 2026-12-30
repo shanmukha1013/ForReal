@@ -422,7 +422,7 @@ export const Thread = ({ conversation, userId, jumpTo, onJumped, onBack }) => {
       }}
     >
       {selected ? (
-        <header className="flex h-16 shrink-0 items-center gap-1 border-b border-line bg-background px-2 sm:px-4" aria-label="Selected messages">
+        <header className="flex h-(--shell-bar) shrink-0 items-center gap-1 border-b border-line bg-background px-2 sm:px-4" aria-label="Selected messages">
           <button type="button" onClick={() => setSelected(null)} className="icon-button" aria-label="Stop selecting"><X size={21} aria-hidden="true" /></button>
           <span className="tabular flex-1 pl-2 font-semibold" role="status">{selected.length} selected</span>
           {[
@@ -437,7 +437,7 @@ export const Thread = ({ conversation, userId, jumpTo, onJumped, onBack }) => {
           ))}
         </header>
       ) : (
-        <header className="flex h-16 shrink-0 items-center gap-1.5 border-b border-line bg-background px-2 sm:px-4">
+        <header className="flex h-(--shell-bar) shrink-0 items-center gap-1.5 border-b border-line bg-background px-2 sm:px-4">
           <button type="button" onClick={onBack} className="icon-button md:!hidden" aria-label="Back to chats"><ArrowLeft size={22} aria-hidden="true" /></button>
           <Link to={`/profile/${other?.username}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-control">
             <Avatar src={other?.profile?.avatar} username={other?.username} size="md" />

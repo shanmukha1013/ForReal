@@ -98,8 +98,8 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
   };
 
   return (
-    <section className="-mx-4 -mt-4 border-b border-line px-4 pb-2.5 pt-3" aria-label="Write a talk">
-      <div className="flex gap-3">
+    <section className="panel panel-first md:mb-(--page-gap)" aria-label="Write a talk">
+      <div className="flex gap-3 px-4 pb-2.5 pt-3">
         <Avatar src={user?.profile?.avatar} username={user?.username} size="md" />
         <div className="min-w-0 flex-1">
           <label htmlFor="composer" className="sr-only">Write a talk</label>
@@ -148,7 +148,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
                       textareaRef.current?.setSelectionRange(text.length, text.length);
                     });
                   }}
-                  className="shrink-0 rounded-full bg-tint-strong px-3 py-1 text-left text-sm font-medium text-primary transition-colors hover:bg-ivory pointer-coarse:py-2.5"
+                  className="chip"
                 >
                   {text.trim().replace(/:$/, '')}
                 </button>

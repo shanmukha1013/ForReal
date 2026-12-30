@@ -114,7 +114,7 @@ function App() {
       <Toaster
         position={isDesktop ? 'bottom-right' : 'bottom-center'}
         toastOptions={toastOptions}
-        containerStyle={{ bottom: isDesktop ? 24 : 84 }}
+        containerStyle={{ bottom: isDesktop && location.pathname !== '/messages' ? 24 : 84 }} // clear of the tab bar and the message box
       />
       <ConnectionBanner />
       <ConfirmHost />

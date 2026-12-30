@@ -4,6 +4,7 @@ import { ArrowLeft } from 'lucide-react';
 import { talkService } from '@/services/talkService';
 import { TalkCard } from '@/components/feed';
 import { ErrorState, Handoff, TalkSkeletons } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { usePageTitle, useTalkActions } from '@/hooks';
 import { dropCache } from '@/lib/cache';
 
@@ -38,16 +39,19 @@ export default function TalkView() {
   const actions = useTalkActions({ talks, updateTalk, removeTalk });
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
-        className="action -ml-2.5 !text-sm"
-      >
-        <ArrowLeft size={17} strokeWidth={2.25} aria-hidden="true" /> Back
-      </button>
-      <h1 className="sr-only">Talk</h1>
-
+    <Page
+      title="Talk"
+      leading={(
+        <button
+          type="button"
+          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
+          className="icon-button -ml-2.5"
+          aria-label="Back"
+        >
+          <ArrowLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+        </button>
+      )}
+    >
       {error ? (
         <ErrorState
           title={error.status === 404 ? 'This talk doesn’t exist' : 'This talk didn’t load'}
@@ -57,20 +61,20 @@ export default function TalkView() {
       ) : (
         <Handoff isLoading={!talk} label="Loading talk" skeleton={<TalkSkeletons count={1} />}>
           {talk && (
-            <div className="-mx-4 border-b border-line">
-            <TalkCard
-              talk={talk}
-              onReaction={actions.handleReaction}
-              onBookmark={actions.handleBookmark}
-              onDelete={actions.handleDelete}
-              onUpdate={actions.handleUpdate}
-              onPatch={updateTalk}
-              defaultCommentsOpen
-            />
+            <div className="panel panel-first">
+              <TalkCard
+                talk={talk}
+                onReaction={actions.handleReaction}
+                onBookmark={actions.handleBookmark}
+                onDelete={actions.handleDelete}
+                onUpdate={actions.handleUpdate}
+                onPatch={updateTalk}
+                defaultCommentsOpen
+              />
             </div>
           )}
         </Handoff>
       )}
-    </div>
+    </Page>
   );
 }

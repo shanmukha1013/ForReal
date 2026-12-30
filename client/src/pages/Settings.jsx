@@ -6,14 +6,15 @@ import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
 import { dropCache } from '@/lib/cache';
 import useAuthStore from '@/store/useAuthStore';
-import { Avatar, Button, FormAlert, Input, PageHeader, Textarea } from '@/components/ui';
+import { Avatar, Button, FormAlert, Input, Textarea } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { usePageTitle } from '@/hooks';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSubmitState } from '@/hooks/useSubmitState';
 
 const Section = ({ title, description, children }) => (
-  <section className="border-t border-line py-5 first-of-type:border-t-0 first-of-type:pt-0">
-    <h2 className="text-[1.25rem]">{title}</h2>
+  <section className="card p-4">
+    <h2 className="text-[1.125rem]">{title}</h2>
     {description && <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>}
     <div className="mt-4">{children}</div>
   </section>
@@ -208,26 +209,27 @@ export default function Settings() {
   };
 
   return (
-    <div>
-      <PageHeader title="Settings" />
-      <ProfileSection />
-      <SecuritySection />
-      {!reducedMotion && (
-        <Section title="Introduction">
+    <Page title="Settings" description="Your profile, your password and this device.">
+      <div className="space-y-(--page-gap)">
+        <ProfileSection />
+        <SecuritySection />
+        {!reducedMotion && (
+          <Section title="Introduction">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-[0.9375rem] text-muted">A ten-second film about what ForReal is for.</p>
+              <Button to="/welcome?replay=1" variant="secondary" size="sm">Watch the intro</Button>
+            </div>
+          </Section>
+        )}
+        <Section title="Sign out">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[0.9375rem] text-muted">A ten-second film about what ForReal is for.</p>
-            <Button to="/welcome?replay=1" variant="secondary" size="sm">Watch the intro</Button>
+            <p className="text-[0.9375rem] text-muted">You’ll need your password to get back in on this device.</p>
+            <Button variant="danger" size="sm" onClick={signOut} isLoading={isLeaving} loadingLabel="Signing out">
+              <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
+            </Button>
           </div>
         </Section>
-      )}
-      <Section title="Sign out">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[0.9375rem] text-muted">You’ll need your password to get back in on this device.</p>
-          <Button variant="danger" size="sm" onClick={signOut} isLoading={isLeaving} loadingLabel="Signing out">
-            <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
-          </Button>
-        </div>
-      </Section>
-    </div>
+      </div>
+    </Page>
   );
 }

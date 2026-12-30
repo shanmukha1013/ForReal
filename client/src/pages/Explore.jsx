@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import apiClient from '@/services/api';
 import { DebateCard } from '@/features/debates/DebateCard';
-import { Avatar, DebateCardSkeletons, EmptyState, ErrorState, Handoff, PageHeader } from '@/components/ui';
+import { Avatar, DebateCardSkeletons, EmptyState, ErrorState, Handoff } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { usePageTitle } from '@/hooks';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { debateListQuery } from '@/lib/queries';
@@ -56,7 +57,7 @@ const SearchResults = ({ query }) => {
         <div className={`space-y-7 transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
           {debates.length > 0 && (
             <Section title="Debates" aside={<span className="tabular text-sm text-muted">{debates.length}</span>}>
-              <div className="space-y-3">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+              <div className="space-y-4">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
             </Section>
           )}
           {users.length > 0 && (
@@ -78,10 +79,10 @@ const SearchResults = ({ query }) => {
           )}
           {talks.length > 0 && (
             <Section title="Talks" aside={<span className="tabular text-sm text-muted">{talks.length}</span>}>
-              <ul className="divide-y divide-line border-y border-line">
+              <ul className="panel">
                 {talks.map((t) => (
                   <li key={t._id}>
-                    <Link to={`/talks/${t._id}`} className="group block py-3">
+                    <Link to={`/talks/${t._id}`} className="group block px-4 py-3 hover:bg-tint focus-visible:-outline-offset-2">
                       <span className="mb-1.5 flex items-center gap-2 text-sm text-muted">
                         <Avatar src={t.author?.profile?.avatar} username={t.author?.username} size="xs" />
                         <span className="font-semibold text-text">@{t.author?.username}</span> {timeAgo(t.createdAt)}
@@ -113,7 +114,7 @@ const Discover = () => {
             <li key={c}>
               <Link
                 to={`/debates?category=${encodeURIComponent(c)}`}
-                className="inline-flex h-8 items-center rounded-control border border-line-strong px-3 text-sm font-medium text-primary transition-colors hover:border-primary hover:bg-tint-strong active:scale-[0.98] pointer-coarse:h-11"
+                className="chip"
               >
                 {c}
               </Link>
@@ -127,7 +128,7 @@ const Discover = () => {
           {open.status === 'error' ? (
             <ErrorState title="The debates didn’t load" message={open.error?.message} onRetry={open.retry} />
           ) : trending.length ? (
-            <div className="space-y-3">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+            <div className="space-y-4">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
           ) : (
             <EmptyState title="Nothing is live right now">Open a debate and it will show up here.</EmptyState>
           )}
@@ -136,10 +137,10 @@ const Discover = () => {
 
       {closed.length > 0 && (
         <Section title="Recently closed">
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="panel">
             {closed.map((d) => (
               <li key={d._id}>
-                <Link to={`/debates/${d._id}`} className="group block py-3">
+                <Link to={`/debates/${d._id}`} className="group block px-4 py-3 hover:bg-tint focus-visible:-outline-offset-2">
                   <span className="block font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">{d.title}</span>
                   <span className="mt-1 block text-[0.9375rem] text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
                 </Link>
@@ -203,9 +204,7 @@ export default function Explore() {
   }, []);
 
   return (
-    <div>
-      <PageHeader title="Explore" description="Find a question, a person or something someone said." />
-
+    <Page title="Explore" description="Find a question, a person or something someone said." hasOwnSearch>
       <form role="search" className="relative mb-6" onSubmit={(e) => { e.preventDefault(); update(input, { immediate: true }); inputRef.current?.blur(); }}>
         <Search size={20} strokeWidth={2.25} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
         <label htmlFor="explore-search" className="sr-only">Search ForReal</label>
@@ -241,6 +240,6 @@ export default function Explore() {
 
       {query.length >= 1 && query !== '#' ? <SearchResults query={query} /> : <Discover />}
       <span className="sr-only" aria-live="polite">{query ? `Showing results for ${query}` : ''}</span>
-    </div>
+    </Page>
   );
 }

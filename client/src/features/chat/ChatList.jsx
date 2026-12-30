@@ -55,16 +55,16 @@ const ChatRow = ({ conversation, isActive, userId, onSelect }) => {
         type="button"
         onClick={() => onSelect(id)}
         aria-current={isActive ? 'true' : undefined}
-        className={`flex w-full items-center gap-3.5 rounded-control px-3 py-3 text-left transition-colors focus-visible:-outline-offset-2 ${isActive ? 'bg-tint-strong' : 'hover:bg-tint'}`}
+        className={`flex w-full items-center gap-3 rounded-control px-2.5 py-2.5 text-left transition-colors focus-visible:-outline-offset-2 ${isActive ? 'bg-tint-strong' : 'hover:bg-tint'}`}
       >
         <OnlineAvatar person={other} isOnline={isOnline} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
-            <span className="truncate text-[1.0625rem] font-semibold">{displayName(other)}</span>
+            <span className="truncate font-semibold">{displayName(other)}</span>
             {last && <time dateTime={last.createdAt} className={`shrink-0 text-xs ${hasUnread ? 'font-bold text-primary' : 'text-muted'}`}>{listTime(last.createdAt)}</time>}
           </span>
           <span className="mt-0.5 flex items-center gap-1.5">
-            <span className={`flex min-w-0 flex-1 items-center gap-1 text-[0.9375rem] ${hasUnread ? 'font-semibold text-text' : 'text-muted'}`}>
+            <span className={`flex min-w-0 flex-1 items-center gap-1 text-sm ${hasUnread ? 'font-semibold text-text' : 'text-muted'}`}>
               {typing ? <span className="font-semibold text-primary">{typing === 'recording' ? 'recording…' : 'typing…'}</span>
                 : draft?.trim() && !isActive ? <span className="truncate"><span className="font-semibold text-primary">Draft:</span> {plainText(draft)}</span>
                   : (
@@ -97,14 +97,14 @@ const ChatRow = ({ conversation, isActive, userId, onSelect }) => {
 };
 
 const PanelHeader = ({ title, onBack }) => (
-  <div className="flex h-16 shrink-0 items-center gap-2 px-3">
+  <div className="mb-3 flex h-(--shell-bar) shrink-0 items-center gap-1.5 border-b border-line px-2">
     <button type="button" onClick={onBack} className="icon-button" aria-label="Back to chats"><ArrowLeft size={21} aria-hidden="true" /></button>
-    <h2 className="text-xl">{title}</h2>
+    <h2 className="text-[1.25rem]">{title}</h2>
   </div>
 );
 
 const SearchBox = ({ value, onChange, placeholder, autoFocus }) => (
-  <label className="relative mx-3 block">
+  <label className="relative mx-3 block shrink-0">
     <span className="sr-only">{placeholder}</span>
     <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
     <input
@@ -115,10 +115,10 @@ const SearchBox = ({ value, onChange, placeholder, autoFocus }) => (
       onKeyDown={(e) => e.key === 'Escape' && value && onChange('')}
       placeholder={placeholder}
       autoComplete="off"
-      className="h-11 w-full rounded-full bg-tint-strong pl-11 pr-10 text-base focus-visible:outline-offset-0"
+      className={`h-10 w-full rounded-control bg-tint-strong pl-10 focus-visible:outline-offset-0 pointer-coarse:h-11 ${value ? 'pr-10' : 'pr-2'}`}
     />
     {value && (
-      <button type="button" onClick={() => onChange('')} className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full text-primary" aria-label="Clear search">
+      <button type="button" onClick={() => onChange('')} className="absolute right-1 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-primary" aria-label="Clear search">
         <X size={17} aria-hidden="true" />
       </button>
     )}
@@ -127,10 +127,10 @@ const SearchBox = ({ value, onChange, placeholder, autoFocus }) => (
 
 const PersonRow = ({ person, onOpen, isBusy }) => (
   <li>
-    <button type="button" onClick={() => onOpen(person)} disabled={isBusy} className="flex w-full items-center gap-3.5 rounded-control px-3 py-2.5 text-left hover:bg-tint focus-visible:-outline-offset-2">
+    <button type="button" onClick={() => onOpen(person)} disabled={isBusy} className="flex w-full items-center gap-3 rounded-control px-2.5 py-2.5 text-left hover:bg-tint focus-visible:-outline-offset-2">
       <Avatar src={person.profile?.avatar} username={person.username} size="lg" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[1.0625rem] font-semibold">{displayName(person)}</span>
+        <span className="block truncate font-semibold">{displayName(person)}</span>
         <span className="block truncate text-sm text-muted">{person.bio || person.profile?.bio || `@${person.username}`}</span>
       </span>
       {isBusy && <Spinner size={18} label="Opening chat" />}
@@ -138,7 +138,7 @@ const PersonRow = ({ person, onOpen, isBusy }) => (
   </li>
 );
 
-const GroupTitle = ({ children }) => <h3 className="px-3 pb-1 pt-4 text-sm font-bold tracking-normal">{children}</h3>;
+const GroupTitle = ({ children }) => <h3 className="px-2.5 pb-1 pt-4 text-sm font-bold tracking-normal">{children}</h3>;
 
 const useOpenChat = (onOpened) => {
   const [busyId, setBusyId] = useState(null);
@@ -322,8 +322,8 @@ export const ChatList = ({ activeId, userId, onSelect, onOpenMessage, onNewChat,
   return (
     <div className="flex h-full min-h-0 flex-col">
       {isArchive ? <PanelHeader title="Archived" onBack={() => onView('chats')} /> : (
-        <div className="flex h-16 shrink-0 items-center gap-1 pl-5 pr-3">
-          <h2 className="flex-1 text-[1.45rem]">Chats</h2>
+        <div className="mb-3 flex h-(--shell-bar) shrink-0 items-center gap-0.5 border-b border-line pl-4 pr-2">
+          <h2 className="flex-1 text-[1.25rem]">Chats</h2>
           <button type="button" onClick={onNewChat} className="icon-button" aria-label="New chat" title="New chat"><MessageSquarePlus size={21} aria-hidden="true" /></button>
           <Menu items={menu} label="More"><MoreVertical size={21} aria-hidden="true" /></Menu>
         </div>
@@ -332,14 +332,14 @@ export const ChatList = ({ activeId, userId, onSelect, onOpenMessage, onNewChat,
         <>
           <SearchBox value={query} onChange={setQuery} placeholder="Search chats and messages" />
           {!q && (
-            <div className="flex gap-2 px-4 pb-1 pt-3" role="group" aria-label="Filter chats">
+            <div className="flex gap-2 px-3 pb-1 pt-3" role="group" aria-label="Filter chats">
               {FILTERS.map(({ id, label }) => (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={filter === id}
                   onClick={() => setFilter(id)}
-                  className={`h-8 rounded-full px-3.5 text-sm font-semibold transition-colors pointer-coarse:h-9 ${filter === id ? 'bg-primary text-background' : 'bg-tint-strong text-primary hover:bg-ivory'}`}
+                  className="chip"
                 >
                   {label}
                 </button>
@@ -357,7 +357,7 @@ export const ChatList = ({ activeId, userId, onSelect, onOpenMessage, onNewChat,
         ) : (
           <>
             {!isArchive && !q && archived.length > 0 && (
-              <button type="button" onClick={() => onView('archived')} className="flex w-full items-center gap-5 rounded-control px-5 py-3 text-left font-semibold text-primary hover:bg-tint">
+              <button type="button" onClick={() => onView('archived')} className="flex w-full items-center gap-5 rounded-control px-4 py-3 text-left font-semibold text-primary hover:bg-tint">
                 <Archive size={20} aria-hidden="true" /> <span className="flex-1">Archived</span>
                 <span className="tabular text-sm">{archived.length}</span>
               </button>

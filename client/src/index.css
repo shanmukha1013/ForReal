@@ -91,6 +91,35 @@
   --dur-press: 110ms;
   --dur-state: 180ms;
   --dur-glide: 340ms;
+
+  /*
+   * The layout of the whole app, in one place. The menu is a column of its
+   * own at the left edge, so what a page contains can never move or resize
+   * it. These values change with the window, never with the route.
+   */
+  --shell-nav: 4.5rem;     /* menu: icons on tablets, labels from 1024px */
+  --shell-bar: 3.75rem;    /* logo row, page bar and chat headers share a height */
+  --shell-tabs: calc(3.9rem + env(safe-area-inset-bottom)); /* phone tab bar */
+  --page-pad: 1rem;        /* from the edge of a page to its content */
+  --page-gap: 1.25rem;     /* between blocks, and between the two columns */
+  --page-max: 72rem;       /* widest a page gets, its padding included */
+  --page-aside: 22rem;     /* the column of related things */
+  --chat-list: 18rem;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --shell-nav: 16.5rem;
+    --page-pad: 1.5rem;
+    --chat-list: 19rem;
+  }
+}
+
+@media (min-width: 80rem) {
+  :root {
+    --page-gap: 1.5rem;
+    --chat-list: 23rem;
+  }
 }
 
 /*
@@ -104,6 +133,13 @@
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
+    /* What is scrolled to stops below the bar that stays at the top. */
+    scroll-padding-block: calc(var(--shell-bar) + 1rem) calc(var(--shell-tabs) + 1rem);
+  }
+
+  /* Chat panes scroll by themselves: no gutter beside the wallpaper. */
+  html:has(.shell[data-fixed]) {
+    scrollbar-gutter: auto;
   }
 
   @media (min-width: 768px) and (pointer: fine) {
@@ -235,6 +271,150 @@
 }
 
 @layer components {
+  /* ── Shell and page frame. The sizes are the tokens at the top. ── */
+  .shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    min-height: 100dvh;
+  }
+
+  .shell[data-fixed] {
+    height: 100dvh;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .shell {
+      grid-template-columns: var(--shell-nav) minmax(0, 1fr);
+    }
+  }
+
+  /* The bar and the content under it share this frame, so their edges align. */
+  .page-frame {
+    width: 100%;
+    max-width: var(--page-max);
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+
+  .page-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: var(--page-gap);
+    padding-top: var(--page-gap);
+    padding-bottom: calc(var(--shell-tabs) + 2rem);
+  }
+
+  @media (min-width: 48rem) {
+    .page-body {
+      padding-bottom: 4rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .page-body-aside {
+      grid-template-columns: minmax(0, 1fr) var(--page-aside);
+    }
+  }
+
+  /* Rests against whichever edge it reaches first, so a tall column can be
+     read to the end without a scrollbar of its own. */
+  .page-aside {
+    position: sticky;
+    top: min(
+      calc(var(--shell-bar) + var(--page-gap)),
+      calc(100dvh - var(--aside-height, 0px) - var(--page-gap))
+    );
+  }
+
+  /* A run of rows: edge to edge on a phone, a card from tablets up. Rows
+     bring their own 1rem of padding. */
+  .panel {
+    margin-inline: calc(var(--page-pad) * -1);
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .panel > * + * {
+    border-top: 1px solid var(--color-line);
+  }
+
+  /* Touches the page bar on a phone. */
+  .panel-first {
+    margin-top: calc(var(--page-gap) * -1);
+  }
+
+  @media (min-width: 48rem) {
+    .panel {
+      margin-inline: 0;
+      overflow: clip;
+      border: 1px solid var(--color-line);
+      border-radius: var(--radius-card);
+    }
+
+    .panel-first {
+      margin-top: 0;
+    }
+  }
+
+  /* A small choice: a topic, a filter, a way to start a post. */
+  .chip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    height: 2rem;
+    padding-inline: 0.8rem;
+    border-radius: var(--radius-control);
+    background: var(--color-tint-strong);
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background-color var(--dur-state) ease, transform var(--dur-press) ease;
+  }
+
+  @media (hover: hover) {
+    .chip:hover {
+      background: var(--color-ivory);
+    }
+  }
+
+  .chip:active {
+    transform: scale(0.98);
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--color-primary);
+    color: var(--color-background);
+  }
+
+  @media (pointer: coarse) {
+    .chip {
+      height: 2.75rem;
+    }
+  }
+
+  /* A bordered choice as tall as a strip of tabs, to stand next to one. */
+  .control-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 2.75rem;
+    padding-inline: 0.9rem 0.75rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: border-color var(--dur-state) ease;
+  }
+
+  .control-outline:hover,
+  .control-outline[aria-expanded='true'] {
+    border-color: var(--color-primary);
+  }
+
   /* A bordered surface, for things that are objects: a debate, a dialog. */
   .card {
     background: var(--color-background);

@@ -4,7 +4,8 @@ import { ChevronDown } from 'lucide-react';
 import { DebateCard } from '@/features/debates/DebateCard';
 import { CreateDebateModal } from '@/features/debates/CreateDebateModal';
 import { DebateStarter } from '@/features/debates/DebateStarter';
-import { Button, DebateCardSkeletons, ErrorState, Handoff, Menu, PageHeader, SearchExpand, Tabs } from '@/components/ui';
+import { Button, DebateCardSkeletons, ErrorState, Handoff, Menu, Tabs } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { usePageTitle } from '@/hooks';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { CATEGORIES } from '@/lib/constants';
@@ -26,8 +27,8 @@ const NothingOpen = ({ category, sort }) => {
   const closed = isClosedView ? [] : data?.debates || [];
   return (
     <div>
-      <div className="rounded-card border border-line p-4">
-        <h2 className="text-[1.2rem]">
+      <div className="card p-4">
+        <h2 className="text-[1.125rem]">
           {isClosedView ? 'No debates have closed yet' : category ? `Nobody is debating ${category.toLowerCase()} right now` : 'No open debates right now'}
         </h2>
         <p className="mt-1 text-muted">Use one of the ideas above, or ask your own question. Everyone will see it here.</p>
@@ -35,7 +36,7 @@ const NothingOpen = ({ category, sort }) => {
       {closed.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-3 text-[1.25rem]">Already argued</h2>
-          <div className="space-y-3">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
+          <div className="space-y-4">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
         </section>
       )}
     </div>
@@ -88,19 +89,12 @@ export default function Debates() {
   }));
 
   return (
-    <div>
-      <PageHeader
-        title="Debates"
-        description="Pick a question, take a side, and say why."
-        actions={<SearchExpand className="relative hidden md:block" fieldClassName="right-0 top-0 w-80" />}
-        hideActionsOnMobile
-      />
-
+    <Page title="Debates" description="Pick a question, take a side, and say why.">
       <DebateStarter onStart={start} />
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="my-(--page-gap) flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Sort debates" tabs={SORTS} value={sort} onChange={(value) => updateParam('sort', value === 'trending' ? '' : value)} />
-        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="action !text-primary">
+        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="control-outline">
           {category || 'All topics'} <ChevronDown size={16} strokeWidth={2.25} aria-hidden="true" />
         </Menu>
       </div>
@@ -111,7 +105,7 @@ export default function Debates() {
         ) : debates.length === 0 ? (
           <NothingOpen category={category} sort={sort} />
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-4">
             {debates.map((debate) => <DebateCard key={debate._id} debate={debate} />)}
             {more.page < pages && more.status !== 'error' && (
               <div className="flex justify-center pt-3">
@@ -133,6 +127,6 @@ export default function Debates() {
       </Handoff>
 
       <CreateDebateModal isOpen={createOpen} draft={draft} onClose={() => updateParam('new', '')} />
-    </div>
+    </Page>
   );
 }

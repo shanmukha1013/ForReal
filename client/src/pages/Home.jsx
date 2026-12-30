@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { CreateTalk, TalkFeed } from '@/components/feed';
-import { PageHeader, SearchExpand } from '@/components/ui';
+import { Page } from '@/layouts/Page';
 import { TALK_STARTERS } from '@/lib/starters';
 import { useFeed, usePageTitle } from '@/hooks';
 
@@ -10,14 +10,7 @@ export default function Home() {
   const composerRef = useRef(null);
 
   return (
-    <div>
-      <PageHeader
-        title="Feed"
-        description="Short takes that are open to challenge. For a proper vote, open a debate."
-        actions={<SearchExpand className="relative" fieldClassName="right-0 top-0 w-80" />}
-        hideActionsOnMobile
-      />
-
+    <Page title="Feed" description="Short takes that are open to challenge. For a proper vote, open a debate.">
       <CreateTalk
         ref={composerRef}
         onOptimistic={feed.prependTalk}
@@ -26,18 +19,16 @@ export default function Home() {
         starters={TALK_STARTERS}
       />
 
-      <div>
-        <TalkFeed
-          feed={feed}
-          empty={(
-            <div className="mt-4 rounded-card border border-line p-5">
-              <h2 className="text-xl">Nobody has posted yet</h2>
-              <p className="mt-1 text-muted">Yours would be the first. Start with something you actually believe.</p>
-              <button type="button" className="link mt-3" onClick={() => composerRef.current?.focus()}>Write a talk</button>
-            </div>
-          )}
-        />
-      </div>
-    </div>
+      <TalkFeed
+        feed={feed}
+        empty={(
+          <div className="card p-4 max-md:mt-4">
+            <h2 className="text-[1.125rem]">Nobody has posted yet</h2>
+            <p className="mt-1 text-muted">Yours would be the first. Start with something you actually believe.</p>
+            <button type="button" className="link mt-3" onClick={() => composerRef.current?.focus()}>Write a talk</button>
+          </div>
+        )}
+      />
+    </Page>
   );
 }

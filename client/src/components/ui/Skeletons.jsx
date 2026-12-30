@@ -12,7 +12,7 @@ const Repeat = ({ count, className, children }) => (
 );
 
 export const DebateCardSkeletons = ({ count = 3 }) => (
-  <Repeat count={count} className="space-y-3">
+  <Repeat count={count} className="space-y-4">
     <div className="card p-4">
       <div className="flex justify-between"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-16" /></div>
       <Skeleton className="mt-2.5 h-5 w-4/5" />
@@ -29,7 +29,7 @@ export const DebateCardSkeletons = ({ count = 3 }) => (
 );
 
 export const TalkSkeletons = ({ count = 3 }) => (
-  <Repeat count={count} className="-mx-4 divide-y divide-line">
+  <Repeat count={count} className="panel">
     <div className="flex gap-3 px-4 pb-3 pt-3">
       <Skeleton className="h-10 w-10 shrink-0 !rounded-full" />
       <div className="min-w-0 flex-1">
@@ -57,9 +57,9 @@ export const ArgumentSkeletons = ({ count = 2, columns = false }) => (
   </Repeat>
 );
 
-export const RowSkeletons = ({ count = 5 }) => (
-  <Repeat count={count} className="divide-y divide-line">
-    <div className="flex items-center gap-3 py-4">
+export const RowSkeletons = ({ count = 5, isPanel = false }) => (
+  <Repeat count={count} className={isPanel ? 'panel' : 'divide-y divide-line'}>
+    <div className={`flex items-center gap-3 py-3.5 ${isPanel ? 'px-4' : ''}`}>
       <Skeleton className="h-10 w-10 shrink-0 !rounded-full" />
       <div className="flex-1 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3.5 w-20" /></div>
     </div>

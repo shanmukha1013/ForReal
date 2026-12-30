@@ -76,7 +76,8 @@ Six colours, each with a job. Everything else (hover states, borders, tints, mut
 - **Measured contrast (WCAG 2.2):** body text on white 16.1:1, green on white 9.8:1, muted text on white 6.0:1, terracotta on white 4.6:1. White on sage is only 3.3:1, so sage always carries near-black text.
 - **Colour is never the only cue:** sides carry their label, errors use an icon, a border and a message next to the field that caused them.
 - **The logo is FR**, two letters in a speech bubble (`components/ui/Logo.jsx`). The same shapes make the favicon, the app icons and the chat wallpaper.
-- **Typography:** Schibsted Grotesk throughout, served from the app itself. Body text is 15px with a mouse and 16px on touch. The feed column is at most 600px wide.
+- **Typography:** Schibsted Grotesk throughout, served from the app itself. Body text is 15px with a mouse and 16px on touch.
+- **One shell, one menu:** `layouts/Sidebar.jsx` is the only side menu and takes no per-page options, so it has the same size and position on every route. Pages sit in `layouts/Page.jsx`, which sets the title bar, the width and the right-hand column. The `--shell-*` and `--page-*` tokens in `index.css` hold every layout size.
 - **Motion explains something or it isn’t there:** the tab pill shows where you went, menus open from the control you pressed, and a button only says “Posted” after the server has confirmed it. All of it is reduced under `prefers-reduced-motion`.
 
 ---
@@ -96,7 +97,7 @@ Browser ──HTTPS──▶ Express API ──▶ MongoDB
 
 - `server/app.js` builds the Express app (testable without a network port); `server/server.js` owns the process lifecycle — DB connection with retries, Socket.IO, a debate-lifecycle scheduler and graceful shutdown.
 - `server/services/debateLifecycle.js` closes expired debates idempotently and flags debates that are ending soon.
-- `client/src/pages` are route-level, lazily loaded chunks; shared primitives live in `client/src/components/ui`.
+- `client/src/layouts` holds the signed-in shell; `client/src/pages` are route-level, lazily loaded chunks inside it; shared primitives live in `client/src/components/ui`.
 
 ### Engineering highlights
 

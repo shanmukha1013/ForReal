@@ -19,7 +19,7 @@ export const ExampleDebate = () => {
     <section aria-labelledby="example-heading">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="example-heading" className="text-2xl sm:text-3xl">{EXAMPLE.question}</h2>
-        <p className="text-[15px] text-muted">An example. Pick a side to try it.</p>
+        <p className="text-[0.9375rem] text-muted">An example. Pick a side to try it.</p>
       </div>
 
       <div className="grid grid-cols-1 overflow-hidden rounded-card border border-primary md:grid-cols-2">
@@ -30,7 +30,7 @@ export const ExampleDebate = () => {
           return (
             <div key={_id} className={`flex flex-col p-5 sm:p-8 ${tone.panel}`}>
               <h3 className="!text-current text-3xl sm:text-4xl">{label}</h3>
-              <p className="mt-4 max-w-[48ch] flex-1 text-pretty text-[17px] leading-relaxed">{content}</p>
+              <p className="mt-4 max-w-[48ch] flex-1 text-pretty text-[1.0625rem] leading-relaxed">{content}</p>
               <Sources references={references} />
               <div className="mt-5 flex h-11 items-center">
                 {isMine ? (
@@ -50,7 +50,7 @@ export const ExampleDebate = () => {
         })}
       </div>
 
-      <p role="status" className="mt-3 min-h-12 text-[15px] text-muted sm:min-h-6">
+      <p role="status" className="mt-3 min-h-12 text-[0.9375rem] text-muted sm:min-h-6">
         {side === null
           ? 'In a real debate you’d see the vote move as people pick sides.'
           : hasSwitched

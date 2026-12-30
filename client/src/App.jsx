@@ -2,25 +2,69 @@ import React, { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthLayout, MainLayout } from '@/layouts';
-import { ConfirmHost, ErrorBoundary, Loader } from '@/components/ui';
+import { ConfirmHost, ConnectionBanner, ErrorBoundary, Loader } from '@/components/ui';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import useAuthStore from '@/store/useAuthStore';
 
-// Route-level code splitting: each page (and the animation library used by
-// the intro) is only downloaded when it is visited.
-const Landing = lazy(() => import('@/pages/Landing'));
-const Login = lazy(() => import('@/pages/Login'));
-const Register = lazy(() => import('@/pages/Register'));
-const Home = lazy(() => import('@/pages/Home'));
-const TalkView = lazy(() => import('@/pages/TalkView'));
-const Explore = lazy(() => import('@/pages/Explore'));
-const Debates = lazy(() => import('@/pages/Debates'));
-const DebateView = lazy(() => import('@/pages/DebateView'));
-const Messages = lazy(() => import('@/pages/Messages'));
-const Notifications = lazy(() => import('@/pages/Notifications'));
-const Profile = lazy(() => import('@/pages/Profile'));
-const Settings = lazy(() => import('@/pages/Settings'));
-const NotFound = lazy(() => import('@/pages/NotFound'));
+// Route-level code splitting: a page's code is downloaded when it is visited,
+// or shortly before (see usePagePreload).
+const load = {
+  landing: () => import('@/pages/Landing'),
+  login: () => import('@/pages/Login'),
+  register: () => import('@/pages/Register'),
+  home: () => import('@/pages/Home'),
+  talk: () => import('@/pages/TalkView'),
+  explore: () => import('@/pages/Explore'),
+  debates: () => import('@/pages/Debates'),
+  debate: () => import('@/pages/DebateView'),
+  messages: () => import('@/pages/Messages'),
+  notifications: () => import('@/pages/Notifications'),
+  profile: () => import('@/pages/Profile'),
+  settings: () => import('@/pages/Settings'),
+  notFound: () => import('@/pages/NotFound'),
+};
+const Landing = lazy(load.landing);
+const Login = lazy(load.login);
+const Register = lazy(load.register);
+const Home = lazy(load.home);
+const TalkView = lazy(load.talk);
+const Explore = lazy(load.explore);
+const Debates = lazy(load.debates);
+const DebateView = lazy(load.debate);
+const Messages = lazy(load.messages);
+const Notifications = lazy(load.notifications);
+const Profile = lazy(load.profile);
+const Settings = lazy(load.settings);
+const NotFound = lazy(load.notFound);
+
+const NEXT_PAGES = {
+  authenticated: ['debates', 'home', 'messages', 'debate', 'explore', 'notifications', 'profile', 'talk', 'settings'],
+  guest: ['login', 'register', 'debates'],
+};
+
+const whenIdle = window.requestIdleCallback
+  ? (run) => window.requestIdleCallback(run, { timeout: 3000 })
+  : (run) => setTimeout(run, 400);
+
+// Once the first page has settled, the code for the other pages is fetched in
+// the background, so that opening them does not start with a download.
+const usePagePreload = (status) => {
+  useEffect(() => {
+    if (navigator.connection?.saveData) return undefined;
+    let cancelled = false;
+    const queue = [...(NEXT_PAGES[status] || [])];
+    const next = () => {
+      const page = queue.shift();
+      if (!page || cancelled) return;
+      load[page]().catch(() => {}).then(() => whenIdle(next));
+    };
+    const timer = setTimeout(() => whenIdle(next), 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [status]);
+};
 
 // Signed-in visitors go straight to the debates. Everyone else gets the
 // landing page at once, without waiting for the server to answer.
@@ -50,19 +94,20 @@ const toastOptions = {
 };
 
 function App() {
-  const checkAuth = useAuthStore((s) => s.checkAuth);
+  const status = useAuthStore((s) => s.status);
   const clearSession = useAuthStore((s) => s.clearSession);
   const location = useLocation();
   const isDesktop = useMediaQuery('(min-width: 768px)');
 
+  usePagePreload(status);
+
   useEffect(() => {
-    checkAuth();
     // Fired by the API client when a refresh fails: clear local state only,
     // never call the server again (that previously caused a logout loop).
     const onUnauthorized = () => clearSession();
     window.addEventListener('auth:unauthorized', onUnauthorized);
     return () => window.removeEventListener('auth:unauthorized', onUnauthorized);
-  }, [checkAuth, clearSession]);
+  }, [clearSession]);
 
   return (
     <>
@@ -71,6 +116,7 @@ function App() {
         toastOptions={toastOptions}
         containerStyle={{ bottom: isDesktop ? 24 : 84 }}
       />
+      <ConnectionBanner />
       <ConfirmHost />
       <ErrorBoundary resetKey={location.pathname}>
         <Suspense fallback={<Loader />}>

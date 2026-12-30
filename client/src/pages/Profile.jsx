@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { CalendarDays, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -6,6 +6,7 @@ import apiClient from '@/services/api';
 import { debateService } from '@/services/debateService';
 import useAuthStore from '@/store/useAuthStore';
 import { useFeed, usePageTitle } from '@/hooks';
+import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { TalkFeed } from '@/components/feed';
 import {
   Avatar, Button, DebateCardSkeletons, EmptyState, ErrorState, Handoff, Mark, RowSkeletons, Skeleton, StatusBadge, Tabs,
@@ -16,27 +17,21 @@ import { parseArgument } from '@/lib/arguments';
 import { compact, displayName, plural, timeAgo } from '@/lib/format';
 
 const DebatesTab = ({ username, isSelf }) => {
-  const [state, setState] = useState({ status: 'loading', debates: [] });
-  useEffect(() => {
-    let cancelled = false;
-    debateService.list({ username, sort: 'newest', limit: 20 })
-      .then((res) => !cancelled && setState({ status: 'ready', debates: res.data.debates }))
-      .catch((error) => !cancelled && setState({ status: 'error', error: error.message, debates: [] }));
-    return () => {
-      cancelled = true;
-    };
-  }, [username]);
+  const { data, status, error, retry } = useCachedQuery({
+    key: `debates:by:${username}`,
+    fetcher: () => debateService.list({ username, sort: 'newest', limit: 20 }).then((res) => res.data.debates),
+  });
 
   return (
-    <Handoff isLoading={state.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
-      {state.status === 'error' ? (
-        <ErrorState title="The debates didn’t load" message={state.error} />
-      ) : !state.debates.length ? (
+    <Handoff isLoading={status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
+      {status === 'error' ? (
+        <ErrorState title="The debates didn’t load" message={error?.message} onRetry={retry} />
+      ) : !data?.length ? (
         <EmptyState title="No debates yet" action={isSelf && <Button to="/debates?new=1">Open a debate</Button>}>
           {isSelf ? 'Ask a question worth arguing about.' : `@${username} hasn’t opened a debate.`}
         </EmptyState>
       ) : (
-        <div className="space-y-4">{state.debates.map((d) => <DebateCard key={d._id} debate={d} />)}</div>
+        <div className="space-y-4">{data.map((d) => <DebateCard key={d._id} debate={d} />)}</div>
       )}
     </Handoff>
   );
@@ -73,28 +68,22 @@ const ArgumentRow = ({ arg }) => {
 };
 
 const ArgumentsTab = ({ username, isSelf }) => {
-  const [state, setState] = useState({ status: 'loading', items: [] });
-  useEffect(() => {
-    let cancelled = false;
-    debateService.argumentsBy(username)
-      .then((res) => !cancelled && setState({ status: 'ready', items: res.data.arguments }))
-      .catch((error) => !cancelled && setState({ status: 'error', error: error.message, items: [] }));
-    return () => {
-      cancelled = true;
-    };
-  }, [username]);
+  const { data, status, error, retry } = useCachedQuery({
+    key: `argued:${username}`,
+    fetcher: () => debateService.argumentsBy(username).then((res) => res.data.arguments),
+  });
 
   return (
-    <Handoff isLoading={state.status === 'loading'} label="Loading arguments" skeleton={<RowSkeletons count={4} />}>
-      {state.status === 'error' ? (
-        <ErrorState title="The arguments didn’t load" message={state.error} />
-      ) : !state.items.length ? (
+    <Handoff isLoading={status === 'loading'} label="Loading arguments" skeleton={<RowSkeletons count={4} />}>
+      {status === 'error' ? (
+        <ErrorState title="The arguments didn’t load" message={error?.message} onRetry={retry} />
+      ) : !data?.length ? (
         <EmptyState title="No arguments yet" action={isSelf && <Button to="/debates">Find a debate</Button>}>
           {isSelf ? 'Pick a side somewhere and make your case.' : `@${username} hasn’t argued anywhere yet.`}
         </EmptyState>
       ) : (
         <ul className="divide-y divide-line">
-          {state.items.map((arg) => <ArgumentRow key={arg._id} arg={arg} />)}
+          {data.map((arg) => <ArgumentRow key={arg._id} arg={arg} />)}
         </ul>
       )}
     </Handoff>
@@ -133,26 +122,15 @@ export default function Profile() {
   const { username } = useParams();
   usePageTitle(`@${username}`);
   const viewerId = useAuthStore((s) => s.user?._id);
-  const [profile, setProfile] = useState(null);
-  const [error, setError] = useState(null);
+  const { data: profile, error: loadError, status, retry: load, setData: setProfile } = useCachedQuery({
+    key: `profile:${username}`,
+    fetcher: () => apiClient.get(`/users/${encodeURIComponent(username)}`).then((res) => res.data),
+  });
+  const error = status === 'error' || loadError?.status === 404 ? loadError : null;
   const [tab, setTab] = useState('debates');
   const [followBusy, setFollowBusy] = useState(false);
 
-  const load = useCallback(async () => {
-    setError(null);
-    try {
-      const res = await apiClient.get(`/users/${encodeURIComponent(username)}`);
-      setProfile(res.data);
-    } catch (err) {
-      setError(err);
-    }
-  }, [username]);
-
-  useEffect(() => {
-    setProfile(null);
-    setTab('debates');
-    load();
-  }, [load]);
+  useEffect(() => setTab('debates'), [username]);
 
   const toggleFollow = async () => {
     if (!profile || followBusy) return;
@@ -217,12 +195,12 @@ export default function Profile() {
             <h1 className="mt-5 text-[2rem] [overflow-wrap:anywhere] sm:text-4xl">{displayName(profile)}</h1>
             <p className="mt-0.5 text-muted">@{profile.username}</p>
             {profile.profile?.bio ? (
-              <p className="mt-4 max-w-[60ch] whitespace-pre-wrap text-pretty text-[17px] [overflow-wrap:anywhere]">{profile.profile.bio}</p>
+              <p className="mt-4 max-w-[60ch] whitespace-pre-wrap text-pretty text-[1.0625rem] [overflow-wrap:anywhere]">{profile.profile.bio}</p>
             ) : isSelf && (
               <p className="mt-4 text-muted">You haven’t written a bio. <Link to="/settings" className="link">Add one</Link></p>
             )}
 
-            <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-muted">
+            <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-muted">
               <div className="flex gap-1.5">
                 <dt className="order-2">{profile.stats.followerCount === 1 ? 'follower' : 'followers'}</dt>
                 <dd className="tabular font-semibold text-text">{compact(profile.stats.followerCount)}</dd>

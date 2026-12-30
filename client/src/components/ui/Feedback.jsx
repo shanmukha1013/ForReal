@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useOnReconnect } from '@/hooks/useOnReconnect';
 import { Button } from './Button';
 
 // Two empty speech bubbles, one for each side of a conversation nobody has
@@ -20,16 +21,23 @@ export const EmptyState = ({ title, children, action, className = '' }) => (
   <div className={`flex flex-col items-center px-6 py-14 text-center ${className}`}>
     <QuietIllustration />
     <h2 className="mt-5 text-xl">{title}</h2>
-    {children && <p className="mt-1.5 max-w-sm text-pretty text-[15px] text-muted">{children}</p>}
+    {children && <p className="mt-1.5 max-w-sm text-pretty text-[0.9375rem] text-muted">{children}</p>}
     {action && <div className="mt-5">{action}</div>}
   </div>
 );
+
+// Loads again by itself when the connection comes back.
+const RetryOnReconnect = ({ onRetry }) => {
+  useOnReconnect(onRetry);
+  return null;
+};
 
 export const ErrorState = ({ title = 'Something went wrong on our side.', message, onRetry, className = '' }) => (
   <div role="alert" className={`flex flex-col items-center px-6 py-12 text-center ${className}`}>
     <AlertTriangle size={26} strokeWidth={2} className="text-text" aria-hidden="true" />
     <h2 className="mt-3 text-xl">{title}</h2>
-    {message && <p className="mt-1.5 max-w-sm text-pretty text-[15px] text-muted">{message}</p>}
+    {message && <p className="mt-1.5 max-w-sm text-pretty text-[0.9375rem] text-muted">{message}</p>}
+    {onRetry && <RetryOnReconnect onRetry={onRetry} />}
     {onRetry && <Button variant="secondary" size="sm" onClick={onRetry} className="mt-5">Try again</Button>}
   </div>
 );
@@ -82,8 +90,8 @@ export const Handoff = ({ isLoading, skeleton, label = 'Loading', children }) =>
 export const PageHeader = ({ title, description, actions, hideActionsOnMobile = false }) => (
   <header className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
     <div className="min-w-0">
-      <h1 className="text-[2rem] sm:text-4xl">{title}</h1>
-      {description && <p className="mt-2 max-w-xl text-pretty text-muted">{description}</p>}
+      <h1 className="text-[2.1rem] sm:text-[2.6rem]">{title}</h1>
+      {description && <p className="mt-2 max-w-2xl text-pretty text-lg text-muted">{description}</p>}
     </div>
     {actions && <div className={`${hideActionsOnMobile ? 'hidden md:flex' : 'flex'} shrink-0 flex-wrap items-center gap-2`}>{actions}</div>}
   </header>

@@ -9,7 +9,7 @@ const { successResponse } = require('../utils/apiResponse');
 const logger = require('../utils/logger');
 const { emitToRoom } = require('../sockets');
 const { notify } = require('../services/notificationService');
-const { syncAllDebates, syncDebate, isOpen, OPEN_STATUSES } = require('../services/debateLifecycle');
+const { syncForList, syncDebate, isOpen, OPEN_STATUSES } = require('../services/debateLifecycle');
 const { CATEGORIES, DURATIONS } = require('../config/debateOptions');
 const {
   httpError,
@@ -20,11 +20,13 @@ const {
   normalizeUsername,
   normalizeReferenceUrl,
 } = require('../utils/validators');
+const { joinUser } = require('../utils/pipelines');
 
 const CREATOR_FIELDS = 'username profile.avatar profile.displayName';
 const AUTHOR_FIELDS = 'username profile.avatar profile.displayName';
 // Legacy placeholder fields that never held real analysis are not exposed.
-const HIDDEN_DEBATE_FIELDS = '-aiAnalysis -finalVerdict.aiVerdict -finalVerdict.confidence';
+const HIDDEN_DEBATE_PATHS = ['aiAnalysis', 'finalVerdict.aiVerdict', 'finalVerdict.confidence'];
+const HIDDEN_DEBATE_FIELDS = HIDDEN_DEBATE_PATHS.map((path) => `-${path}`).join(' ');
 
 const isModerator = (user) => user?.role === 'Admin' || user?.role === 'Moderator';
 const sameId = (a, b) => Boolean(a && b) && a.toString() === b.toString();
@@ -190,7 +192,7 @@ const deleteDebate = async (req, res, next) => {
 // @access  Public
 const getDebates = async (req, res, next) => {
   try {
-    await syncAllDebates();
+    await syncForList();
 
     const limit = clampInt(req.query.limit, { fallback: 10, max: 30 });
     const page = clampInt(req.query.page, { fallback: 1, max: 1000 });
@@ -220,14 +222,16 @@ const getDebates = async (req, res, next) => {
       sortQuery = { 'lifecycle.endsAt': 1 };
     }
 
+    // The creator is joined in the database: populate() would be a second trip.
     const [debates, total] = await Promise.all([
-      Debate.find(query)
-        .select(`${HIDDEN_DEBATE_FIELDS} -timeline`)
-        .sort(sortQuery)
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .populate('creator', CREATOR_FIELDS)
-        .lean(),
+      Debate.aggregate([
+        { $match: query },
+        { $sort: sortQuery },
+        { $skip: (page - 1) * limit },
+        { $limit: limit },
+        { $unset: [...HIDDEN_DEBATE_PATHS, 'timeline'] },
+        ...joinUser('creator'),
+      ]),
       Debate.countDocuments(query),
     ]);
 
@@ -249,19 +253,18 @@ const getDebate = async (req, res, next) => {
   try {
     if (!isObjectId(req.params.id)) throw httpError(404, 'Debate not found');
 
-    let debate = await Debate.findById(req.params.id)
-      .select(HIDDEN_DEBATE_FIELDS)
-      .populate('creator', CREATOR_FIELDS)
-      .lean();
-    if (!debate) throw httpError(404, 'Debate not found');
-
-    debate = await syncDebate(debate);
-
-    const [vote, pulse] = await Promise.all([
-      req.user ? DebateVote.findOne({ debate: debate._id, user: req.user._id }).select('optionId').lean() : null,
-      buildPulse(debate._id),
-      Debate.updateOne({ _id: debate._id }, { $inc: { 'stats.totalViews': 1 } }),
+    // Everything the page needs, asked for at once instead of in turn.
+    const debateId = new mongoose.Types.ObjectId(req.params.id);
+    const [[found], vote, pulse] = await Promise.all([
+      Debate.aggregate([{ $match: { _id: debateId } }, { $unset: HIDDEN_DEBATE_PATHS }, ...joinUser('creator')]),
+      req.user ? DebateVote.findOne({ debate: debateId, user: req.user._id }).select('optionId').lean() : null,
+      buildPulse(debateId),
     ]);
+    if (!found) throw httpError(404, 'Debate not found');
+
+    Debate.updateOne({ _id: debateId }, { $inc: { 'stats.totalViews': 1 } })
+      .catch((error) => logger.warn(`View count failed: ${error.message}`));
+    const debate = await syncDebate(found);
 
     return successResponse(res, 200, 'Debate fetched', {
       ...debate,

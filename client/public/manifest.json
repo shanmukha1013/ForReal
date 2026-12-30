@@ -1,6 +1,6 @@
 {
   "name": "ForReal",
-  "short_name": "ForReal",
+  "short_name": "FR",
   "description": "Don't just post it. Defend it. Open a question, take a side, and back it up with sources.",
   "start_url": "/",
   "display": "standalone",
@@ -17,6 +17,12 @@
       "src": "/apple-touch-icon.png",
       "type": "image/png",
       "sizes": "180x180"
+    },
+    {
+      "src": "/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any maskable"
     }
   ]
 }

@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useAuthStore from '@/store/useAuthStore';
-import { Button, Loader, StatusBadge, Wordmark } from '@/components/ui';
+import { Button, Loader, LogoMark, StatusBadge } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
 import { useMagnetic } from '@/hooks/usePointerMotion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -31,7 +31,7 @@ const STAGES = [
   },
 ];
 
-const shell = 'mx-auto w-full max-w-[1200px] px-5 sm:px-8';
+const shell = 'mx-auto w-full max-w-[86rem] px-5 sm:px-8';
 
 const PrimaryAction = ({ isAuthed, variant = 'primary' }) => {
   const ref = useMagnetic();
@@ -74,8 +74,8 @@ export default function Landing() {
 
   return (
     <div className="min-h-dvh">
-      <header className={`${shell} flex h-[72px] items-center justify-between`}>
-        <Link to="/" className="flex rounded-control" aria-label="ForReal home"><Wordmark size={29} /></Link>
+      <header className={`${shell} flex h-[5.5rem] items-center justify-between`}>
+        <Link to="/" className="flex rounded-control" aria-label="ForReal home"><LogoMark size="3.4rem" /></Link>
         <nav className="flex items-center gap-1.5" aria-label="Account">
           {isAuthed ? (
             <Button to="/debates" size="sm">Go to the debates</Button>
@@ -90,10 +90,13 @@ export default function Landing() {
 
       <main>
         <section className={`${shell} pb-16 pt-9 sm:pt-14 lg:pb-24`}>
-          <h1 className="text-[clamp(3rem,9.6vw,7.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98]">
-            <span className="block text-sage">Don’t just post it.</span>
-            <span className="block">Defend it.</span>
-          </h1>
+          <div className="flex items-center justify-between gap-10">
+            <h1 className="text-[clamp(3rem,9.6vw,7.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98] lg:text-[clamp(3rem,8.3vw,7.75rem)]">
+              <span className="block text-sage">Don’t just post it.</span>
+              <span className="block">Defend it.</span>
+            </h1>
+            <span className="hidden shrink-0 lg:block"><LogoMark size="clamp(13rem, 19vw, 19rem)" /></span>
+          </div>
           <div className="mt-7 flex flex-col gap-6 lg:mt-9 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <p className="max-w-[46ch] text-pretty text-lg sm:text-xl">
               ForReal is a place to argue properly. Open a question, take a side, and back it up with sources.
@@ -128,7 +131,7 @@ export default function Landing() {
                     <StatusBadge status={status} className="w-fit" />
                     <span className="text-2xl font-bold leading-tight tracking-[-0.02em] text-primary">{title}</span>
                   </dt>
-                  <dd className="max-w-[56ch] text-pretty text-[17px] text-muted">{text}</dd>
+                  <dd className="max-w-[56ch] text-pretty text-[1.0625rem] text-muted">{text}</dd>
                 </div>
               ))}
             </dl>
@@ -151,8 +154,8 @@ export default function Landing() {
         </section>
       </main>
 
-      <footer className={`${shell} flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-[15px]`}>
-        <Wordmark size={24} />
+      <footer className={`${shell} flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-[0.9375rem]`}>
+        <span className="flex items-center gap-3"><LogoMark size="2.6rem" /> <span>ForReal</span></span>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {introButton('link')}
           <a href="https://github.com/shanmukha1013/ForReal" target="_blank" rel="noopener noreferrer" className="link">Source code</a>

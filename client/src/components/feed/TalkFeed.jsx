@@ -55,7 +55,7 @@ export const TalkFeed = ({ feed, empty }) => {
 
         {isLoading && <div className="flex justify-center py-6"><Spinner size={22} /></div>}
         {error && (
-          <p role="alert" className="py-5 text-center text-[15px]">
+          <p role="alert" className="py-5 text-center text-[0.9375rem]">
             The rest of the feed didn’t load. <button type="button" className="link" onClick={() => fetchTalks()}>Try again</button>
           </p>
         )}

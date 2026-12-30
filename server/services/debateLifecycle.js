@@ -6,6 +6,7 @@ const { emitToRoom } = require('../sockets');
 const OPEN_STATUSES = ['live', 'ending_soon'];
 const ENDING_SOON_MAX_MS = 60 * 60 * 1000; // never flag "ending soon" more than 1h early
 const SYNC_THROTTLE_MS = 15 * 1000;
+const SYNC_STALE_MS = 2 * 60 * 1000; // twice the server's own timer
 
 // The community verdict is decided by votes only. A tie (or no votes) is
 // reported honestly as having no winner.
@@ -128,6 +129,14 @@ const syncAllDebates = async ({ force = false } = {}) => {
   return syncInFlight;
 };
 
+// For list endpoints: a sync is due, but nobody has to wait for it unless the
+// server has been asleep and the statuses may really be out of date.
+const syncForList = () => {
+  const isStale = Date.now() - lastSync > SYNC_STALE_MS;
+  const sync = syncAllDebates();
+  return isStale ? sync : undefined;
+};
+
 // Synchronises a single (lean) debate document in memory and in the database.
 const syncDebate = async (debate) => {
   if (!debate || !OPEN_STATUSES.includes(debate.status)) return debate;
@@ -156,6 +165,7 @@ module.exports = {
   OPEN_STATUSES,
   pickWinner,
   syncAllDebates,
+  syncForList,
   syncDebate,
   isOpen,
 };

@@ -127,7 +127,7 @@ export const ArgumentComposer = forwardRef(({ debate, onPosted }, ref) => {
         maxLength={MAX_ARGUMENT_LENGTH}
         rows={isOpen ? 4 : 1}
         placeholder="Say what you think, then why."
-        className="mt-1.5 block w-full resize-none bg-transparent text-[17px] leading-relaxed focus-visible:outline-none"
+        className="mt-1.5 block w-full resize-none bg-transparent text-[1.0625rem] leading-relaxed focus-visible:outline-none"
       />
 
       {isOpen && (

@@ -1,5 +1,33 @@
 @import "tailwindcss";
 
+/* Served from our own origin: no second connection before the first paint. */
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./assets/fonts/schibsted-grotesk-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./assets/fonts/schibsted-grotesk-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Schibsted Grotesk';
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./assets/fonts/schibsted-grotesk-latin-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /*
  * ForReal design tokens: the single source of truth for colour, type, shape
  * and motion.
@@ -65,11 +93,43 @@
   --dur-glide: 340ms;
 }
 
+/*
+ * One dial for the size of everything. Type, spacing and controls are all in
+ * rem, and percentages keep respecting the reader's own browser setting.
+ */
 @layer base {
   html {
+    font-size: 100%;
+    --icon-scale: 1;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      font-size: 106.25%;
+      --icon-scale: 1.08;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    html {
+      font-size: 112.5%;
+      --icon-scale: 1.15;
+    }
+  }
+
+  @media (min-width: 1800px) {
+    html {
+      font-size: 118.75%;
+      --icon-scale: 1.22;
+    }
+  }
+
+  /* Icons are drawn at fixed sizes, so they follow the same dial here. */
+  .lucide {
+    zoom: var(--icon-scale);
   }
 
   html,
@@ -258,7 +318,7 @@
     padding: 0 0.625rem;
     border: 1px solid transparent;
     border-radius: var(--radius-control);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -469,6 +529,73 @@
     animation: menu-out 0.12s ease-in both;
   }
 
+  /* ── Chat ── */
+  .chat-wallpaper {
+    background-color: color-mix(in srgb, var(--color-ivory) 38%, var(--color-background));
+    background-image: url('./assets/chat-wallpaper.svg');
+    background-size: 21rem auto;
+  }
+
+  .bubble {
+    position: relative;
+    max-width: min(34rem, 82%);
+    border-radius: 0.7rem;
+    padding: 0.4rem 0.6rem 0.45rem;
+    box-shadow: 0 1px 1.5px color-mix(in srgb, var(--color-text) 20%, transparent);
+  }
+
+  .bubble-mine {
+    background: color-mix(in srgb, var(--color-sage) 38%, var(--color-background));
+  }
+
+  .bubble-theirs {
+    background: var(--color-background);
+  }
+
+  /* The tail, on the first message of each run. */
+  .bubble[data-tail='true']::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 0.65rem;
+    height: 0.75rem;
+    background: inherit;
+  }
+
+  .bubble-mine[data-tail='true'] {
+    border-top-right-radius: 0;
+  }
+
+  .bubble-mine[data-tail='true']::before {
+    left: calc(100% - 1px);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .bubble-theirs[data-tail='true'] {
+    border-top-left-radius: 0;
+  }
+
+  .bubble-theirs[data-tail='true']::before {
+    right: calc(100% - 1px);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  /* A message that was jumped to. */
+  .message-found {
+    animation: found 1.6s ease-out;
+  }
+
+  .typing-dot {
+    animation: typing 1.2s ease-in-out infinite;
+  }
+
+  /* Emoji keep their own colours and shapes on every system. */
+  .emoji {
+    font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+    font-style: normal;
+    line-height: 1;
+  }
+
   /* ── Liquid heart. ── */
   .liquid {
     transform: translateY(25px);
@@ -541,6 +668,16 @@
 @keyframes wave {
   from { transform: translateX(-24px); }
   to { transform: translateX(0); }
+}
+
+@keyframes found {
+  0%, 45% { background-color: color-mix(in srgb, var(--color-sage) 45%, transparent); }
+  100% { background-color: transparent; }
+}
+
+@keyframes typing {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-0.2rem); opacity: 1; }
 }
 
 @keyframes progress-fill {

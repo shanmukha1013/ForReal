@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Plus, X } from 'lucide-react';
 import { debateService } from '@/services/debateService';
+import { dropCache } from '@/lib/cache';
 import { Button, FormAlert, Input, Modal, Select, Textarea } from '@/components/ui';
 import { useSubmitState } from '@/hooks/useSubmitState';
 import { CATEGORIES, DURATIONS } from '@/lib/constants';
@@ -19,12 +20,16 @@ const defaults = {
 
 const SIDE_NAMES = ['First side', 'Second side', 'Third side', 'Fourth side'];
 
-export const CreateDebateModal = ({ isOpen, onClose }) => {
+// `draft` ({ title, category }) fills in the start of the form.
+export const CreateDebateModal = ({ isOpen, onClose, draft }) => {
   const navigate = useNavigate();
   const [formError, setFormError] = useState('');
   const { state, run, isBusy } = useSubmitState();
   const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm({ mode: 'onTouched', defaultValues: defaults });
   const { fields, append, remove } = useFieldArray({ control, name: 'options' });
+  useEffect(() => {
+    if (isOpen && draft?.title) reset({ ...defaults, title: draft.title, category: draft.category || defaults.category });
+  }, [isOpen, draft, reset]);
   const title = watch('title') || '';
   const description = watch('description') || '';
 
@@ -45,6 +50,7 @@ export const CreateDebateModal = ({ isOpen, onClose }) => {
         options: data.options.map((o) => ({ label: o.label.trim() })),
       }));
       if (!res) return;
+      dropCache('debates');
       reset(defaults);
       navigate(`/debates/${res.data._id}`);
     } catch (error) {
@@ -140,7 +146,7 @@ export const CreateDebateModal = ({ isOpen, onClose }) => {
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" className="mt-0.5" {...register('evidenceRequired')} />
           <span>
-            <span className="block text-[15px] font-semibold">Require a source</span>
+            <span className="block text-[0.9375rem] font-semibold">Require a source</span>
             <span className="block text-sm text-muted">Nobody can post an argument without a link that backs it up. Replies don’t need one.</span>
           </span>
         </label>

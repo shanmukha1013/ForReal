@@ -1,6 +1,7 @@
 import { create } from 'zustand';
-import apiClient, { refreshAccessToken, setAccessToken } from '@/services/api';
+import apiClient, { onAccessTokenChange, restoreSession, setAccessToken } from '@/services/api';
 import { socketService } from '@/services/socket';
+import { scopeCache } from '@/lib/cache';
 
 // status: 'checking' while the session is restored on load, then
 // 'authenticated' or 'guest'. Form submissions use isSubmitting so the login
@@ -31,9 +32,46 @@ const sessionHint = {
   },
 };
 
+// Who was signed in last time, so the app can be drawn at once while the
+// session is restored behind it. No email, no token: only what the page shows.
+const USER_KEY = 'forreal:user';
+
+const rememberedUser = {
+  get: () => {
+    try {
+      const user = JSON.parse(window.localStorage.getItem(USER_KEY));
+      return user?._id && user?.username ? user : null;
+    } catch {
+      return null;
+    }
+  },
+  set: (user) => {
+    try {
+      if (user) {
+        const { _id, username, role, profile, stats } = user;
+        window.localStorage.setItem(USER_KEY, JSON.stringify({ _id, username, role, profile, stats }));
+      } else {
+        window.localStorage.removeItem(USER_KEY);
+      }
+    } catch {
+      // Blocked storage only costs the head start.
+    }
+  },
+};
+
+const initialUser = sessionHint.get() ? rememberedUser.get() : null;
+if (initialUser) scopeCache(initialUser._id);
+
+const signedIn = (user) => {
+  sessionHint.set(true);
+  rememberedUser.set(user);
+  scopeCache(user._id);
+  return { user, status: 'authenticated' };
+};
+
 const useAuthStore = create((set, get) => ({
-  user: null,
-  status: 'checking',
+  user: initialUser,
+  status: initialUser ? 'authenticated' : 'checking',
   mayHaveSession: sessionHint.get(),
   isSubmitting: false,
 
@@ -45,8 +83,7 @@ const useAuthStore = create((set, get) => ({
       const { accessToken, ...user } = response.data;
       setAccessToken(accessToken);
       socketService.connect();
-      sessionHint.set(true);
-      set({ user, status: 'authenticated', isSubmitting: false });
+      set({ ...signedIn(user), isSubmitting: false });
       return response;
     } catch (error) {
       set({ isSubmitting: false });
@@ -62,8 +99,7 @@ const useAuthStore = create((set, get) => ({
       const { accessToken, ...user } = response.data;
       setAccessToken(accessToken);
       socketService.connect();
-      sessionHint.set(true);
-      set({ user, status: 'authenticated', isSubmitting: false });
+      set({ ...signedIn(user), isSubmitting: false });
       return response;
     } catch (error) {
       set({ isSubmitting: false });
@@ -85,6 +121,8 @@ const useAuthStore = create((set, get) => ({
     setAccessToken(null);
     socketService.disconnect();
     sessionHint.set(false);
+    rememberedUser.set(null);
+    scopeCache(null);
     set({ user: null, status: 'guest', mayHaveSession: false, isSubmitting: false });
   },
 
@@ -93,19 +131,23 @@ const useAuthStore = create((set, get) => ({
     if (!checkPromise) {
       checkPromise = (async () => {
         try {
-          await refreshAccessToken();
-          const response = await apiClient.get('/auth/me');
+          const restored = await restoreSession();
+          const user = restored.user || (await apiClient.get('/auth/me')).data;
           socketService.connect();
-          sessionHint.set(true);
-          set({ user: response.data, status: 'authenticated' });
+          set(signedIn(user));
         } catch (error) {
-          setAccessToken(null);
-          socketService.disconnect();
-          // Forget the hint only when the server said the session is over,
-          // not when it could not be reached.
-          const status = error?.status || error?.response?.status;
-          if (status === 401 || status === 403) sessionHint.set(false);
-          set({ user: null, status: 'guest' });
+          const code = error?.status || error?.response?.status;
+          if (code === 401 || code === 403) {
+            get().clearSession();
+          } else if (!get().user) {
+            // Unreachable, and nobody to show: carry on as a guest, but keep
+            // the hint, because the session may well still be there.
+            setAccessToken(null);
+            socketService.disconnect();
+            set({ user: null, status: 'guest' });
+          }
+          // Unreachable with a remembered user: stay on the cached pages. The
+          // next request that gets through restores the session.
         } finally {
           checkPromise = null;
         }
@@ -118,14 +160,20 @@ const useAuthStore = create((set, get) => ({
   updateUser: (updates) => {
     const current = get().user;
     if (!current) return;
-    set({
-      user: {
-        ...current,
-        ...updates,
-        profile: { ...(current.profile || {}), ...(updates.profile || {}) },
-      },
-    });
+    const user = {
+      ...current,
+      ...updates,
+      profile: { ...(current.profile || {}), ...(updates.profile || {}) },
+    };
+    rememberedUser.set(user);
+    set({ user });
   },
 }));
+
+// A session restored late (the server was asleep or unreachable at first)
+// still gets its real-time connection.
+onAccessTokenChange((token) => {
+  if (token && useAuthStore.getState().status === 'authenticated') socketService.connect();
+});
 
 export default useAuthStore;

@@ -4,11 +4,55 @@ const logger = require('../utils/logger');
 const config = require('../config/config');
 const { corsOriginCallback } = require('../utils/origins');
 const Conversation = require('../models/Conversation');
+const { markDelivered, findPresenceAudience, setPresence } = require('../services/messagingService');
 
 let io;
 
 const isId = (value) => typeof value === 'string' && /^[a-f0-9]{24}$/i.test(value);
 const userRoom = (userId) => `user_${userId}`;
+
+// Who is connected right now, by number of open tabs. Kept in memory because
+// it must never outlive the process: a crash cannot leave somebody "online".
+const connections = new Map();
+const isUserOnline = (userId) => connections.has(String(userId));
+const OFFLINE_GRACE_MS = 4000; // a page reload is not "going offline"
+
+const announcePresence = async (userId, isOnline) => {
+  const [audience] = await Promise.all([findPresenceAudience(userId), setPresence(userId, isOnline)]);
+  const payload = { userId, isOnline, lastSeen: new Date() };
+  audience.forEach((id) => io.to(userRoom(id)).emit('presence', payload));
+};
+
+const deliverWaiting = async (userId) => {
+  const delivered = await markDelivered(userId);
+  delivered.forEach(({ conversationId, deliveredAt, recipients }) => {
+    recipients.forEach((id) => io.to(userRoom(id)).emit('messages_delivered', { conversationId, userId, deliveredAt }));
+  });
+};
+
+const quietly = (label, promise) => promise.catch((error) => logger.warn(`${label} failed: ${error.message}`));
+
+const trackConnection = (socket) => {
+  const { userId } = socket;
+  const open = connections.get(userId);
+  if (open?.leaving) clearTimeout(open.leaving);
+  connections.set(userId, { tabs: (open?.tabs || 0) + 1, leaving: null });
+  if (!open) quietly('presence', announcePresence(userId, true));
+  quietly('delivery', deliverWaiting(userId));
+
+  socket.on('disconnect', () => {
+    const entry = connections.get(userId);
+    if (!entry) return;
+    entry.tabs -= 1;
+    if (entry.tabs > 0) return;
+    entry.leaving = setTimeout(() => {
+      if (connections.get(userId) !== entry || entry.tabs > 0) return;
+      connections.delete(userId);
+      quietly('presence', announcePresence(userId, false));
+    }, OFFLINE_GRACE_MS);
+    entry.leaving.unref();
+  });
+};
 
 const initSocket = (server) => {
   io = new Server(server, {
@@ -37,6 +81,11 @@ const initSocket = (server) => {
     // Each socket joins only its own private room, derived from the verified
     // token. Clients can no longer subscribe to another user's events.
     socket.join(userRoom(socket.userId));
+    trackConnection(socket);
+
+    // conversationId → the other people in it, filled in after the membership
+    // check below, so typing also reaches them while the chat is closed.
+    const peers = new Map();
 
     socket.on('join_debate', (debateId) => {
       if (isId(debateId)) socket.join(`debate_${debateId}`);
@@ -61,28 +110,32 @@ const initSocket = (server) => {
     socket.on('join_conversation', async (conversationId) => {
       if (!isId(conversationId)) return;
       try {
-        const isMember = await Conversation.exists({ _id: conversationId, participants: socket.userId });
-        if (isMember) socket.join(`conv_${conversationId}`);
+        const conversation = await Conversation.findOne({ _id: conversationId, participants: socket.userId })
+          .select('participants')
+          .lean();
+        if (!conversation) return;
+        peers.set(conversationId, conversation.participants.map(String).filter((id) => id !== socket.userId));
+        socket.join(`conv_${conversationId}`);
       } catch (error) {
         logger.warn(`join_conversation failed: ${error.message}`);
       }
     });
 
     socket.on('leave_conversation', (conversationId) => {
-      if (isId(conversationId)) socket.leave(`conv_${conversationId}`);
+      if (!isId(conversationId)) return;
+      peers.delete(conversationId);
+      socket.leave(`conv_${conversationId}`);
     });
 
-    socket.on('typing', ({ conversationId } = {}) => {
-      if (isId(conversationId) && socket.rooms.has(`conv_${conversationId}`)) {
-        socket.to(`conv_${conversationId}`).emit('typing', { conversationId, userId: socket.userId });
-      }
-    });
-
-    socket.on('stop_typing', ({ conversationId } = {}) => {
-      if (isId(conversationId) && socket.rooms.has(`conv_${conversationId}`)) {
-        socket.to(`conv_${conversationId}`).emit('stop_typing', { conversationId, userId: socket.userId });
-      }
-    });
+    // One broadcast over the open chat and the other person's private room;
+    // Socket.IO delivers it once to a tab that is in both.
+    const relayTyping = (event) => ({ conversationId, isRecording } = {}) => {
+      if (!isId(conversationId) || !socket.rooms.has(`conv_${conversationId}`)) return;
+      const rooms = [`conv_${conversationId}`, ...(peers.get(conversationId) || []).map(userRoom)];
+      socket.to(rooms).emit(event, { conversationId, userId: socket.userId, isRecording: isRecording === true });
+    };
+    socket.on('typing', relayTyping('typing'));
+    socket.on('stop_typing', relayTyping('stop_typing'));
   });
 
   return io;
@@ -102,4 +155,5 @@ module.exports = {
   initSocket,
   emitToUser,
   emitToRoom,
+  isUserOnline,
 };

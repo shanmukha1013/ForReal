@@ -88,12 +88,12 @@ export const CommentSection = ({ talk, onCountChange }) => {
         </div>
       )}
       {status === 'error' && (
-        <p role="alert" className="text-[15px]">
+        <p role="alert" className="text-[0.9375rem]">
           The comments didn’t load. <button type="button" className="link" onClick={load}>Try again</button>
         </p>
       )}
       {status === 'ready' && comments.length === 0 && (
-        <p className="text-[15px] text-muted">No comments yet.</p>
+        <p className="text-[0.9375rem] text-muted">No comments yet.</p>
       )}
 
       <ul className="space-y-4">
@@ -108,7 +108,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
                     <Link to={`/profile/${comment.author?.username}`} className="truncate rounded-chip text-sm font-semibold hover:underline">
                       @{comment.author?.username}
                     </Link>
-                    <time dateTime={comment.createdAt} className="shrink-0 text-[13px] text-muted">{timeAgo(comment.createdAt)}</time>
+                    <time dateTime={comment.createdAt} className="shrink-0 text-[0.8125rem] text-muted">{timeAgo(comment.createdAt)}</time>
                   </span>
                   {canDelete && (
                     <button type="button" onClick={() => remove(comment._id)} className="icon-button !h-8 !w-8 !text-muted" aria-label="Delete comment">
@@ -116,7 +116,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
                     </button>
                   )}
                 </div>
-                <RichText text={comment.content} className="text-[15px] leading-relaxed" />
+                <RichText text={comment.content} className="text-[0.9375rem] leading-relaxed" />
               </div>
             </li>
           );

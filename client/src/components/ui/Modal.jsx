@@ -72,7 +72,7 @@ export const Modal = ({ isOpen, onClose, title, description, children, footer, s
         <div className="flex items-start justify-between gap-4 px-5 pb-2 pt-5 sm:px-6 sm:pt-6">
           <div className="min-w-0">
             <h2 id={labelledBy || 'modal-title'} className="text-2xl">{title}</h2>
-            {description && <p className="mt-1 text-[15px] text-muted">{description}</p>}
+            {description && <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>}
           </div>
           <button type="button" onClick={onClose} className="icon-button -mr-2 -mt-1.5" aria-label="Close dialog">
             <X size={20} strokeWidth={2.25} />

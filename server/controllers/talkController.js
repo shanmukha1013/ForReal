@@ -1,5 +1,6 @@
 const fs = require('fs/promises');
 const path = require('path');
+const mongoose = require('mongoose');
 const Talk = require('../models/Talk');
 const Comment = require('../models/Comment');
 const Reaction = require('../models/Reaction');
@@ -16,6 +17,7 @@ const {
   clampInt,
   normalizeUsername,
 } = require('../utils/validators');
+const { joinUser } = require('../utils/pipelines');
 
 const AUTHOR_FIELDS = 'username profile.avatar profile.displayName';
 const REACTION_TYPES = ['like', 'dislike', 'agree', 'disagree'];
@@ -108,7 +110,7 @@ exports.getTalks = async (req, res, next) => {
 
     if (cursor) {
       if (!isObjectId(cursor)) throw httpError(400, 'Invalid cursor');
-      query._id = { $lt: cursor };
+      query._id = { $lt: new mongoose.Types.ObjectId(cursor) };
     }
 
     const authorName = normalizeUsername(req.query.author);
@@ -124,15 +126,32 @@ exports.getTalks = async (req, res, next) => {
     if (hashtag) query.hashtags = hashtag.startsWith('#') ? hashtag : `#${hashtag}`;
 
     // Fetch one extra document to know whether another page exists.
-    const docs = await Talk.find(query)
-      .sort({ _id: -1 })
-      .limit(limit + 1)
-      .populate('author', AUTHOR_FIELDS)
-      .lean();
+    // Author, own reaction and own bookmark are joined in the same trip.
+    const ownRow = (model, as) => ({
+      $lookup: {
+        from: model.collection.name,
+        localField: '_id',
+        foreignField: 'talk',
+        pipeline: [{ $match: { user: req.user._id } }, { $project: { type: 1 } }],
+        as,
+      },
+    });
+    const docs = await Talk.aggregate([
+      { $match: query },
+      { $sort: { _id: -1 } },
+      { $limit: limit + 1 },
+      ...joinUser('author'),
+      ownRow(Reaction, 'ownReaction'),
+      ownRow(Bookmark, 'ownBookmark'),
+    ]);
 
     const hasMore = docs.length > limit;
     const page = hasMore ? docs.slice(0, limit) : docs;
-    const talks = await withViewerState(page, req.user._id);
+    const talks = page.map(({ ownReaction, ownBookmark, ...talk }) => ({
+      ...talk,
+      userReaction: ownReaction[0]?.type || null,
+      isBookmarked: ownBookmark.length > 0,
+    }));
 
     res.status(200).json(apiResponse(true, 'Talks fetched successfully', {
       talks,

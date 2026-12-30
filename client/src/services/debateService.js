@@ -1,7 +1,8 @@
 import { apiClient } from './api';
 
 export const debateService = {
-  list: (params = {}) => apiClient.get('/debates', { params }),
+  // The same for everybody, so it does not wait for the session.
+  list: (params = {}) => apiClient.get('/debates', { params, isPublic: true }),
   get: (id) => apiClient.get(`/debates/${id}`),
   create: (data) => apiClient.post('/debates', data),
   remove: (id) => apiClient.delete(`/debates/${id}`),

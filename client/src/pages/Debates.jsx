@@ -1,12 +1,14 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { ChevronDown, Plus } from 'lucide-react';
-import { debateService } from '@/services/debateService';
+import React, { useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
 import { DebateCard } from '@/features/debates/DebateCard';
 import { CreateDebateModal } from '@/features/debates/CreateDebateModal';
-import { Button, DebateCardSkeletons, EmptyState, ErrorState, Handoff, Menu, PageHeader, SearchExpand, Tabs } from '@/components/ui';
+import { DebateStarter } from '@/features/debates/DebateStarter';
+import { Button, DebateCardSkeletons, ErrorState, Handoff, Menu, PageHeader, SearchExpand, Tabs } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
+import { useCachedQuery } from '@/hooks/useCachedQuery';
 import { CATEGORIES } from '@/lib/constants';
+import { debateListQuery } from '@/lib/queries';
 
 const SORTS = [
   { value: 'trending', label: 'Trending' },
@@ -15,54 +17,68 @@ const SORTS = [
   { value: 'finished', label: 'Closed' },
 ];
 
+const NO_PAGES = { key: '', debates: [], page: 1, status: 'ready' };
+
+// Nothing is open: say so in one line and show what has been argued already.
+const NothingOpen = ({ category, sort }) => {
+  const isClosedView = sort === 'finished';
+  const { data } = useCachedQuery(debateListQuery({ sort: 'finished', limit: 5 }), { enabled: !isClosedView });
+  const closed = isClosedView ? [] : data?.debates || [];
+  return (
+    <div>
+      <div className="rounded-card border border-line px-6 py-7">
+        <h2 className="text-xl">
+          {isClosedView ? 'No debates have closed yet' : category ? `Nobody is debating ${category.toLowerCase()} right now` : 'No open debates right now'}
+        </h2>
+        <p className="mt-1 text-muted">Use one of the ideas above, or ask your own question. Everyone will see it here.</p>
+      </div>
+      {closed.length > 0 && (
+        <section className="mt-9">
+          <h2 className="mb-4 text-2xl">Already argued</h2>
+          <div className="space-y-4">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
+        </section>
+      )}
+    </div>
+  );
+};
+
 export default function Debates() {
   usePageTitle('Debates');
   const [params, setParams] = useSearchParams();
   const sort = SORTS.some((s) => s.value === params.get('sort')) ? params.get('sort') : 'trending';
   const category = CATEGORIES.includes(params.get('category')) ? params.get('category') : '';
   const createOpen = params.get('new') === '1';
+  const [draft, setDraft] = useState(null);
 
-  const [debates, setDebates] = useState([]);
-  const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(1);
-  const [status, setStatus] = useState('loading'); // loading | ready | error | more
-  const [error, setError] = useState(null);
-  const requestRef = useRef(0);
+  const first = useCachedQuery(debateListQuery({ sort, category }));
+  const listKey = `${sort}:${category}`;
+  const [rest, setRest] = useState(NO_PAGES);
+  const more = rest.key === listKey ? rest : NO_PAGES;
+  const firstPage = first.data?.debates || [];
+  const debates = [...firstPage, ...more.debates.filter((d) => !firstPage.some((p) => p._id === d._id))];
+  const pages = first.data?.pages || 1;
 
-  const load = useCallback(async (nextPage = 1) => {
-    const requestId = ++requestRef.current;
-    setStatus(nextPage === 1 ? 'loading' : 'more');
-    setError(null);
+  const loadMore = async () => {
+    const page = more.page + 1;
+    setRest({ ...more, key: listKey, status: 'loading' });
     try {
-      const query = {
-        page: nextPage,
-        limit: 10,
-        category: category || undefined,
-        ...(sort === 'finished' ? { status: 'finished', sort: 'newest' } : { sort, status: sort === 'newest' ? undefined : 'open' }),
-      };
-      const res = await debateService.list(query);
-      if (requestId !== requestRef.current) return;
-      setDebates((prev) => (nextPage === 1 ? res.data.debates : [...prev, ...res.data.debates.filter((d) => !prev.some((p) => p._id === d._id))]));
-      setPage(nextPage);
-      setPages(res.data.pages);
-      setStatus('ready');
-    } catch (err) {
-      if (requestId !== requestRef.current) return;
-      if (nextPage === 1) setDebates([]);
-      setError(err.message);
-      setStatus('error');
+      const data = await debateListQuery({ sort, category, page }).fetcher();
+      setRest((r) => (r.key === listKey ? { key: listKey, debates: [...r.debates, ...data.debates], page, status: 'ready' } : r));
+    } catch (error) {
+      setRest((r) => (r.key === listKey ? { ...r, status: 'error', error: error.message } : r));
     }
-  }, [sort, category]);
-
-  useEffect(() => {
-    load(1);
-  }, [load]);
+  };
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: key !== 'new' });
+  };
+
+  const start = (idea) => {
+    setDraft(idea.title ? idea : null);
+    updateParam('new', '1');
   };
 
   const topicItems = ['', ...CATEGORIES].map((c) => ({
@@ -76,52 +92,47 @@ export default function Debates() {
       <PageHeader
         title="Debates"
         description="Pick a question, take a side, and say why."
-        actions={(
-          <>
-            <SearchExpand className="relative hidden md:block" fieldClassName="right-0 top-0 w-80" />
-            <Button onClick={() => updateParam('new', '1')}>
-              <Plus size={18} strokeWidth={2.4} aria-hidden="true" /> Open a debate
-            </Button>
-          </>
-        )}
+        actions={<SearchExpand className="relative hidden md:block" fieldClassName="right-0 top-0 w-80" />}
         hideActionsOnMobile
       />
 
+      <DebateStarter onStart={start} />
+
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Tabs label="Sort debates" tabs={SORTS} value={sort} onChange={(value) => updateParam('sort', value === 'trending' ? '' : value)} />
-        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="action !text-sm !text-primary">
+        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="action !text-base !text-primary">
           {category || 'All topics'} <ChevronDown size={16} strokeWidth={2.25} aria-hidden="true" />
         </Menu>
       </div>
 
-      <Handoff isLoading={status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={3} />}>
-        {debates.length === 0 && status === 'error' ? (
-          <ErrorState title="The debates didn’t load" message={error} onRetry={() => load(1)} />
+      <Handoff isLoading={first.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={3} />}>
+        {first.status === 'error' ? (
+          <ErrorState title="The debates didn’t load" message={first.error?.message} onRetry={first.retry} />
         ) : debates.length === 0 ? (
-          <EmptyState
-            title={sort === 'finished' ? 'No debates have closed yet' : 'No open debates here'}
-            action={<Button onClick={() => updateParam('new', '1')}>Open a debate</Button>}
-          >
-            {category ? `Nobody is debating ${category.toLowerCase()} in this view right now.` : 'Ask a question you’d like to see argued properly.'}
-          </EmptyState>
+          <NothingOpen category={category} sort={sort} />
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             {debates.map((debate) => <DebateCard key={debate._id} debate={debate} />)}
-            {page < pages && status !== 'error' && (
+            {more.page < pages && more.status !== 'error' && (
               <div className="flex justify-center pt-3">
-                <Button variant="secondary" onClick={() => load(page + 1)} isLoading={status === 'more'} loadingLabel="Loading">Load more debates</Button>
+                <Button variant="secondary" onClick={loadMore} isLoading={more.status === 'loading'} loadingLabel="Loading">Load more debates</Button>
               </div>
             )}
-            {status === 'error' && (
-              <p role="alert" className="pt-2 text-center text-[15px]">
-                {error} <button type="button" className="link" onClick={() => load(page + 1)}>Try again</button>
+            {more.status === 'error' && (
+              <p role="alert" className="pt-2 text-center">
+                {more.error} <button type="button" className="link" onClick={loadMore}>Try again</button>
+              </p>
+            )}
+            {more.page >= pages && debates.length < 4 && sort !== 'finished' && (
+              <p className="pt-3 text-center text-muted">
+                That’s everything open. <Link to="/debates?sort=finished" className="link">See closed debates</Link>
               </p>
             )}
           </div>
         )}
       </Handoff>
 
-      <CreateDebateModal isOpen={createOpen} onClose={() => updateParam('new', '')} />
+      <CreateDebateModal isOpen={createOpen} draft={draft} onClose={() => updateParam('new', '')} />
     </div>
   );
 }

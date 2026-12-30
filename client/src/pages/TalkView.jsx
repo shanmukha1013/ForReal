@@ -5,6 +5,7 @@ import { talkService } from '@/services/talkService';
 import { TalkCard } from '@/components/feed';
 import { ErrorState, Handoff, TalkSkeletons } from '@/components/ui';
 import { usePageTitle, useTalkActions } from '@/hooks';
+import { dropCache } from '@/lib/cache';
 
 export default function TalkView() {
   usePageTitle('Talk');
@@ -30,7 +31,10 @@ export default function TalkView() {
 
   const talks = useMemo(() => (talk ? [talk] : []), [talk]);
   const updateTalk = useCallback((id, updates) => setTalk((t) => (t && t._id === id ? { ...t, ...updates } : t)), []);
-  const removeTalk = useCallback(() => navigate('/home', { replace: true }), [navigate]);
+  const removeTalk = useCallback(() => {
+    dropCache('feed');
+    navigate('/home', { replace: true });
+  }, [navigate]);
   const actions = useTalkActions({ talks, updateTalk, removeTalk });
 
   return (

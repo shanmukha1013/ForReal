@@ -1,5 +1,6 @@
 export * from './Button';
 export * from './DrawnCheck';
+export * from './ConnectionBanner';
 export * from './CopyButton';
 export * from './Menu';
 export * from './Tabs';

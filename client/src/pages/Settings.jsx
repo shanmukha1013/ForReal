@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Camera, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
+import { dropCache } from '@/lib/cache';
 import useAuthStore from '@/store/useAuthStore';
 import { Avatar, Button, FormAlert, Input, PageHeader, Textarea } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
@@ -13,7 +14,7 @@ import { useSubmitState } from '@/hooks/useSubmitState';
 const Section = ({ title, description, children }) => (
   <section className="border-t border-line py-8">
     <h2 className="text-xl">{title}</h2>
-    {description && <p className="mt-1 text-[15px] text-muted">{description}</p>}
+    {description && <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>}
     <div className="mt-5">{children}</div>
   </section>
 );
@@ -63,6 +64,7 @@ const ProfileSection = () => {
       bio: values.bio.trim(),
     });
     updateUser({ ...res.data, profile: { ...res.data.profile, avatar } });
+    dropCache('profile');
     reset({ displayName: res.data.profile.displayName, username: res.data.username, bio: res.data.profile.bio });
     setAvatarFile(null);
   };
@@ -93,7 +95,7 @@ const ProfileSection = () => {
             </button>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickAvatar} />
           </div>
-          <div className="text-[15px]">
+          <div className="text-[0.9375rem]">
             <p className="font-semibold">Profile photo</p>
             <p className="text-muted">JPG, PNG, WEBP or GIF, up to 5 MB.</p>
             {avatarFile && <p role="status" className="mt-1 font-medium text-primary">New photo chosen. Save your profile to use it.</p>}
@@ -213,14 +215,14 @@ export default function Settings() {
       {!reducedMotion && (
         <Section title="Introduction">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[15px] text-muted">A ten-second film about what ForReal is for.</p>
+            <p className="text-[0.9375rem] text-muted">A ten-second film about what ForReal is for.</p>
             <Button to="/welcome?replay=1" variant="secondary" size="sm">Watch the intro</Button>
           </div>
         </Section>
       )}
       <Section title="Sign out">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-[15px] text-muted">You’ll need your password to get back in on this device.</p>
+          <p className="text-[0.9375rem] text-muted">You’ll need your password to get back in on this device.</p>
           <Button variant="danger" size="sm" onClick={signOut} isLoading={isLeaving} loadingLabel="Signing out">
             <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
           </Button>

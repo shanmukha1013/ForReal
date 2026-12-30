@@ -22,7 +22,7 @@ const ExampleArgument = ({ mark }) => {
           </p>
         </div>
         <div className="p-5">
-          <p className="w-fit rounded-control bg-sage px-3 py-2 text-[15px] font-medium text-text">
+          <p className="w-fit rounded-control bg-sage px-3 py-2 text-[0.9375rem] font-medium text-text">
             You changed your mind. Your vote now counts for “Against”.
           </p>
         </div>
@@ -97,10 +97,10 @@ export const MarksExplorer = () => {
             );
           })}
         </div>
-        <p className="mt-3 text-[17px] lg:hidden">{current.text}</p>
+        <p className="mt-3 text-[1.0625rem] lg:hidden">{current.text}</p>
       </div>
 
-      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${active}`} className="lg:min-h-[340px]">
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-${active}`} className="lg:min-h-[21.25rem]">
         <div ref={tiltRef} key="tilt">
           <div key={active} className="animate-fade"><ExampleArgument mark={active} /></div>
         </div>

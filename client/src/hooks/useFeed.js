@@ -1,14 +1,19 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { talkService } from '@/services/talkService';
+import { fetchCached, readCache, writeCache } from '@/lib/cache';
+import { JUST_NOW } from '@/lib/queries';
 
 // Cursor-paginated talk feed. Filters (author, hashtag) are fixed per hook
-// instance; refresh() reloads from the top.
+// instance; refresh() reloads from the top. The first page is remembered, so a
+// feed that was seen before is drawn at once and updated behind the scenes.
 export const useFeed = ({ author, hashtag, limit = 10 } = {}) => {
-  const [talks, setTalks] = useState([]);
+  const cacheKey = `feed:${author || ''}:${hashtag || ''}:${limit}`;
+  const [cached] = useState(() => readCache(cacheKey));
+  const [talks, setTalks] = useState(cached?.talks || []);
   const [isLoading, setIsLoading] = useState(false);
-  const [hasMore, setHasMore] = useState(true);
+  const [hasMore, setHasMore] = useState(cached?.hasMore ?? true);
   const [error, setError] = useState(null);
-  const [hasLoaded, setHasLoaded] = useState(false);
+  const [hasLoaded, setHasLoaded] = useState(Boolean(cached));
 
   const cursorRef = useRef(null);
   const inFlightRef = useRef(false);
@@ -26,9 +31,10 @@ export const useFeed = ({ author, hashtag, limit = 10 } = {}) => {
     if (refresh) cursorRef.current = null;
 
     try {
-      const res = await talkService.getTalks({ cursor: cursorRef.current, limit, author, hashtag });
+      const request = () => talkService.getTalks({ cursor: cursorRef.current, limit, author, hashtag }).then((res) => res.data);
+      const data = refresh ? await fetchCached(cacheKey, request, { freshFor: JUST_NOW }) : await request();
       if (requestId !== requestIdRef.current) return; // a newer request superseded this one
-      const { talks: page, nextCursor, hasMore: more } = res.data;
+      const { talks: page, nextCursor, hasMore: more } = data;
       setTalks((prev) => {
         if (refresh) return page;
         const seen = new Set(prev.map((t) => t._id));
@@ -46,7 +52,17 @@ export const useFeed = ({ author, hashtag, limit = 10 } = {}) => {
         setHasLoaded(true);
       }
     }
-  }, [author, hashtag, limit]);
+  }, [author, hashtag, limit, cacheKey]);
+
+  // Reactions, edits and new talks belong in the remembered page as well.
+  const loadedTalks = useRef(talks);
+  useEffect(() => {
+    if (loadedTalks.current === talks || !hasLoaded) return;
+    loadedTalks.current = talks;
+    const settled = talks.filter((t) => !t.isOptimistic);
+    const page = settled.slice(0, limit);
+    writeCache(cacheKey, { talks: page, nextCursor: page.at(-1)?._id || null, hasMore: hasMoreRef.current || settled.length > page.length });
+  }, [talks, hasLoaded, limit, cacheKey]);
 
   const prependTalk = useCallback((talk) => {
     setTalks((prev) => (prev.some((t) => t._id === talk._id) ? prev : [talk, ...prev]));

@@ -2,7 +2,7 @@ const User = require('../models/User');
 const Debate = require('../models/Debate');
 const Talk = require('../models/Talk');
 const { successResponse } = require('../utils/apiResponse');
-const { syncAllDebates } = require('../services/debateLifecycle');
+const { syncForList } = require('../services/debateLifecycle');
 const { asString, clampInt, escapeRegex } = require('../utils/validators');
 
 // @desc    Global search for people, debates and (when signed in) talks
@@ -22,7 +22,7 @@ const globalSearch = async (req, res, next) => {
     const pattern = new RegExp(escapeRegex(q), 'i');
     const wants = (kind) => !type || type === kind;
 
-    await syncAllDebates();
+    await syncForList();
 
     const [users, debates, talks] = await Promise.all([
       wants('users')

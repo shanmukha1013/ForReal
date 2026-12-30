@@ -57,13 +57,12 @@ const NameScene = () => (
     />
     <div className="relative flex h-full flex-col items-center justify-center gap-6 px-6 text-center">
       <m.div
-        className="flex items-center gap-[2.2vw]"
+        className="flex items-center"
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: GLIDE, delay: 0.5 }}
       >
-        <span className="w-[clamp(3.2rem,12vw,10rem)]"><LogoMark size="100%" onPrimary /></span>
-        <span className="text-[clamp(3.4rem,13vw,11rem)] font-extrabold leading-none tracking-[-0.055em] text-background">ForReal</span>
+        <span className="w-[clamp(11rem,34vw,24rem)]"><LogoMark size="100%" onPrimary /></span>
       </m.div>
       <m.p
         className="max-w-[26ch] text-pretty text-[clamp(1.15rem,2.2vw,1.75rem)] font-medium leading-snug text-ivory"
@@ -71,7 +70,7 @@ const NameScene = () => (
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: 0.95 }}
       >
-        A debate platform for people who mean what they say.
+        ForReal. A debate platform for people who mean what they say.
       </m.p>
     </div>
   </m.div>

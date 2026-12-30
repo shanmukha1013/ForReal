@@ -92,7 +92,7 @@ export const Menu = ({ items, label, children, align = 'end', triggerClassName =
     }
   };
 
-  const itemClass = 'flex min-h-10 w-full items-center gap-2.5 rounded-[0.45rem] px-3 text-left text-[15px] font-medium text-text transition-colors hover:bg-tint-strong focus-visible:bg-tint-strong focus-visible:-outline-offset-2 pointer-coarse:min-h-11';
+  const itemClass = 'flex min-h-10 w-full items-center gap-2.5 rounded-[0.45rem] px-3 text-left text-[0.9375rem] font-medium text-text transition-colors hover:bg-tint-strong focus-visible:bg-tint-strong focus-visible:-outline-offset-2 pointer-coarse:min-h-11';
 
   return (
     <>

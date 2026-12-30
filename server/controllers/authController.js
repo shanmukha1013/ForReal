@@ -114,8 +114,7 @@ const refreshToken = async (req, res, next) => {
       throw httpError(401, 'Session expired. Please sign in again.');
     }
 
-    const user = await User.findById(decoded.userId)
-      .select('refreshToken previousRefreshToken refreshRotatedAt status');
+    const user = await User.findById(decoded.userId).select('-password');
     if (!user || user.status !== 'Active') {
       clearRefreshCookie(res);
       throw httpError(401, 'Session expired. Please sign in again.');
@@ -134,7 +133,8 @@ const refreshToken = async (req, res, next) => {
           lastSeen: Date.now(),
         }
       );
-      return successResponse(res, 200, 'Token refreshed successfully', { accessToken: tokens.accessToken });
+      // The user comes along so that restoring a session takes one request.
+      return successResponse(res, 200, 'Token refreshed successfully', { accessToken: tokens.accessToken, user: toSessionUser(user) });
     }
 
     // A request raced with a rotation that just happened: hand back the
@@ -143,7 +143,7 @@ const refreshToken = async (req, res, next) => {
       && Date.now() - user.refreshRotatedAt.getTime() < REFRESH_GRACE_MS;
     if (token === user.previousRefreshToken && withinGrace && user.refreshToken) {
       setRefreshCookie(res, user.refreshToken, rememberMe);
-      return successResponse(res, 200, 'Token refreshed successfully', { accessToken: signAccessToken(user._id) });
+      return successResponse(res, 200, 'Token refreshed successfully', { accessToken: signAccessToken(user._id), user: toSessionUser(user) });
     }
 
     clearRefreshCookie(res);

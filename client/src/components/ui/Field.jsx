@@ -10,7 +10,7 @@ const FieldShell = ({ id, label, hint, error, counter, children, className = '' 
             {label}
           </label>
         )}
-        {counter && <span className="tabular text-[13px] text-muted">{counter}</span>}
+        {counter && <span className="tabular text-[0.8125rem] text-muted">{counter}</span>}
       </div>
     )}
     {children}

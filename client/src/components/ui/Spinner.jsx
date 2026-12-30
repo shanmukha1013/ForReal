@@ -20,7 +20,7 @@ export const Spinner = ({ size = 20, className = '', label = 'Loading' }) => (
 export const Loader = ({ label = 'Loading' }) => (
   <div className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-5 bg-background" role="status" aria-live="polite">
     <div className="flex animate-fade flex-col items-center gap-5 [animation-delay:200ms]">
-      <LogoMark size={44} />
+      <LogoMark size={64} />
       <span className="relative block h-[3px] w-24 overflow-hidden rounded-full bg-tint-strong">
         <span className="absolute inset-y-0 w-2/5 rounded-full bg-primary animate-[sweep_1.1s_ease-in-out_infinite]" />
       </span>

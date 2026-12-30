@@ -56,6 +56,8 @@ const userSchema = new mongoose.Schema(
     badges: [{ type: String }],
     followers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     following: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    // People this user does not want messages from.
+    blockedUsers: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
     privacySettings: {
       allowDMs: { type: String, enum: ['everyone', 'following', 'none'], default: 'following' }
     },

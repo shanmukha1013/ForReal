@@ -86,7 +86,7 @@ export default function Register() {
         </Button>
       </form>
 
-      <p className="mt-8 text-[15px] text-muted">
+      <p className="mt-8 text-[0.9375rem] text-muted">
         Already have an account? <Link to="/login" className="link">Sign in</Link>
       </p>
     </>

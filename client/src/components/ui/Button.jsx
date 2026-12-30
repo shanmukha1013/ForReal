@@ -18,7 +18,7 @@ const VARIANTS = {
 
 const SIZES = {
   sm: 'h-10 px-3.5 text-sm pointer-coarse:h-11',
-  md: 'h-11 px-5 text-[15px]',
+  md: 'h-11 px-5 text-[0.9375rem]',
   lg: 'h-13 px-6 text-base',
 };
 

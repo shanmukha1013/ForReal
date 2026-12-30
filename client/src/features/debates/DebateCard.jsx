@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Avatar, CountdownTimer, StatusBadge, VoteBar } from '@/components/ui';
 import { compact, percent, displayName, timeAgo } from '@/lib/format';
 import { sideTone } from '@/lib/sides';
+import { prefetchDebate } from '@/lib/queries';
 
 const count = (n, word) => (
   <span><span className="tabular font-semibold text-text">{compact(n)}</span> {n === 1 ? word : `${word}s`}</span>
@@ -15,7 +16,7 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
   const isPair = options.length === 2;
 
   return (
-    <article className="card card-interactive group relative p-5 sm:p-6">
+    <article className="card card-interactive group relative p-5 sm:p-7">
       <div className="flex items-center gap-2.5">
         <StatusBadge status={debate.status} />
         <span className="truncate text-sm font-medium text-muted">{debate.category}</span>
@@ -26,16 +27,17 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
         )}
       </div>
 
-      <Heading className="mt-3 text-[1.375rem] leading-[1.2] sm:text-2xl">
+      <Heading className="mt-3.5 text-[1.45rem] leading-[1.18] sm:text-[1.7rem]">
         {/* The whole card is the link; the author link sits above it. */}
         <Link
           to={`/debates/${debate._id}`}
+          onPointerDown={() => prefetchDebate(debate._id)}
           className="decoration-sage decoration-2 underline-offset-4 after:absolute after:inset-0 after:rounded-card group-hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary"
         >
           {debate.title}
         </Link>
       </Heading>
-      {debate.description && <p className="mt-2 line-clamp-2 text-pretty text-[15px] text-muted">{debate.description}</p>}
+      {debate.description && <p className="mt-2 line-clamp-2 text-pretty text-muted">{debate.description}</p>}
 
       <div className="mt-5">
         <VoteBar options={options} totalVotes={total} />

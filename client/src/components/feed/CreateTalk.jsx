@@ -12,7 +12,7 @@ const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref) => {
+export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, starters = [] }, ref) => {
   const user = useAuthStore((s) => s.user);
   const [content, setContent] = useState('');
   const [files, setFiles] = useState([]); // [{ file, url }]
@@ -98,7 +98,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
   return (
     <section className="rounded-card border border-line-strong bg-background p-4 transition-colors focus-within:border-primary sm:p-5" aria-label="Write a talk">
       <div className="flex gap-3">
-        <Avatar src={user?.profile?.avatar} username={user?.username} size="md" className="max-sm:hidden" />
+        <Avatar src={user?.profile?.avatar} username={user?.username} size="lg" className="max-sm:hidden" />
         <div className="min-w-0 flex-1">
           <label htmlFor="composer" className="sr-only">Write a talk</label>
           <textarea
@@ -112,7 +112,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
             rows={2}
             maxLength={MAX_TALK_LENGTH}
             placeholder="What do you think, and why?"
-            className="block w-full resize-none bg-transparent pt-1.5 text-[17px] leading-relaxed focus-visible:outline-none"
+            className="block w-full resize-none bg-transparent pt-2 text-xl leading-relaxed focus-visible:outline-none"
           />
 
           {files.length > 0 && (
@@ -133,7 +133,28 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
             </div>
           )}
 
-          <div className="mt-2 flex items-center justify-between gap-3">
+          {starters.length > 0 && !content && !files.length && (
+            <div className="mt-2 flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-sm:[scrollbar-width:none] sm:flex-wrap" role="group" aria-label="Ways to start">
+              {starters.map((text) => (
+                <button
+                  key={text}
+                  type="button"
+                  onClick={() => {
+                    setContent(text);
+                    requestAnimationFrame(() => {
+                      textareaRef.current?.focus();
+                      textareaRef.current?.setSelectionRange(text.length, text.length);
+                    });
+                  }}
+                  className="shrink-0 rounded-full bg-tint-strong px-3.5 py-1.5 text-left text-[0.9375rem] font-medium text-primary transition-colors hover:bg-ivory pointer-coarse:py-2.5"
+                >
+                  {text.trim().replace(/:$/, '')}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-3 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}

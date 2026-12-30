@@ -15,7 +15,7 @@ export const TalkHeader = React.memo(({ talk, isOwner, onEdit, onDelete }) => {
         <Avatar src={author.profile?.avatar} username={author.username} size="md" />
         <span className="min-w-0">
           <span className="block truncate font-semibold leading-tight group-hover:underline">{displayName(author)}</span>
-          <span className="mt-0.5 block truncate text-[13px] text-muted">
+          <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">
             @{author.username || 'unknown'}, {talk.isOptimistic ? 'posting' : time}
             {talk.isEdited && ' (edited)'}
           </span>

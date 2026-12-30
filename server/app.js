@@ -34,7 +34,9 @@ const createApp = () => {
   // resources must be loadable cross-origin.
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(compression());
-  app.use(cors({ origin: corsOriginCallback, credentials: true }));
+  // Without maxAge the browser asks for permission again before almost every
+  // request, which doubles the wait on a slow connection.
+  app.use(cors({ origin: corsOriginCallback, credentials: true, maxAge: 7200 }));
 
   app.use('/api', rateLimit({
     windowMs: config.rateLimit.windowMs,

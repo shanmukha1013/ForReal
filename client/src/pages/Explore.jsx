@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import apiClient from '@/services/api';
-import { debateService } from '@/services/debateService';
 import { DebateCard } from '@/features/debates/DebateCard';
 import { Avatar, DebateCardSkeletons, EmptyState, ErrorState, Handoff, PageHeader } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
+import { useCachedQuery } from '@/hooks/useCachedQuery';
+import { debateListQuery } from '@/lib/queries';
 import { CATEGORIES } from '@/lib/constants';
 import { displayName, plural, timeAgo } from '@/lib/format';
 
@@ -99,24 +100,10 @@ const SearchResults = ({ query }) => {
 };
 
 const Discover = () => {
-  const [state, setState] = useState({ status: 'loading', trending: [], closed: [] });
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([
-      debateService.list({ sort: 'trending', status: 'open', limit: 4 }),
-      debateService.list({ status: 'finished', sort: 'newest', limit: 3 }),
-    ])
-      .then(([trending, closed]) => {
-        if (!cancelled) setState({ status: 'ready', trending: trending.data.debates, closed: closed.data.debates });
-      })
-      .catch((error) => {
-        if (!cancelled) setState({ status: 'error', error: error.message, trending: [], closed: [] });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const open = useCachedQuery(debateListQuery());
+  const finished = useCachedQuery(debateListQuery({ sort: 'finished', limit: 5 }));
+  const trending = (open.data?.debates || []).slice(0, 4);
+  const closed = finished.data?.debates || [];
 
   return (
     <div className="space-y-11">
@@ -126,7 +113,7 @@ const Discover = () => {
             <li key={c}>
               <Link
                 to={`/debates?category=${encodeURIComponent(c)}`}
-                className="inline-flex h-10 items-center rounded-control border border-line-strong px-3.5 text-[15px] font-medium text-primary transition-colors hover:border-primary hover:bg-tint-strong active:scale-[0.98] pointer-coarse:h-11"
+                className="inline-flex h-10 items-center rounded-control border border-line-strong px-3.5 text-[0.9375rem] font-medium text-primary transition-colors hover:border-primary hover:bg-tint-strong active:scale-[0.98] pointer-coarse:h-11"
               >
                 {c}
               </Link>
@@ -135,26 +122,26 @@ const Discover = () => {
         </ul>
       </Section>
 
-      <Section title="Trending now" aside={<Link to="/debates" className="link text-[15px]">All debates</Link>}>
-        <Handoff isLoading={state.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
-          {state.status === 'error' ? (
-            <ErrorState title="The debates didn’t load" message={state.error} />
-          ) : state.trending.length ? (
-            <div className="space-y-4">{state.trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+      <Section title="Trending now" aside={<Link to="/debates" className="link text-[0.9375rem]">All debates</Link>}>
+        <Handoff isLoading={open.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
+          {open.status === 'error' ? (
+            <ErrorState title="The debates didn’t load" message={open.error?.message} onRetry={open.retry} />
+          ) : trending.length ? (
+            <div className="space-y-4">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
           ) : (
             <EmptyState title="Nothing is live right now">Open a debate and it will show up here.</EmptyState>
           )}
         </Handoff>
       </Section>
 
-      {state.closed.length > 0 && (
+      {closed.length > 0 && (
         <Section title="Recently closed">
           <ul className="divide-y divide-line border-y border-line">
-            {state.closed.map((d) => (
+            {closed.map((d) => (
               <li key={d._id}>
                 <Link to={`/debates/${d._id}`} className="group block py-4">
                   <span className="block font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">{d.title}</span>
-                  <span className="mt-1 block text-[15px] text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
+                  <span className="mt-1 block text-[0.9375rem] text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
                 </Link>
               </li>
             ))}
@@ -235,7 +222,7 @@ export default function Explore() {
             }
           }}
           placeholder="Debates, people, talks or #tags"
-          className="field h-14 !pl-12 !pr-14 text-[17px]"
+          className="field h-14 !pl-12 !pr-14 text-[1.0625rem]"
           autoComplete="off"
           enterKeyHint="search"
           aria-keyshortcuts="/"

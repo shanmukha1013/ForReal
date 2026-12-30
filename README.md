@@ -27,20 +27,32 @@ ForReal is a debate platform for meaningful conversation. Social feeds reward wh
 ### Around the debates
 - **Feed** — short “talks” with images, Agree/Disagree/Like/Dislike reactions, comments, bookmarks, hashtags, safe auto-linked URLs and shareable talk pages.
 - **Explore** — search across debates, people and talks; hashtags link straight into search.
-- **Messages** — real-time direct messages with unread counts and typing indicators.
+- **Messages** — a full one-to-one chat, described below.
 - **Notifications** — follows, comments, replies, endorsements, reactions and debate verdicts, delivered live with an unread badge.
 - **Profiles** — follow/unfollow, and tabs for a member’s debates, arguments and talks.
 - **Introduction** — a ten-second film (claims without proof → ForReal → two sides, each with a source). It only plays when somebody asks for it, and never for visitors who prefer reduced motion.
+
+### Chat
+- **Messages that behave the way people expect**: sent, delivered and read ticks, typing and recording indicators, online and last seen, drafts, unread divider, and a “Try again” when something could not be sent.
+- **Emoji everywhere**: a searchable picker with 1,800 emoji, large single emoji, and reactions with any of them.
+- **Photos, documents and voice messages**, with captions, previews before sending, drag and drop, paste, and playback at 1×, 1.5× and 2×.
+- **Reply, forward, edit (15 minutes), star, copy, delete for me or for everyone (48 hours)**, from a right click, a long press or a swipe.
+- **Pin, mute, archive, mark as unread, clear, delete and block**, plus search inside one chat or across all of them.
+- Not included: calls, group chats and end-to-end encryption. Messages are private to the two people in the chat, but the server can read them.
 
 | | |
 |---|---|
 | ![All debates](docs/screenshots/02-debates.jpg) | ![A debate and its vote](docs/screenshots/03-debate.jpg) |
 | ![Arguments side by side](docs/screenshots/04-arguments.jpg) | ![The introduction](docs/screenshots/05-intro.jpg) |
 
+![The chat](docs/screenshots/08-chat.jpg)
+
 <p align="center">
   <img src="docs/screenshots/06-mobile-debate.jpg" width="260" alt="A debate on a phone" />
   &nbsp;&nbsp;
   <img src="docs/screenshots/07-mobile-arguments.jpg" width="260" alt="Arguments on a phone" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/09-mobile-chat.jpg" width="260" alt="A chat on a phone" />
 </p>
 
 <p align="center"><sub>The people and debates in these screenshots are sample data from a local database.</sub></p>
@@ -63,7 +75,8 @@ Six colours, each with a job. Everything else (hover states, borders, tints, mut
 - **Single source of truth:** `client/src/index.css` defines the tokens for colour, type, shape and motion, and removes Tailwind’s default palette, so a class like `bg-blue-500` generates no CSS.
 - **Measured contrast (WCAG 2.2):** body text on white 16.1:1, green on white 9.8:1, muted text on white 6.0:1, terracotta on white 4.6:1. White on sage is only 3.3:1, so sage always carries near-black text.
 - **Colour is never the only cue:** sides carry their label, errors use an icon, a border and a message next to the field that caused them.
-- **Typography:** Schibsted Grotesk throughout.
+- **The logo is FR**, two letters in a speech bubble (`components/ui/Logo.jsx`). The same shapes make the favicon, the app icons and the chat wallpaper.
+- **Typography:** Schibsted Grotesk throughout, served from the app itself. The base size grows with the window, so everything scales together on large screens.
 - **Motion explains something or it isn’t there:** the tab pill shows where you went, menus open from the control you pressed, and a button only says “Posted” after the server has confirmed it. All of it is reduced under `prefers-reduced-motion`.
 
 ---
@@ -103,7 +116,10 @@ Browser ──HTTPS──▶ Express API ──▶ MongoDB
 - Vote, reaction, bookmark, endorsement and comment counters use atomic `$inc` updates (no read-modify-write races).
 - The viewer’s own reactions, bookmarks and endorsements are attached with batched `$in` queries instead of one query per item.
 - Cursor pagination for feeds and messages; indexes for timelines, debate lists and arguments.
-- The client is split per route. Socket.IO loads only after sign-in, and the animation library loads only while the intro plays. Initial JavaScript is ~117 KB gzipped.
+- Lists join their authors inside MongoDB, and independent reads run side by side, so a page costs as few database round trips as possible.
+- The client remembers what it last showed (`client/src/lib/cache.js`): pages are drawn at once and refreshed behind the scenes. The copy belongs to one account and is wiped on sign-out.
+- When the server is asleep or restarting, reads are repeated and the page loads by itself as soon as it answers.
+- The client is split per route. Socket.IO loads only after sign-in, and the animation library loads only while the intro plays. The emoji picker loads when it is first opened.
 
 ---
 
@@ -152,7 +168,7 @@ npm run dev                 # http://localhost:5173
 
 | Where | Command | What it does |
 |---|---|---|
-| `server/` | `npm test` | 20 API integration tests against an in-memory MongoDB (auth and session rotation, injection attempts, CORS, profiles, feed, debates, lifecycle, messaging) |
+| `server/` | `npm test` | 36 API integration tests against an in-memory MongoDB (auth and session rotation, injection attempts, CORS, profiles, feed, debates, lifecycle, chat) |
 | `server/` | `npm run dev` / `npm start` | Development (nodemon) / production server |
 | `client/` | `npm run lint` | oxlint |
 | `client/` | `npm run build` | Production build |
@@ -165,7 +181,9 @@ CI (`.github/workflows/ci.yml`) installs both packages, audits server dependenci
 
 - **API** (e.g. Render): set the environment variables above; `NODE_ENV=production` enables secure, cross-site refresh cookies. Health check path: `/api/health`.
 - **Web app** (e.g. Vercel): set `VITE_API_URL` and `VITE_SOCKET_URL` to the API origin. `client/vercel.json` provides SPA rewrites and long-term caching for hashed assets.
-- Uploaded images are stored on the API server’s disk. On hosts with ephemeral filesystems (such as Render’s free tier) they are lost on redeploy; production use should move uploads to object storage.
+- Files sent in a chat (up to 8 MB each) are stored in MongoDB, so they survive redeploys, are only served to the two people in the chat, and count towards the database’s storage limit.
+- Host the API and the database in the same region. Every query waits for the trip between them.
+- Profile pictures and feed images are stored on the API server’s disk. On hosts with ephemeral filesystems (such as Render’s free tier) they are lost on redeploy; production use should move uploads to object storage.
 
 ---
 
@@ -176,13 +194,14 @@ client/src/
   components/ui      design-system primitives (Button, Field, Modal, Avatar, …)
   components/feed    talks: composer, card, reactions, comments
   components/intro   the ten-second introduction
+  features/chat      chat list, thread, composer, emoji, voice messages
   features/debates   debate card, voting, verdict, arguments and replies
   features/landing   the example debate and the marks explorer
   pages              route-level screens (lazy-loaded)
   services, store, hooks, lib
 server/
   controllers, routes, models, middleware
-  services           debate lifecycle, notifications
-  sockets            authenticated Socket.IO rooms
+  services           debate lifecycle, notifications, messaging
+  sockets            authenticated Socket.IO rooms and presence
   tests              API integration tests
 ```

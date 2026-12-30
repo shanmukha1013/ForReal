@@ -18,6 +18,8 @@ import { ArgumentColumns } from '@/features/debates/ArgumentColumns';
 import { ArgumentComposer } from '@/features/debates/ArgumentComposer';
 import { strongestPerSide } from '@/lib/arguments';
 import { displayName, percent, plural, sameId, timeAgo } from '@/lib/format';
+import { dropCache, fetchCached, readCache, writeCache } from '@/lib/cache';
+import { JUST_NOW, debateArgumentsQuery, debateQuery } from '@/lib/queries';
 
 // Keeps the aggregated argument counts ("pulse") in step with arguments added or removed
 // on this page, without refetching the debate.
@@ -63,10 +65,11 @@ export default function DebateView() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
 
-  const [debate, setDebate] = useState(null);
+  const [debate, setDebate] = useState(() => readCache(debateQuery(id).key) || null);
   const [loadError, setLoadError] = useState(null);
-  const [args, setArgs] = useState([]);
-  const [argsState, setArgsState] = useState({ status: 'loading', page: 1, pages: 1, total: 0 });
+  const [remembered] = useState(() => readCache(debateArgumentsQuery(id).key));
+  const [args, setArgs] = useState(remembered?.comments || []);
+  const [argsState, setArgsState] = useState({ status: remembered ? 'ready' : 'loading', page: 1, pages: remembered?.pages || 1, total: remembered?.total || 0 });
   const [filter, setFilter] = useState({ side: 'all', sort: 'newest' });
   const [typingUser, setTypingUser] = useState(null);
   const [liveReplies, setLiveReplies] = useState({});
@@ -82,33 +85,46 @@ export default function DebateView() {
   const loadDebate = useCallback(async () => {
     setLoadError(null);
     try {
-      const res = await debateService.get(id);
-      setDebate(res.data);
+      const { key, fetcher } = debateQuery(id);
+      setDebate(await fetchCached(key, fetcher, { freshFor: JUST_NOW }));
     } catch (error) {
-      setLoadError(error);
+      // With a remembered debate on screen, only "it no longer exists" matters.
+      if (error.status === 404 || !readCache(debateQuery(id).key)) setLoadError(error);
     }
   }, [id]);
 
   const loadArguments = useCallback(async (page = 1) => {
-    setArgsState((s) => ({ ...s, status: page === 1 ? 'loading' : 'more' }));
+    const isDefaultView = page === 1 && filter.sort === 'newest' && filter.side === 'all';
+    const { key, fetcher } = debateArgumentsQuery(id);
+    const seen = isDefaultView ? readCache(key) : null;
+    if (seen) setArgs(seen.comments);
+    setArgsState((s) => ({ ...s, status: seen ? 'ready' : page === 1 ? 'loading' : 'more' }));
     try {
-      const res = await debateService.listArguments(id, {
+      const data = isDefaultView ? await fetchCached(key, fetcher, { freshFor: JUST_NOW }) : (await debateService.listArguments(id, {
         page,
         limit: 20,
         sort: filter.sort,
         side: filter.side === 'all' ? undefined : filter.side,
-      });
-      setArgs((prev) => (page === 1 ? res.data.comments : [...prev, ...res.data.comments.filter((c) => !prev.some((p) => p._id === c._id))]));
-      setArgsState({ status: 'ready', page, pages: res.data.pages, total: res.data.total });
+      })).data;
+      setArgs((prev) => (page === 1 ? data.comments : [...prev, ...data.comments.filter((c) => !prev.some((p) => p._id === c._id))]));
+      setArgsState({ status: 'ready', page, pages: data.pages, total: data.total });
     } catch (error) {
-      setArgsState((s) => ({ ...s, status: 'error', error: error.message }));
+      setArgsState((s) => ({ ...s, status: seen ? 'ready' : 'error', error: error.message }));
     }
   }, [id, filter]);
 
   useEffect(() => {
-    setDebate(null);
+    setDebate((d) => (d?._id === id ? d : readCache(debateQuery(id).key) || null));
     loadDebate();
-  }, [loadDebate]);
+  }, [id, loadDebate]);
+
+  // Votes and new arguments belong in the remembered copy as well.
+  const loadedDebate = useRef(debate);
+  useEffect(() => {
+    if (!debate || debate._id !== id || loadedDebate.current === debate) return;
+    loadedDebate.current = debate;
+    writeCache(debateQuery(id).key, debate);
+  }, [debate, id]);
 
   useEffect(() => {
     loadArguments(1);
@@ -245,6 +261,7 @@ export default function DebateView() {
     if (!ok) return;
     try {
       await debateService.remove(id);
+      ['debates', debateQuery(id).key, debateArgumentsQuery(id).key].forEach(dropCache);
       toast.success('Debate deleted.');
       navigate('/debates', { replace: true });
     } catch (error) {
@@ -322,9 +339,9 @@ export default function DebateView() {
             {debate.settings?.evidenceRequired && <Mark tone="ivory">Source required</Mark>}
           </div>
           <h1 className="mt-3.5 max-w-[22ch] text-[2rem] leading-[1.08] tracking-[-0.03em] sm:text-5xl">{debate.title}</h1>
-          <RichText text={debate.description} className="mt-4 max-w-[68ch] text-pretty text-[17px] leading-relaxed" />
+          <RichText text={debate.description} className="mt-4 max-w-[68ch] text-pretty text-[1.0625rem] leading-relaxed" />
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-muted">
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem] text-muted">
             <Link to={`/profile/${debate.creator?.username}`} className="flex items-center gap-2.5 rounded-chip hover:underline">
               <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="sm" />
               <span><span className="font-semibold text-text">{displayName(debate.creator)}</span> opened this {timeAgo(debate.createdAt)}</span>
@@ -364,7 +381,7 @@ export default function DebateView() {
             />
           </div>
 
-          <p className={`text-[15px] text-muted ${typingUser ? 'mb-4 animate-fade' : ''}`} role="status">
+          <p className={`text-[0.9375rem] text-muted ${typingUser ? 'mb-4 animate-fade' : ''}`} role="status">
             {typingUser && `@${typingUser} is writing an argument`}
           </p>
 
@@ -390,7 +407,7 @@ export default function DebateView() {
                     renderArgument={renderArgument}
                   />
                 ) : (
-                  <div className="mx-auto max-w-[720px] space-y-4">{args.map((comment) => renderArgument(comment))}</div>
+                  <div className="mx-auto max-w-[45rem] space-y-4">{args.map((comment) => renderArgument(comment))}</div>
                 )}
                 {argsState.page < argsState.pages && (
                   <div className="mt-6 flex justify-center">

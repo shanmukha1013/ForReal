@@ -28,7 +28,7 @@ export const ConfirmHost = () => {
         </>
       )}
     >
-      <p className="text-pretty text-[15px] text-muted">{shown?.message}</p>
+      <p className="text-pretty text-[0.9375rem] text-muted">{shown?.message}</p>
     </Modal>
   );
 };

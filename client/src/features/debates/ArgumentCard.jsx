@@ -21,7 +21,7 @@ const EndorseButton = ({ comment, debateId, isOwn, onChange }) => {
   // You can't endorse yourself, so your own argument shows its count, not a button.
   if (isOwn) {
     return count > 0 && (
-      <span className="inline-flex min-h-9 items-center gap-1.5 px-2.5 text-[13px] font-semibold text-muted">
+      <span className="inline-flex min-h-9 items-center gap-1.5 px-2.5 text-[0.8125rem] font-semibold text-muted">
         <ThumbsUp size={16} strokeWidth={2} aria-hidden="true" /> {plural(count, 'endorsement')}
       </span>
     );
@@ -65,7 +65,7 @@ const ReplyItem = ({ reply, canDelete, onDelete }) => (
         <Avatar src={reply.author?.profile?.avatar} username={reply.author?.username} size="xs" />
         <span className="truncate text-sm font-semibold">{displayName(reply.author)}</span>
       </Link>
-      <span className="flex shrink-0 items-center gap-1 text-[13px] text-muted">
+      <span className="flex shrink-0 items-center gap-1 text-[0.8125rem] text-muted">
         <time dateTime={reply.createdAt}>{timeAgo(reply.createdAt)}</time>
         {canDelete && (
           <button type="button" onClick={onDelete} className="icon-button !h-8 !w-8 !text-muted" aria-label="Delete reply">
@@ -212,7 +212,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
             <Link to={`/profile/${comment.author?.username}`} className="block truncate rounded-chip font-semibold leading-tight hover:underline">
               {displayName(comment.author)}
             </Link>
-            <p className="mt-0.5 truncate text-[13px] text-muted">
+            <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
               @{comment.author?.username}, <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time>
               {comment.isEdited && ' (edited)'}
             </p>

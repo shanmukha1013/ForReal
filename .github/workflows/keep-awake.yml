@@ -1,0 +1,30 @@
+name: Keep the API awake
+
+# The API's host puts it to sleep after a quiet spell, and waking it takes up
+# to a minute. A small request every few minutes keeps it ready for visitors.
+on:
+  schedule:
+    - cron: '3-58/5 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/keep-awake.yml']
+
+permissions: {}
+
+concurrency:
+  group: keep-awake
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Ask the API how it is
+        # A miss is only a warning: the next run tries again.
+        run: |
+          curl --silent --show-error --fail --max-time 90 --retry 1 --retry-all-errors \
+            --write-out '\nHTTP %{http_code} in %{time_total}s\n' \
+            https://forreal-uotb.onrender.com/api/health \
+            || echo "::warning::The API did not answer."

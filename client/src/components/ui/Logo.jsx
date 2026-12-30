@@ -1,27 +1,29 @@
 import React from 'react';
 
-// The wordmark adapts to its surface: on ember, "FOR" is ivory and "REAL" ink;
-// on ivory, "FOR" is ink and "REAL" ember; on ink, "FOR" ivory and "REAL" ember.
-const SURFACES = {
-  ember: { for: 'text-ivory', real: 'text-ink' },
-  ivory: { for: 'text-ink', real: 'text-ember' },
-  ink: { for: 'text-ivory', real: 'text-ember' },
-};
-
-export const Wordmark = ({ surface = 'ember', className = '' }) => {
-  const tone = SURFACES[surface] || SURFACES.ember;
-  return (
-    <span className={`font-display inline-flex leading-none ${className}`} aria-label="ForReal">
-      <span className={tone.for} aria-hidden="true">For</span>
-      <span className={tone.real} aria-hidden="true">Real</span>
-    </span>
-  );
-};
-
-export const LogoMark = ({ size = 36, className = '' }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64" className={className} aria-hidden="true">
-    <rect x="1" y="1" width="62" height="62" rx="6" className="fill-ink" />
-    <path d="M17 47V17h20v7H25v6h11v7H25v10z" className="fill-ivory" />
-    <circle cx="45" cy="42" r="5" className="fill-ember" />
+// One conversation, two sides: a speech bubble that is half green, half white.
+export const LogoMark = ({ size = 32, onPrimary = false, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 64 64" className={`shrink-0 ${className}`} aria-hidden="true">
+    <path
+      d="M14 5h36a9 9 0 0 1 9 9v26a9 9 0 0 1-9 9H32L18 60V49h-4a9 9 0 0 1-9-9V14a9 9 0 0 1 9-9Z"
+      className={onPrimary ? 'fill-primary stroke-background' : 'fill-background stroke-primary'}
+      strokeWidth="5"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M32 5H14a9 9 0 0 0-9 9v26a9 9 0 0 0 9 9h4v11l14-11Z"
+      className={onPrimary ? 'fill-background' : 'fill-primary'}
+    />
   </svg>
+);
+
+export const Wordmark = ({ onPrimary = false, size = 26, className = '' }) => (
+  <span className={`inline-flex items-center gap-2 ${className}`}>
+    <LogoMark size={size} onPrimary={onPrimary} />
+    <span
+      className={`font-extrabold leading-none tracking-[-0.035em] ${onPrimary ? 'text-background' : 'text-primary'}`}
+      style={{ fontSize: size * 0.88 }}
+    >
+      ForReal
+    </span>
+  </span>
 );

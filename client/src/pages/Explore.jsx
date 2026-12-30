@@ -1,20 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import apiClient from '@/services/api';
 import { debateService } from '@/services/debateService';
 import { DebateCard } from '@/features/debates/DebateCard';
-import { Avatar, EmptyState, ErrorState, PageHeader, Skeleton, SkeletonList, StatusBadge } from '@/components/ui';
-import { RichText } from '@/components/feed/TalkContent';
+import { Avatar, DebateCardSkeletons, EmptyState, ErrorState, Handoff, PageHeader } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
 import { CATEGORIES } from '@/lib/constants';
 import { displayName, plural, timeAgo } from '@/lib/format';
 
-const Section = ({ title, count, children }) => (
-  <section className="space-y-3">
-    <h2 className="eyebrow flex items-center gap-2">
-      {title} <span className="rounded-full border-2 border-ink bg-ivory px-1.5 tabular">{count}</span>
-    </h2>
+const Section = ({ title, aside, children }) => (
+  <section>
+    <div className="mb-3.5 flex items-baseline justify-between gap-3">
+      <h2 className="text-xl">{title}</h2>
+      {aside}
+    </div>
     {children}
   </section>
 );
@@ -40,56 +40,61 @@ const SearchResults = ({ query }) => {
     };
   }, [query]);
 
-  if (state.status === 'loading' && !state.data) return <SkeletonList count={2} />;
-  if (state.status === 'error') return <ErrorState title="Search failed." message={state.error} />;
-
   const { users = [], debates = [], talks = [] } = state.data || {};
-  if (!users.length && !debates.length && !talks.length) {
-    return (
-      <EmptyState icon={Search} title="No results.">
-        Nothing matches “{query}”. Try a broader word, or open a debate about it.
-      </EmptyState>
-    );
-  }
+  const isEmpty = !users.length && !debates.length && !talks.length;
 
   return (
-    <div className={`space-y-8 transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
-      {debates.length > 0 && (
-        <Section title="Debates" count={debates.length}>
-          <div className="space-y-4">{debates.map((d) => <DebateCard key={d._id} debate={d} />)}</div>
-        </Section>
+    <Handoff isLoading={state.status === 'loading' && !state.data} label="Searching" skeleton={<DebateCardSkeletons count={2} />}>
+      {state.status === 'error' ? (
+        <ErrorState title="The search didn’t work" message={state.error} />
+      ) : isEmpty ? (
+        <EmptyState title={`Nothing matches “${query}”`}>
+          Try a broader word, or check the spelling.
+        </EmptyState>
+      ) : (
+        <div className={`space-y-10 transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
+          {debates.length > 0 && (
+            <Section title="Debates" aside={<span className="tabular text-sm text-muted">{debates.length}</span>}>
+              <div className="space-y-4">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+            </Section>
+          )}
+          {users.length > 0 && (
+            <Section title="People" aside={<span className="tabular text-sm text-muted">{users.length}</span>}>
+              <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+                {users.map((u) => (
+                  <li key={u._id}>
+                    <Link to={`/profile/${u.username}`} className="-mx-3 flex items-center gap-3 rounded-control px-3 py-2.5 transition-colors hover:bg-tint-strong">
+                      <Avatar src={u.profile?.avatar} username={u.username} size="md" />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold leading-tight">{displayName(u)}</span>
+                        <span className="mt-0.5 block truncate text-sm text-muted">@{u.username}, {plural(u.followerCount, 'follower')}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+          {talks.length > 0 && (
+            <Section title="Talks" aside={<span className="tabular text-sm text-muted">{talks.length}</span>}>
+              <ul className="divide-y divide-line border-y border-line">
+                {talks.map((t) => (
+                  <li key={t._id}>
+                    <Link to={`/talks/${t._id}`} className="group block py-4">
+                      <span className="mb-1.5 flex items-center gap-2 text-sm text-muted">
+                        <Avatar src={t.author?.profile?.avatar} username={t.author?.username} size="xs" />
+                        <span className="font-semibold text-text">@{t.author?.username}</span> {timeAgo(t.createdAt)}
+                      </span>
+                      <span className="line-clamp-3 decoration-sage underline-offset-4 group-hover:underline">{t.content}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </div>
       )}
-      {users.length > 0 && (
-        <Section title="People" count={users.length}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {users.map((u) => (
-              <Link key={u._id} to={`/profile/${u.username}`} className="card card-interactive flex items-center gap-3 p-4">
-                <Avatar src={u.profile?.avatar} username={u.username} size="md" />
-                <span className="min-w-0">
-                  <span className="block truncate font-extrabold">{displayName(u)}</span>
-                  <span className="block truncate text-xs text-ink/70">@{u.username} · {plural(u.followerCount, 'follower')}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-      {talks.length > 0 && (
-        <Section title="Talks" count={talks.length}>
-          <div className="space-y-3">
-            {talks.map((t) => (
-              <Link key={t._id} to={`/talks/${t._id}`} className="card card-interactive block p-4">
-                <span className="mb-1 flex items-center gap-2 text-xs font-bold">
-                  <Avatar src={t.author?.profile?.avatar} username={t.author?.username} size="xs" />
-                  @{t.author?.username} · {timeAgo(t.createdAt)}
-                </span>
-                <span className="line-clamp-3 text-sm">{t.content}</span>
-              </Link>
-            ))}
-          </div>
-        </Section>
-      )}
-    </div>
+    </Handoff>
   );
 };
 
@@ -114,64 +119,48 @@ const Discover = () => {
   }, []);
 
   return (
-    <div className="space-y-10">
-      <section>
-        <h2 className="eyebrow mb-3">Browse by topic</h2>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+    <div className="space-y-11">
+      <Section title="Topics">
+        <ul className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
-            <Link
-              key={c}
-              to={`/debates?category=${encodeURIComponent(c)}`}
-              className="card card-interactive flex h-16 items-center justify-center px-2 text-center text-sm font-extrabold"
-            >
-              {c}
-            </Link>
+            <li key={c}>
+              <Link
+                to={`/debates?category=${encodeURIComponent(c)}`}
+                className="inline-flex h-10 items-center rounded-control border border-line-strong px-3.5 text-[15px] font-medium text-primary transition-colors hover:border-primary hover:bg-tint-strong active:scale-[0.98] pointer-coarse:h-11"
+              >
+                {c}
+              </Link>
+            </li>
           ))}
-        </div>
-      </section>
+        </ul>
+      </Section>
 
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="eyebrow">Live and trending</h2>
-          <Link to="/debates" className="inline-flex items-center gap-1 text-xs font-extrabold underline underline-offset-4">
-            All debates <ArrowRight size={13} strokeWidth={3} />
-          </Link>
-        </div>
-        {state.status === 'loading' ? (
-          <div className="space-y-4"><Skeleton className="h-48 w-full" /><Skeleton className="h-48 w-full" /></div>
-        ) : state.status === 'error' ? (
-          <ErrorState title="Couldn’t load debates." message={state.error} />
-        ) : state.trending.length ? (
-          <div className="space-y-4">{state.trending.map((d, i) => <DebateCard key={d._id} debate={d} rank={i + 1} />)}</div>
-        ) : (
-          <EmptyState title="Nothing live right now.">Open a debate and it will show up here.</EmptyState>
-        )}
-      </section>
+      <Section title="Trending now" aside={<Link to="/debates" className="link text-[15px]">All debates</Link>}>
+        <Handoff isLoading={state.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
+          {state.status === 'error' ? (
+            <ErrorState title="The debates didn’t load" message={state.error} />
+          ) : state.trending.length ? (
+            <div className="space-y-4">{state.trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+          ) : (
+            <EmptyState title="Nothing is live right now">Open a debate and it will show up here.</EmptyState>
+          )}
+        </Handoff>
+      </Section>
 
       {state.closed.length > 0 && (
-        <section>
-          <h2 className="eyebrow mb-3">Recently decided</h2>
-          <div className="space-y-2">
+        <Section title="Recently closed">
+          <ul className="divide-y divide-line border-y border-line">
             {state.closed.map((d) => (
-              <Link key={d._id} to={`/debates/${d._id}`} className="card card-interactive flex items-center justify-between gap-3 p-4">
-                <span className="min-w-0">
-                  <span className="block truncate font-extrabold">{d.title}</span>
-                  <span className="block truncate text-xs text-ink/70">{d.finalVerdict?.communityVerdict || d.category}</span>
-                </span>
-                <StatusBadge status={d.status} />
-              </Link>
+              <li key={d._id}>
+                <Link to={`/debates/${d._id}`} className="group block py-4">
+                  <span className="block font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">{d.title}</span>
+                  <span className="mt-1 block text-[15px] text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
+                </Link>
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </Section>
       )}
-
-      <section className="card p-5">
-        <h2 className="eyebrow mb-2">Search tips</h2>
-        <RichText
-          className="text-sm"
-          text={'Search debates by topic or wording, people by name, and talks by phrase. Hashtags work too — try #attention.'}
-        />
-      </section>
     </div>
   );
 };
@@ -215,12 +204,23 @@ export default function Explore() {
     else urlTimer.current = setTimeout(write, 400);
   };
 
+  // "/" jumps to the field here, as it opens the search everywhere else.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.('input, textarea, select')) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
   return (
     <div>
-      <PageHeader eyebrow="Discover" title="Explore" description="Find the questions being argued right now — and the people arguing them." />
+      <PageHeader title="Explore" description="Find a question, a person or something someone said." />
 
-      <div className="relative mb-8">
-        <Search size={20} strokeWidth={2.5} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" aria-hidden="true" />
+      <form role="search" className="relative mb-9" onSubmit={(e) => { e.preventDefault(); update(input, { immediate: true }); inputRef.current?.blur(); }}>
+        <Search size={20} strokeWidth={2.25} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
         <label htmlFor="explore-search" className="sr-only">Search ForReal</label>
         <input
           id="explore-search"
@@ -228,21 +228,29 @@ export default function Explore() {
           type="search"
           value={input}
           onChange={(e) => update(e.target.value)}
-          placeholder="Search debates, people, talks or #hashtags"
-          className="field h-14 pl-12 pr-12 text-base font-semibold shadow-hard"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && input) {
+              e.preventDefault();
+              update('', { immediate: true });
+            }
+          }}
+          placeholder="Debates, people, talks or #tags"
+          className="field h-14 !pl-12 !pr-14 text-[17px]"
           autoComplete="off"
+          enterKeyHint="search"
+          aria-keyshortcuts="/"
         />
         {input && (
           <button
             type="button"
             onClick={() => { update('', { immediate: true }); inputRef.current?.focus(); }}
-            className="absolute right-3 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-[4px] hover:bg-ember"
+            className="icon-button absolute right-2 top-1/2 !h-10 !w-10 -translate-y-1/2 active:!scale-100"
             aria-label="Clear search"
           >
-            <X size={18} strokeWidth={2.5} />
+            <X size={19} strokeWidth={2.25} />
           </button>
         )}
-      </div>
+      </form>
 
       {query.length >= 1 && query !== '#' ? <SearchResults query={query} /> : <Discover />}
       <span className="sr-only" aria-live="polite">{query ? `Showing results for ${query}` : ''}</span>

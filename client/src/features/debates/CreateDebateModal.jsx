@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { Plus, X } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { debateService } from '@/services/debateService';
-import { Button, Input, Modal, Select, Textarea } from '@/components/ui';
+import { Button, FormAlert, Input, Modal, Select, Textarea } from '@/components/ui';
+import { useSubmitState } from '@/hooks/useSubmitState';
 import { CATEGORIES, DURATIONS } from '@/lib/constants';
-import { sideLetter, sideTone } from '@/lib/sides';
+import { sideTone } from '@/lib/sides';
 
 const defaults = {
   title: '',
@@ -14,40 +14,41 @@ const defaults = {
   category: 'Technology',
   durationMinutes: 1440,
   evidenceRequired: false,
-  options: [{ label: '' }, { label: '' }],
+  options: [{ label: 'For' }, { label: 'Against' }],
 };
+
+const SIDE_NAMES = ['First side', 'Second side', 'Third side', 'Fourth side'];
 
 export const CreateDebateModal = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm({ defaultValues: defaults });
+  const [formError, setFormError] = useState('');
+  const { state, run, isBusy } = useSubmitState();
+  const { register, control, handleSubmit, reset, watch, formState: { errors } } = useForm({ mode: 'onTouched', defaultValues: defaults });
   const { fields, append, remove } = useFieldArray({ control, name: 'options' });
   const title = watch('title') || '';
   const description = watch('description') || '';
 
   const close = () => {
-    if (isSubmitting) return;
+    if (isBusy) return;
+    setFormError('');
     onClose();
   };
 
   const onSubmit = async (data) => {
-    setIsSubmitting(true);
+    setFormError('');
     try {
-      const res = await debateService.create({
+      const res = await run(() => debateService.create({
         ...data,
         title: data.title.trim(),
         description: data.description.trim(),
         durationMinutes: Number(data.durationMinutes),
         options: data.options.map((o) => ({ label: o.label.trim() })),
-      });
-      toast.success('The floor is open.');
+      }));
+      if (!res) return;
       reset(defaults);
-      onClose();
       navigate(`/debates/${res.data._id}`);
     } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setIsSubmitting(false);
+      setFormError(error.message);
     }
   };
 
@@ -56,33 +57,33 @@ export const CreateDebateModal = ({ isOpen, onClose }) => {
       isOpen={isOpen}
       onClose={close}
       title="Open a debate"
-      description="Frame a clear question. Define the sides. Set the clock."
+      description="Ask one clear question. People will vote and argue until the time you set."
       size="lg"
       footer={(
         <>
-          <Button variant="ghost" onClick={close} disabled={isSubmitting}>Cancel</Button>
-          <Button variant="accent" type="submit" form="create-debate" isLoading={isSubmitting}>Open the floor</Button>
+          <Button variant="ghost" onClick={close} disabled={isBusy}>Cancel</Button>
+          <Button type="submit" form="create-debate" state={state} loadingLabel="Opening" successLabel="Opened">Open debate</Button>
         </>
       )}
     >
       <form id="create-debate" onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
         <Input
-          label="The motion"
-          placeholder="e.g. Social media should hide public like counts."
+          label="The question"
+          placeholder="Should social media hide public like counts?"
           counter={`${title.length}/200`}
           maxLength={200}
           error={errors.title?.message}
           {...register('title', {
-            required: 'State the question being debated.',
-            validate: (v) => v.trim().length >= 8 || 'Make the motion at least 8 characters.',
+            required: 'Write the question you want people to debate.',
+            validate: (v) => v.trim().length >= 8 || 'Make the question at least 8 characters.',
           })}
         />
         <Textarea
           label="Context"
-          placeholder="Why does this matter? Define terms, scope and what a good argument looks like."
+          placeholder="Why does this matter? What should a good argument cover?"
           counter={`${description.length}/2000`}
           maxLength={2000}
-          rows={4}
+          rows={3}
           error={errors.description?.message}
           {...register('description', {
             required: 'Give people some context.',
@@ -90,29 +91,16 @@ export const CreateDebateModal = ({ isOpen, onClose }) => {
           })}
         />
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select label="Category" {...register('category')}>
-            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-          </Select>
-          <Select label="Duration" {...register('durationMinutes', { valueAsNumber: true })}>
-            {DURATIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
-          </Select>
-        </div>
-
-        <fieldset className="rounded-[4px] border-2 border-ink p-4">
-          <legend className="px-1 text-sm font-bold">Sides ({fields.length}/4)</legend>
-          <div className="flex flex-col gap-3">
+        <fieldset>
+          <legend className="text-sm font-semibold">Sides</legend>
+          <p className="mt-0.5 text-sm text-muted">Rename them if “For” and “Against” don’t fit your question.</p>
+          <div className="mt-3 flex flex-col gap-2.5">
             {fields.map((field, index) => (
-              <div key={field.id} className="flex items-start gap-2">
-                <span
-                  className={`mt-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border-2 border-ink font-display text-xl ${sideTone(index).chip}`}
-                  aria-hidden="true"
-                >
-                  {sideLetter(index)}
-                </span>
+              <div key={field.id} className="flex items-start gap-2.5">
+                <span className={`mt-3.5 h-5 w-5 shrink-0 rounded-chip border border-primary ${sideTone(index).fill}`} aria-hidden="true" />
                 <Input
-                  aria-label={`Side ${sideLetter(index)}`}
-                  placeholder={index === 0 ? 'e.g. Hide them' : index === 1 ? 'e.g. Keep them' : 'Another position'}
+                  aria-label={SIDE_NAMES[index]}
+                  placeholder="Another position"
                   maxLength={80}
                   wrapperClassName="flex-1"
                   error={errors.options?.[index]?.label?.message}
@@ -121,41 +109,43 @@ export const CreateDebateModal = ({ isOpen, onClose }) => {
                       const value = v.trim();
                       if (!value) return 'Name this side.';
                       const dupes = all.options.filter((o) => o.label.trim().toLowerCase() === value.toLowerCase());
-                      return dupes.length === 1 || 'Each side must be different.';
+                      return dupes.length === 1 || 'Each side needs a different name.';
                     },
                   })}
                 />
                 {index >= 2 && (
-                  <button
-                    type="button"
-                    onClick={() => remove(index)}
-                    className="mt-1 inline-flex h-12 w-10 shrink-0 items-center justify-center rounded-[4px] border-2 border-transparent hover:border-ink"
-                    aria-label={`Remove side ${sideLetter(index)}`}
-                  >
-                    <X size={18} strokeWidth={2.5} />
+                  <button type="button" onClick={() => remove(index)} className="icon-button mt-1" aria-label={`Remove the ${SIDE_NAMES[index].toLowerCase()}`}>
+                    <X size={18} strokeWidth={2.25} />
                   </button>
                 )}
               </div>
             ))}
           </div>
           {fields.length < 4 && (
-            <button
-              type="button"
-              onClick={() => append({ label: '' })}
-              className="mt-3 inline-flex items-center gap-1.5 text-sm font-extrabold underline decoration-ember decoration-2 underline-offset-4"
-            >
-              <Plus size={16} strokeWidth={3} /> Add a side
+            <button type="button" onClick={() => append({ label: '' })} className="action mt-2 !px-2 !text-primary">
+              <Plus size={17} strokeWidth={2.25} aria-hidden="true" /> Add another side
             </button>
           )}
         </fieldset>
 
-        <label className="flex cursor-pointer items-start gap-3 rounded-[4px] border-2 border-ink bg-ember/15 p-4">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" {...register('evidenceRequired')} />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Select label="Topic" {...register('category')}>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </Select>
+          <Select label="Runs for" {...register('durationMinutes', { valueAsNumber: true })}>
+            {DURATIONS.map((d) => <option key={d.value} value={d.value}>{d.label}</option>)}
+          </Select>
+        </div>
+
+        <label className="flex cursor-pointer items-start gap-3">
+          <input type="checkbox" className="mt-0.5" {...register('evidenceRequired')} />
           <span>
-            <span className="block text-sm font-extrabold">Require evidence</span>
-            <span className="block text-sm text-ink/75">Every top-level argument must include a source link.</span>
+            <span className="block text-[15px] font-semibold">Require a source</span>
+            <span className="block text-sm text-muted">Nobody can post an argument without a link that backs it up. Replies don’t need one.</span>
           </span>
         </label>
+
+        <FormAlert>{formError}</FormAlert>
       </form>
     </Modal>
   );

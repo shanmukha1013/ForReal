@@ -6,21 +6,21 @@ const FieldShell = ({ id, label, hint, error, counter, children, className = '' 
     {(label || counter) && (
       <div className="flex items-baseline justify-between gap-3">
         {label && (
-          <label htmlFor={id} className="text-sm font-bold text-ink">
+          <label htmlFor={id} className="text-sm font-semibold text-text">
             {label}
           </label>
         )}
-        {counter && <span className="tabular text-xs font-semibold text-ink/70">{counter}</span>}
+        {counter && <span className="tabular text-[13px] text-muted">{counter}</span>}
       </div>
     )}
     {children}
     {error ? (
-      <p id={`${id}-error`} role="alert" className="flex items-start gap-1.5 text-xs font-bold text-ink">
-        <AlertTriangle size={14} className="mt-px shrink-0 text-ember" strokeWidth={2.5} aria-hidden="true" />
+      <p id={`${id}-error`} role="alert" className="flex animate-fade items-start gap-1.5 text-sm font-medium text-text">
+        <AlertTriangle size={15} className="mt-0.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
         {error}
       </p>
     ) : hint ? (
-      <p id={`${id}-hint`} className="text-xs text-ink/70">{hint}</p>
+      <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>
     ) : null}
   </div>
 );
@@ -74,13 +74,13 @@ export const Select = forwardRef(({ label, hint, error, id, className = '', wrap
           id={fieldId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={describedBy(fieldId, error, hint)}
-          className={`field h-12 appearance-none pr-10 font-semibold ${className}`}
+          className={`field h-12 appearance-none pr-10 ${className}`}
           {...props}
         >
           {children}
         </select>
-        <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="3" />
+        <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
     </FieldShell>

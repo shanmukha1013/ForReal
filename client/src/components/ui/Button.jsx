@@ -1,38 +1,50 @@
 import React, { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Spinner } from './Spinner';
+import { RotateCcw } from 'lucide-react';
+import { DrawnCheck } from './DrawnCheck';
 
 const VARIANTS = {
-  // Ink is the strongest action on both ember and ivory surfaces.
-  primary: 'bg-ink text-ivory border-2 border-ink hover:bg-ink/88 shadow-hard-sm hover:shadow-hard active:shadow-none active:translate-x-[2px] active:translate-y-[2px]',
-  // Ember call-to-action with ink text (4.56:1).
-  accent: 'bg-ember text-ink border-2 border-ink shadow-hard-sm hover:shadow-hard active:shadow-none active:translate-x-[2px] active:translate-y-[2px]',
-  outline: 'bg-transparent text-ink border-2 border-ink hover:bg-ivory hover:shadow-hard-sm',
-  ivory: 'bg-ivory text-ink border-2 border-ink shadow-hard-sm hover:shadow-hard active:shadow-none active:translate-x-[2px] active:translate-y-[2px]',
-  ghost: 'bg-transparent text-ink border-2 border-transparent hover:bg-ink/8',
-  'ghost-ivory': 'bg-transparent text-ivory border-2 border-transparent hover:bg-ivory/10',
-  danger: 'bg-ivory text-ink border-2 border-dashed border-ink hover:bg-ember hover:border-solid',
+  primary: 'border-primary bg-primary text-background hover:border-primary-hover hover:bg-primary-hover',
+  secondary: 'border-line-strong bg-background text-primary hover:border-primary hover:bg-tint',
+  ghost: 'border-transparent bg-transparent text-primary hover:bg-tint-strong',
+  // For dark green surfaces.
+  ivory: 'border-ivory bg-ivory text-primary hover:border-background hover:bg-background',
+  'ghost-ivory': 'border-background/45 bg-transparent text-background hover:border-background hover:bg-background/10',
+  // Changing your mind.
+  sage: 'border-sage bg-sage text-text hover:bg-sage/80',
+  terracotta: 'border-terracotta bg-terracotta text-background hover:border-terracotta-hover hover:bg-terracotta-hover',
+  danger: 'border-text bg-background text-text hover:bg-text hover:text-background',
 };
 
 const SIZES = {
-  xs: 'h-8 px-3 text-xs gap-1.5',
-  sm: 'h-9 px-3.5 text-sm gap-2',
-  md: 'h-11 px-5 text-sm gap-2',
-  lg: 'h-13 px-7 text-base gap-2.5',
-  icon: 'h-10 w-10 justify-center',
-  'icon-sm': 'h-8 w-8 justify-center',
+  sm: 'h-10 px-3.5 text-sm pointer-coarse:h-11',
+  md: 'h-11 px-5 text-[15px]',
+  lg: 'h-13 px-6 text-base',
 };
 
-const base = 'relative inline-flex items-center justify-center font-bold tracking-tight rounded-[4px] whitespace-nowrap select-none transition-[background-color,color,box-shadow,transform] duration-150 ease-[var(--ease-snap)] disabled:opacity-45 disabled:shadow-none disabled:translate-x-0 disabled:translate-y-0 disabled:pointer-events-none';
+const base = 'relative inline-flex select-none items-center justify-center overflow-hidden whitespace-nowrap rounded-control border font-semibold transition-[background-color,border-color,color,transform,opacity] duration-(--dur-state) active:scale-[0.98] disabled:active:scale-100';
 
-const buttonClasses = ({ variant = 'primary', size = 'md', fullWidth = false, className = '' } = {}) =>
+const buttonClasses = ({ variant, size, fullWidth, className }) =>
   `${base} ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${fullWidth ? 'w-full' : ''} ${className}`;
 
+const Face = ({ shown, children }) => (
+  <span className="btn-face" data-shown={shown} aria-hidden={!shown}>{children}</span>
+);
+
+/*
+ * One button, five states. Pass `state` from useSubmitState (idle, loading,
+ * success, error) or just `isLoading`. Every label shares one grid cell, so
+ * the button is always as wide as its longest label and never jumps.
+ */
 export const Button = forwardRef(({
   children,
   variant = 'primary',
   size = 'md',
+  state,
   isLoading = false,
+  loadingLabel,
+  successLabel,
+  errorLabel = 'Try again',
   disabled = false,
   fullWidth = false,
   className = '',
@@ -45,26 +57,52 @@ export const Button = forwardRef(({
   if (to) {
     return (
       <Link ref={ref} to={to} className={classes} {...props}>
-        {children}
+        <span className="inline-flex items-center gap-2">{children}</span>
       </Link>
     );
   }
+
+  const current = state || (isLoading ? 'loading' : 'idle');
+  const isBusy = current === 'loading';
+  // Without a label of its own, a state keeps showing the resting label.
+  const face = (current === 'success' && !successLabel) || (isBusy && !loadingLabel) ? 'idle' : current;
 
   return (
     <button
       ref={ref}
       type={type}
-      disabled={disabled || isLoading}
-      aria-busy={isLoading || undefined}
-      className={classes}
+      // The success state is not dimmed, but it cannot be pressed again either.
+      disabled={disabled && !isBusy && current !== 'success'}
+      aria-disabled={isBusy || current === 'success' || undefined}
+      aria-busy={isBusy || undefined}
+      data-state={current}
+      className={`${classes} disabled:opacity-50 aria-disabled:cursor-default`}
       {...props}
+      onClick={(e) => {
+        if (isBusy || current === 'success') {
+          e.preventDefault();
+          return;
+        }
+        props.onClick?.(e);
+      }}
     >
-      {isLoading && (
-        <span className="absolute inset-0 flex items-center justify-center">
-          <Spinner size={18} />
-        </span>
-      )}
-      <span className={`inline-flex items-center gap-[inherit] ${isLoading ? 'invisible' : ''}`}>{children}</span>
+      <span className="grid">
+        <Face shown={face === 'idle'}>{children}</Face>
+        {loadingLabel && <Face shown={face === 'loading'}>{loadingLabel}</Face>}
+        {successLabel && (
+          <Face shown={face === 'success'}>
+            {face === 'success' && <DrawnCheck size={17} />}
+            {successLabel}
+          </Face>
+        )}
+        {state && (
+          <Face shown={face === 'error'}>
+            <RotateCcw size={15} strokeWidth={2.5} aria-hidden="true" /> {errorLabel}
+          </Face>
+        )}
+      </span>
+      <span className="btn-progress" aria-hidden="true" />
+      {current === 'success' && successLabel && <span className="sr-only" role="status">{successLabel}</span>}
     </button>
   );
 });

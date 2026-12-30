@@ -1,39 +1,43 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { Link, useLocation } from 'react-router-dom';
 import useAuthStore from '@/store/useAuthStore';
-import { Button, Input } from '@/components/ui';
+import { Button, FormAlert, Input } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
+import { useSubmitState } from '@/hooks/useSubmitState';
 
 export default function Login() {
   usePageTitle('Sign in');
   const login = useAuthStore((s) => s.login);
-  const isSubmitting = useAuthStore((s) => s.isSubmitting);
+  const location = useLocation();
+  const submit = useSubmitState();
+  const [formError, setFormError] = useState('');
   const { register, handleSubmit, setError, formState: { errors } } = useForm({
+    mode: 'onTouched',
     defaultValues: { username: '', password: '', rememberMe: true },
   });
 
   const onSubmit = async (data) => {
+    setFormError('');
     try {
-      await login({ ...data, username: data.username.trim() });
-      toast.success('Welcome back.');
+      await submit.run(() => login({ ...data, username: data.username.trim() }));
     } catch (error) {
       if (error.status === 401) {
-        setError('password', { message: 'That username and password don’t match.' });
+        setError('password', { message: 'That username and password don’t match.' }, { shouldFocus: true });
       } else {
-        toast.error(error.message);
+        setFormError(error.message);
       }
     }
   };
 
   return (
-    <div className="card p-6 sm:p-8">
-      <p className="eyebrow mb-2">Welcome back</p>
-      <h1 className="font-display text-5xl">Sign in</h1>
-      <p className="mt-2 text-sm text-ink/70">Pick up the argument where you left it.</p>
+    <>
+      <h1 className="text-4xl">Sign in</h1>
+      <p className="mt-2 text-muted">
+        {location.state?.from ? 'Sign in to see that page.' : 'Pick up the argument where you left it.'}
+      </p>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="mt-7 flex flex-col gap-5" noValidate>
+      <form onSubmit={handleSubmit(onSubmit)} className="mt-8 flex flex-col gap-5" noValidate>
         <Input
           label="Username or email"
           autoComplete="username"
@@ -49,19 +53,17 @@ export default function Login() {
           error={errors.password?.message}
           {...register('password', { required: 'Enter your password.' })}
         />
-        <label className="flex cursor-pointer items-center gap-2.5 text-sm font-semibold">
-          <input type="checkbox" className="h-4 w-4" {...register('rememberMe')} />
+        <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[15px]">
+          <input type="checkbox" {...register('rememberMe')} />
           Keep me signed in for 30 days
         </label>
-        <Button type="submit" size="lg" fullWidth isLoading={isSubmitting}>Sign in</Button>
+        <FormAlert>{formError}</FormAlert>
+        <Button type="submit" size="lg" fullWidth state={submit.state} loadingLabel="Signing in" successLabel="Signed in">Sign in</Button>
       </form>
 
-      <p className="mt-7 border-t-2 border-ink/15 pt-5 text-center text-sm">
-        New to ForReal?{' '}
-        <Link to="/register" className="font-extrabold underline decoration-ember decoration-2 underline-offset-4">
-          Create an account
-        </Link>
+      <p className="mt-8 text-[15px] text-muted">
+        New to ForReal? <Link to="/register" className="link">Create an account</Link>
       </p>
-    </div>
+    </>
   );
 }

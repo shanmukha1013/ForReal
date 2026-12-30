@@ -1,71 +1,34 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, ChevronDown, MoreHorizontal, Pencil, Quote, Reply, ThumbsUp, Trash2 } from 'lucide-react';
+import { ChevronDown, MoreHorizontal, Pencil, ThumbsUp, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuthStore from '@/store/useAuthStore';
 import { confirmAction } from '@/store/useConfirmStore';
 import { debateService } from '@/services/debateService';
-import { Avatar, Button, Spinner } from '@/components/ui';
-import { RichText } from '@/components/feed/TalkContent';
-import { displayName, hostname, plural, sameId, timeAgo } from '@/lib/format';
-import { sideIndex, sideLetter, sideTone } from '@/lib/sides';
+import { Avatar, Button, Menu, Skeleton } from '@/components/ui';
+import { useSubmitState } from '@/hooks/useSubmitState';
+import { displayName, plural, sameId, timeAgo } from '@/lib/format';
+import { quoteFrom } from '@/lib/arguments';
 import { MAX_ARGUMENT_LENGTH } from '@/lib/constants';
-
-export const SideChip = ({ options, optionId }) => {
-  const index = sideIndex(options, optionId);
-  if (index < 0) {
-    return <span className="eyebrow rounded-[3px] border-2 border-dashed border-ink px-1.5 py-0.5">Neutral</span>;
-  }
-  return (
-    <span className={`eyebrow inline-flex max-w-[12rem] items-center gap-1 rounded-[3px] border-2 border-ink px-1.5 py-0.5 ${sideTone(index).chip}`}>
-      <span aria-hidden="true">{sideLetter(index)} ·</span>
-      <span className="truncate normal-case tracking-normal">{options[index].label}</span>
-    </span>
-  );
-};
-
-// "> quoted text\n\nreply" renders as a pull-quote followed by the reply.
-const ArgumentBody = ({ content, compact = false }) => {
-  const text = compact ? 'text-sm' : 'text-[15px]';
-  if (content?.startsWith('> ')) {
-    const [quote, ...rest] = content.split('\n\n');
-    return (
-      <div>
-        <blockquote className="mb-2 border-l-4 border-ember bg-ink/[0.04] py-1.5 pl-3 text-sm italic text-ink/75">
-          {quote.replace(/^> /, '')}
-        </blockquote>
-        <RichText text={rest.join('\n\n')} className={`${text} leading-relaxed`} />
-      </div>
-    );
-  }
-  return <RichText text={content} className={`${text} leading-relaxed`} />;
-};
-
-const References = ({ references }) =>
-  references?.length ? (
-    <ul className="mt-3 flex flex-wrap gap-2">
-      {references.map((ref) => (
-        <li key={ref.url}>
-          <a
-            href={ref.url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="inline-flex items-center gap-1 rounded-[3px] border-2 border-ink bg-ember px-2 py-0.5 text-xs font-extrabold text-ink hover:bg-ivory"
-          >
-            <ArrowUpRight size={13} strokeWidth={3} aria-hidden="true" />
-            Source: {ref.title || hostname(ref.url) || 'link'}
-          </a>
-        </li>
-      ))}
-    </ul>
-  ) : null;
+import { ArgumentBody, Sources } from './ArgumentBody';
+import { ReplyComposer } from './ReplyComposer';
+import { SideChip } from './SideChip';
 
 const EndorseButton = ({ comment, debateId, isOwn, onChange }) => {
   const [busy, setBusy] = useState(false);
   const count = comment.reactionsCount?.like || 0;
 
+  // You can't endorse yourself, so your own argument shows its count, not a button.
+  if (isOwn) {
+    return count > 0 && (
+      <span className="inline-flex min-h-9 items-center gap-1.5 px-2.5 text-[13px] font-semibold text-muted">
+        <ThumbsUp size={16} strokeWidth={2} aria-hidden="true" /> {plural(count, 'endorsement')}
+      </span>
+    );
+  }
+
   const toggle = async () => {
-    if (isOwn || busy) return;
+    if (busy) return;
     setBusy(true);
     const previous = { isEndorsed: comment.isEndorsed, reactionsCount: comment.reactionsCount };
     onChange({ isEndorsed: !comment.isEndorsed, reactionsCount: { ...comment.reactionsCount, like: Math.max(0, count + (comment.isEndorsed ? -1 : 1)) } });
@@ -84,76 +47,51 @@ const EndorseButton = ({ comment, debateId, isOwn, onChange }) => {
     <button
       type="button"
       onClick={toggle}
-      disabled={isOwn}
-      title={isOwn ? 'You can’t endorse your own argument' : 'Endorse as a strong point'}
       aria-pressed={Boolean(comment.isEndorsed)}
-      className={`inline-flex h-8 items-center gap-1.5 rounded-[4px] border-2 px-2 text-xs font-bold disabled:opacity-60 ${
-        comment.isEndorsed ? 'border-ink bg-ember text-ink' : 'border-transparent hover:border-ink'
-      }`}
+      aria-label={`Strong point${count ? `, ${plural(count, 'endorsement')}` : ''}`}
+      className="action"
     >
-      <ThumbsUp size={14} strokeWidth={2.5} className={comment.isEndorsed ? 'fill-ink' : ''} aria-hidden="true" />
-      <span className="hidden sm:inline">Strong point</span>
+      <ThumbsUp size={16} strokeWidth={2} className={comment.isEndorsed ? 'fill-primary' : ''} aria-hidden="true" />
+      Strong point
       {count > 0 && <span className="tabular">{count}</span>}
     </button>
   );
 };
 
-const ReplyComposer = ({ initial, onCancel, onSubmit }) => {
-  const [text, setText] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const ref = useRef(null);
+const ReplyItem = ({ reply, canDelete, onDelete }) => (
+  <li className="py-3.5 first:pt-0 last:pb-0">
+    <div className="mb-1.5 flex items-center justify-between gap-2">
+      <Link to={`/profile/${reply.author?.username}`} className="flex min-w-0 items-center gap-2 rounded-chip hover:underline">
+        <Avatar src={reply.author?.profile?.avatar} username={reply.author?.username} size="xs" />
+        <span className="truncate text-sm font-semibold">{displayName(reply.author)}</span>
+      </Link>
+      <span className="flex shrink-0 items-center gap-1 text-[13px] text-muted">
+        <time dateTime={reply.createdAt}>{timeAgo(reply.createdAt)}</time>
+        {canDelete && (
+          <button type="button" onClick={onDelete} className="icon-button !h-8 !w-8 !text-muted" aria-label="Delete reply">
+            <Trash2 size={15} />
+          </button>
+        )}
+      </span>
+    </div>
+    <ArgumentBody content={reply.content} isReply />
+  </li>
+);
 
-  useEffect(() => {
-    const el = ref.current;
-    if (el) {
-      el.focus();
-      el.setSelectionRange(el.value.length, el.value.length);
-    }
-  }, []);
-
-  const submit = async (e) => {
-    e.preventDefault();
-    const content = text.trim();
-    if (!content) return;
-    setBusy(true);
-    const ok = await onSubmit(content);
-    setBusy(false);
-    if (ok) setText('');
-  };
-
-  return (
-    <form onSubmit={submit} className="mt-3 flex flex-col gap-2 animate-fade">
-      <label className="sr-only" htmlFor={`reply-${initial.length}`}>Your reply</label>
-      <textarea
-        ref={ref}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        maxLength={MAX_ARGUMENT_LENGTH}
-        rows={3}
-        placeholder="Respond to the argument, not the person…"
-        className="field resize-y text-sm"
-      />
-      <div className="flex justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
-        <Button type="submit" size="sm" isLoading={busy} disabled={!text.trim()}>Post reply</Button>
-      </div>
-    </form>
-  );
-};
-
-export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, liveReplies }) => {
+export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, liveReplies, isStrongest = false, showSide = true }) => {
   const user = useAuthStore((s) => s.user);
   const isOwn = sameId(user?._id, comment.author?._id);
   const canModerate = isOwn || sameId(user?._id, debate.creator?._id);
   const isOpen = debate.status === 'live' || debate.status === 'ending_soon';
+  const hasSource = Boolean(comment.references?.length);
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(comment.content);
-  const [composer, setComposer] = useState(null); // null | initial text
+  const [composer, setComposer] = useState(null); // null | 'plain' | 'challenge' | 'proof'
   const [showReplies, setShowReplies] = useState(false);
   const [replies, setReplies] = useState(null);
   const [repliesLoading, setRepliesLoading] = useState(false);
+  const saving = useSubmitState();
 
   // Replies posted by others arrive over the socket.
   useEffect(() => {
@@ -187,36 +125,40 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
   const postReply = async (content) => {
     try {
       const res = await debateService.postArgument(debate._id, { content, parentComment: comment._id, optionId: comment.optionId || undefined });
-      setReplies((prev) => (prev ? (prev.some((r) => r._id === res.data._id) ? prev : [...prev, res.data]) : [res.data]));
-      setShowReplies(true);
-      setComposer(null);
       onPatch(comment._id, { repliesCount: (comment.repliesCount || 0) + 1 }, { commentsDelta: 1 });
-      return true;
+      setComposer(null);
+      setShowReplies(true);
+      // Earlier replies have not been fetched yet: load them with the new one,
+      // rather than showing ours as if it were the only reply.
+      if (!replies && comment.repliesCount > 0) await loadReplies();
+      else setReplies((prev) => ((prev || []).some((r) => r._id === res.data._id) ? prev : [...(prev || []), res.data]));
     } catch (error) {
       toast.error(error.message);
-      return false;
+      throw error;
     }
   };
 
   const saveEdit = async () => {
     const content = draft.trim();
-    if (!content || content === comment.content) return setEditing(false);
+    if (!content || content === comment.content) {
+      setEditing(false);
+      return;
+    }
     try {
-      const res = await debateService.editArgument(debate._id, comment._id, content);
+      const res = await saving.run(() => debateService.editArgument(debate._id, comment._id, content));
+      if (!res) return;
       onPatch(comment._id, { content: res.data.content, isEdited: true });
       setEditing(false);
     } catch (error) {
       toast.error(error.message);
     }
-    return undefined;
   };
 
   const remove = async () => {
-    setMenuOpen(false);
     const ok = await confirmAction({
       title: 'Delete this argument?',
-      message: 'The argument and all of its replies will be removed permanently.',
-      confirmLabel: 'Delete',
+      message: 'The argument and all of its replies will be removed for good.',
+      confirmLabel: 'Delete argument',
       tone: 'danger',
     });
     if (!ok) return;
@@ -230,7 +172,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
   };
 
   const removeReply = async (replyId) => {
-    const ok = await confirmAction({ title: 'Delete reply?', message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' });
+    const ok = await confirmAction({ title: 'Delete this reply?', message: 'This can’t be undone.', confirmLabel: 'Delete reply', tone: 'danger' });
     if (!ok) return;
     try {
       await debateService.deleteArgument(debate._id, replyId);
@@ -241,155 +183,139 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
     }
   };
 
+  const toggleComposer = (kind) => setComposer((current) => (current === kind ? null : kind));
   const replyCount = Math.max(comment.repliesCount || 0, replies?.length || 0);
 
+  const menuItems = [
+    isOwn && isOpen && { label: 'Edit', icon: Pencil, onSelect: () => { setDraft(comment.content); setEditing(true); } },
+    canModerate && { label: 'Delete', icon: Trash2, onSelect: remove },
+  ].filter(Boolean);
+
   return (
-    <article className="card p-4 sm:p-5 animate-rise" id={`argument-${comment._id}`}>
-      <header className="mb-3 flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <Link to={`/profile/${comment.author?.username}`}>
-            <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="md" />
+    <article
+      id={`argument-${comment._id}`}
+      className={`@container rounded-card border p-4 sm:p-5 ${isStrongest ? 'border-ivory bg-ivory' : 'border-line bg-background'}`}
+    >
+      {isStrongest && (
+        <p className="mb-3 flex items-baseline justify-between gap-3 text-sm font-semibold text-primary">
+          Strongest argument
+          <span className="hidden font-normal text-text @sm:inline">Most endorsed on this side</span>
+        </p>
+      )}
+
+      <header className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link to={`/profile/${comment.author?.username}`} className="rounded-full" tabIndex={-1} aria-hidden="true">
+            <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="md" className={isStrongest ? '!bg-background' : ''} />
           </Link>
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Link to={`/profile/${comment.author?.username}`} className="truncate text-[15px] font-extrabold hover:underline">
-                {displayName(comment.author)}
-              </Link>
-              <SideChip options={debate.options} optionId={comment.optionId} />
-            </div>
-            <p className="mt-0.5 text-xs font-medium text-ink/70">
-              @{comment.author?.username} · <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time>
-              {comment.isEdited && ' · edited'}
+            <Link to={`/profile/${comment.author?.username}`} className="block truncate rounded-chip font-semibold leading-tight hover:underline">
+              {displayName(comment.author)}
+            </Link>
+            <p className="mt-0.5 truncate text-[13px] text-muted">
+              @{comment.author?.username}, <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time>
+              {comment.isEdited && ' (edited)'}
             </p>
           </div>
         </div>
-
-        {canModerate && (
-          <div className="relative shrink-0">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              onBlur={(e) => {
-                if (!e.currentTarget.parentElement.contains(e.relatedTarget)) setMenuOpen(false);
-              }}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border-2 border-transparent hover:border-ink"
-              aria-label="Argument options"
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-            >
-              <MoreHorizontal size={18} />
-            </button>
-            {menuOpen && (
-              <div role="menu" className="card absolute right-0 top-9 z-20 w-40 p-1 animate-pop shadow-hard-sm">
-                {isOwn && isOpen && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => { setMenuOpen(false); setDraft(comment.content); setEditing(true); }}
-                    className="flex w-full items-center gap-2 rounded-[3px] px-3 py-2 text-left text-sm font-semibold hover:bg-ember"
-                  >
-                    <Pencil size={15} /> Edit
-                  </button>
-                )}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={remove}
-                  className="flex w-full items-center gap-2 rounded-[3px] px-3 py-2 text-left text-sm font-semibold hover:bg-ember"
-                >
-                  <Trash2 size={15} /> Delete
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+        <div className={`flex shrink-0 items-center gap-1 ${menuItems.length > 0 ? '-mr-1.5' : ''}`}>
+          {showSide && <SideChip options={debate.options} optionId={comment.optionId} className="!max-w-[9rem]" />}
+          {menuItems.length > 0 && (
+            <Menu items={menuItems} label="Argument options">
+              <MoreHorizontal size={19} aria-hidden="true" />
+            </Menu>
+          )}
+        </div>
       </header>
 
-      {editing ? (
-        <div>
-          <label className="sr-only" htmlFor={`edit-${comment._id}`}>Edit argument</label>
-          <textarea
-            id={`edit-${comment._id}`}
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            maxLength={MAX_ARGUMENT_LENGTH}
-            rows={4}
-            className="field resize-y text-sm"
-            autoFocus
-          />
-          <div className="mt-2 flex justify-end gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
-            <Button size="sm" onClick={saveEdit} disabled={!draft.trim()}>Save</Button>
+      <div className="mt-3">
+        {editing ? (
+          <div>
+            <label className="sr-only" htmlFor={`edit-${comment._id}`}>Edit argument</label>
+            <textarea
+              id={`edit-${comment._id}`}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              maxLength={MAX_ARGUMENT_LENGTH}
+              rows={5}
+              className="field resize-y"
+              autoFocus
+              onFocus={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
+            />
+            <div className="mt-2 flex justify-end gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setEditing(false)}>Cancel</Button>
+              <Button size="sm" onClick={saveEdit} state={saving.state} loadingLabel="Saving" disabled={!draft.trim()}>Save</Button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <ArgumentBody content={comment.content} />
-      )}
+        ) : (
+          <ArgumentBody content={comment.content} />
+        )}
+      </div>
 
-      <References references={comment.references} />
+      <Sources references={comment.references} onIvory={isStrongest} />
 
-      <footer className="mt-4 flex flex-wrap items-center gap-1 border-t-2 border-ink/15 pt-3">
+      <footer className="-mx-1.5 mt-3 flex flex-wrap items-center gap-1.5">
         <EndorseButton comment={comment} debateId={debate._id} isOwn={isOwn} onChange={(updates) => onPatch(comment._id, updates)} />
         {isOpen && (
           <>
-            <button
-              type="button"
-              onClick={() => setComposer((c) => (c === null ? '' : null))}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border-2 border-transparent px-2 text-xs font-bold hover:border-ink"
-            >
-              <Reply size={14} strokeWidth={2.5} aria-hidden="true" /> Reply
+            <button type="button" className="action" onClick={() => toggleComposer('plain')} aria-expanded={composer === 'plain'}>
+              Reply
             </button>
-            <button
-              type="button"
-              onClick={() => setComposer(`> ${comment.content.split('\n\n').pop().slice(0, 280)}\n\n`)}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[4px] border-2 border-transparent px-2 text-xs font-bold hover:border-ink"
-            >
-              <Quote size={14} strokeWidth={2.5} aria-hidden="true" /> Quote
-            </button>
+            {isOwn ? (
+              <button type="button" className="action" onClick={() => toggleComposer('challenge')} aria-expanded={composer === 'challenge'}>
+                Quote
+              </button>
+            ) : (
+              // In a narrow card these two take a row of their own, side by side.
+              <div className="order-last flex w-full gap-2 px-1.5 @xl:order-none @xl:w-auto @xl:px-0">
+                <button type="button" className="action action-terracotta flex-1 @sm:flex-none" onClick={() => toggleComposer('challenge')} aria-expanded={composer === 'challenge'}>
+                  Challenge this
+                </button>
+                {!hasSource && (
+                  <button type="button" className="action action-terracotta flex-1 @sm:flex-none" onClick={() => toggleComposer('proof')} aria-expanded={composer === 'proof'}>
+                    Needs proof
+                  </button>
+                )}
+              </div>
+            )}
           </>
         )}
         {replyCount > 0 && (
-          <button
-            type="button"
-            onClick={toggleReplies}
-            aria-expanded={showReplies}
-            className="ml-auto inline-flex h-8 items-center gap-1 rounded-[4px] border-2 border-transparent px-2 text-xs font-extrabold hover:border-ink"
-          >
+          <button type="button" onClick={toggleReplies} aria-expanded={showReplies} className="action ml-auto">
             {plural(replyCount, 'reply', 'replies')}
-            <ChevronDown size={14} strokeWidth={3} className={`transition-transform ${showReplies ? 'rotate-180' : ''}`} />
+            <ChevronDown size={15} strokeWidth={2.25} className={`transition-transform duration-(--dur-state) ${showReplies ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
         )}
       </footer>
 
-      {composer !== null && (
-        <ReplyComposer key={composer} initial={composer} onCancel={() => setComposer(null)} onSubmit={postReply} />
+      {composer && (
+        <ReplyComposer
+          key={composer}
+          kind={composer}
+          quote={composer === 'challenge' ? quoteFrom(comment.content) : null}
+          onCancel={() => setComposer(null)}
+          onSubmit={postReply}
+        />
       )}
 
       {showReplies && (
-        <div className="mt-4 space-y-3 border-l-4 border-ember pl-3 sm:pl-4">
-          {repliesLoading && <div className="flex py-2"><Spinner size={18} /></div>}
-          {replies?.map((reply) => {
-            const canDeleteReply = sameId(user?._id, reply.author?._id) || sameId(user?._id, debate.creator?._id);
-            return (
-              <div key={reply._id} className="rounded-[4px] border-2 border-ink/15 bg-ink/[0.03] p-3">
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <Link to={`/profile/${reply.author?.username}`} className="flex min-w-0 items-center gap-2 hover:underline">
-                    <Avatar src={reply.author?.profile?.avatar} username={reply.author?.username} size="xs" />
-                    <span className="truncate text-xs font-extrabold">{displayName(reply.author)}</span>
-                  </Link>
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs text-ink/70">
-                    {timeAgo(reply.createdAt, { short: true })}
-                    {canDeleteReply && (
-                      <button type="button" onClick={() => removeReply(reply._id)} className="rounded p-0.5 hover:bg-ember" aria-label="Delete reply">
-                        <Trash2 size={12} />
-                      </button>
-                    )}
-                  </span>
-                </div>
-                <ArgumentBody content={reply.content} compact />
-              </div>
-            );
-          })}
+        <div className={`mt-4 border-t pt-4 ${isStrongest ? 'border-primary/20' : 'border-line'}`}>
+          {repliesLoading && !replies ? (
+            <div className="space-y-2.5" role="status" aria-label="Loading replies">
+              <Skeleton className="h-5 w-40" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" />
+            </div>
+          ) : (
+            <ul className={`divide-y ${isStrongest ? 'divide-primary/20' : 'divide-line'}`}>
+              {replies?.map((reply) => (
+                <ReplyItem
+                  key={reply._id}
+                  reply={reply}
+                  canDelete={sameId(user?._id, reply.author?._id) || sameId(user?._id, debate.creator?._id)}
+                  onDelete={() => removeReply(reply._id)}
+                />
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </article>

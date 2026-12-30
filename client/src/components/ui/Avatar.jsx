@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { resolveMediaUrl } from '@/lib/media';
 
 const SIZES = {
-  xs: 'h-6 w-6 text-[10px]',
-  sm: 'h-8 w-8 text-xs',
-  md: 'h-10 w-10 text-sm',
-  lg: 'h-12 w-12 text-base',
+  xs: 'h-6 w-6 text-[11px]',
+  sm: 'h-8 w-8 text-[13px]',
+  md: 'h-10 w-10 text-[15px]',
+  lg: 'h-12 w-12 text-lg',
   xl: 'h-20 w-20 text-3xl',
-  '2xl': 'h-28 w-28 text-4xl',
+  '2xl': 'h-24 w-24 text-4xl sm:h-28 sm:w-28',
 };
 
 export const Avatar = ({ src, username, size = 'md', className = '' }) => {
@@ -19,7 +19,7 @@ export const Avatar = ({ src, username, size = 'md', className = '' }) => {
 
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-ember font-display text-ink ${SIZES[size] || SIZES.md} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-tint-strong font-bold text-primary ${SIZES[size] || SIZES.md} ${className}`}
     >
       <span aria-hidden="true" className="leading-none">{initial}</span>
       {showImage && (

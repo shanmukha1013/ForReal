@@ -2,58 +2,44 @@ import React from 'react';
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import useAuthStore from '@/store/useAuthStore';
 import { Loader, Wordmark } from '@/components/ui';
-
-const RULES = ['Challenge ideas.', 'Defend your opinions.', 'Respect the conversation.'];
+import { HOUSE_RULES } from '@/lib/marks';
 
 export const AuthLayout = () => {
   const status = useAuthStore((s) => s.status);
+  const mayHaveSession = useAuthStore((s) => s.mayHaveSession);
   const location = useLocation();
 
-  if (status === 'checking') return <Loader fullScreen label="Restoring your session" />;
+  if (status === 'checking' && mayHaveSession) return <Loader label="Restoring your session" />;
   if (status === 'authenticated') {
     return <Navigate to={location.state?.from?.pathname || '/debates'} replace />;
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
-      {/* Manifesto panel */}
-      <aside className="relative hidden overflow-hidden border-r-2 border-ink bg-ember p-10 lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <div className="grain pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
-        <Link to="/" className="relative w-fit text-4xl" aria-label="ForReal home">
-          <Wordmark surface="ember" />
+    <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
+      <aside className="on-primary hidden bg-primary p-12 text-background lg:flex lg:flex-col lg:justify-between xl:p-16">
+        <Link to="/" className="w-fit rounded-control" aria-label="ForReal home">
+          <Wordmark onPrimary size={30} />
         </Link>
-        <div className="relative">
-          <p className="eyebrow mb-5">A debate platform</p>
-          <h2 className="font-display text-[clamp(4rem,7.5vw,7.5rem)] text-ink">
-            Less noise.
-            <br />
-            <span className="text-ivory">More truth.</span>
-          </h2>
-          <p className="mt-6 max-w-md text-lg font-semibold text-ink">
-            Open a question. Take a side. Back it with evidence. Let the best argument win.
-          </p>
-        </div>
-        <ol className="relative grid grid-cols-3 gap-4 border-t-2 border-ink pt-6">
-          {RULES.map((rule, i) => (
-            <li key={rule} className="text-sm font-bold text-ink">
-              <span className="tabular mb-1 block font-display text-3xl">0{i + 1}</span>
-              {rule}
+        <p className="text-[clamp(2.75rem,4.9vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em]">
+          <span className="block">Don’t just post it.</span>
+          <span className="block text-ivory">Defend it.</span>
+        </p>
+        <ul className="max-w-md space-y-3">
+          {HOUSE_RULES.map(({ rule, detail }) => (
+            <li key={rule} className="text-[15px] text-background/80">
+              <strong className="font-semibold text-background">{rule}</strong> {detail}
             </li>
           ))}
-        </ol>
+        </ul>
       </aside>
 
-      {/* Form column */}
-      <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:px-8">
-        <Link to="/" className="mb-8 text-5xl lg:hidden" aria-label="ForReal home">
-          <Wordmark surface="ember" />
-        </Link>
-        <div className="w-full max-w-[440px] animate-rise">
+      <main className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-10">
+        <div className="mx-auto w-full max-w-[400px]">
+          <Link to="/" className="mb-10 inline-block rounded-control lg:hidden" aria-label="ForReal home">
+            <Wordmark size={28} />
+          </Link>
           <Outlet />
         </div>
-        <Link to="/welcome?replay=1" className="mt-8 text-sm font-bold text-ink underline decoration-2 underline-offset-4">
-          New here? Watch what ForReal is about
-        </Link>
       </main>
     </div>
   );

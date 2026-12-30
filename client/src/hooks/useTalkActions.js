@@ -56,7 +56,6 @@ export const useTalkActions = ({ talks, updateTalk, removeTalk, prependTalk }) =
     try {
       const res = await talkService.toggleBookmark(talkId);
       updateTalk(talkId, { isBookmarked: res.data.isBookmarked, bookmarksCount: res.data.bookmarksCount });
-      toast.success(res.data.isBookmarked ? 'Saved to bookmarks.' : 'Removed from bookmarks.');
     } catch (error) {
       updateTalk(talkId, previous);
       toast.error(error.message || 'Could not update bookmark.');
@@ -68,7 +67,7 @@ export const useTalkActions = ({ talks, updateTalk, removeTalk, prependTalk }) =
   const handleDelete = useCallback(async (talkId) => {
     const ok = await confirmAction({
       title: 'Delete this talk?',
-      message: 'This permanently removes the talk, its reactions and every comment on it.',
+      message: 'The talk, its reactions and its comments will be removed for good.',
       confirmLabel: 'Delete talk',
       tone: 'danger',
     });
@@ -84,7 +83,7 @@ export const useTalkActions = ({ talks, updateTalk, removeTalk, prependTalk }) =
       // Restore the talk in its original position.
       if (talk && prependTalk) {
         prependTalk(talk);
-        if (index > 0) toast('Restored the talk at the top of your feed.');
+        if (index > 0) toast('The talk is back, at the top of your feed.');
       }
       toast.error(error.message || 'Could not delete the talk.');
     }

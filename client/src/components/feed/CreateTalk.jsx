@@ -5,6 +5,7 @@ import useAuthStore from '@/store/useAuthStore';
 import { talkService } from '@/services/talkService';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
+import { useSubmitState } from '@/hooks/useSubmitState';
 import { MAX_TALK_LENGTH } from '@/lib/constants';
 
 const MAX_IMAGES = 4;
@@ -15,7 +16,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
   const user = useAuthStore((s) => s.user);
   const [content, setContent] = useState('');
   const [files, setFiles] = useState([]); // [{ file, url }]
-  const [isPosting, setIsPosting] = useState(false);
+  const { state, run, isBusy: isPosting } = useSubmitState();
   const textareaRef = useRef(null);
   const fileInputRef = useRef(null);
   const filesRef = useRef(files);
@@ -43,7 +44,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
     if (!picked.length) return;
     if (files.length + picked.length > MAX_IMAGES) return toast.error(`Up to ${MAX_IMAGES} images per talk.`);
     if (picked.some((f) => !ACCEPTED.includes(f.type))) return toast.error('Use JPG, PNG, WEBP or GIF images.');
-    if (picked.some((f) => f.size > MAX_IMAGE_BYTES)) return toast.error('Each image must be under 5MB.');
+    if (picked.some((f) => f.size > MAX_IMAGE_BYTES)) return toast.error('Each image must be under 5 MB.');
     setFiles((prev) => [...prev, ...picked.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
     return undefined;
   };
@@ -61,7 +62,6 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
     const attached = files;
     const tempId = `temp-${Date.now()}`;
 
-    setIsPosting(true);
     onOptimistic?.({
       _id: tempId,
       content: text,
@@ -82,7 +82,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
       const formData = new FormData();
       formData.append('content', text);
       attached.forEach((f) => formData.append('media', f.file));
-      const res = await talkService.createTalk(formData);
+      const res = await run(() => talkService.createTalk(formData));
       onCreated?.(tempId, res.data);
       attached.forEach((f) => URL.revokeObjectURL(f.url));
     } catch (error) {
@@ -92,17 +92,15 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
       setFiles(attached);
       toast.error(error.message || 'Could not post your talk.');
       textareaRef.current?.focus();
-    } finally {
-      setIsPosting(false);
     }
   };
 
   return (
-    <section className="card p-4 sm:p-5" aria-label="Write a talk">
+    <section className="rounded-card border border-line-strong bg-background p-4 transition-colors focus-within:border-primary sm:p-5" aria-label="Write a talk">
       <div className="flex gap-3">
-        <Avatar src={user?.profile?.avatar} username={user?.username} size="md" className="mt-0.5 hidden sm:inline-flex" />
+        <Avatar src={user?.profile?.avatar} username={user?.username} size="md" className="max-sm:hidden" />
         <div className="min-w-0 flex-1">
-          <label htmlFor="composer" className="sr-only">What do you think — and why?</label>
+          <label htmlFor="composer" className="sr-only">Write a talk</label>
           <textarea
             id="composer"
             ref={textareaRef}
@@ -113,59 +111,55 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed }, ref
             }}
             rows={2}
             maxLength={MAX_TALK_LENGTH}
-            placeholder="Say what you mean — and why."
-            className="block w-full resize-none bg-transparent text-[17px] font-medium leading-relaxed placeholder:font-medium focus-visible:outline-none"
+            placeholder="What do you think, and why?"
+            className="block w-full resize-none bg-transparent pt-1.5 text-[17px] leading-relaxed focus-visible:outline-none"
           />
 
           {files.length > 0 && (
             <div className={`mt-3 grid gap-2 ${files.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
               {files.map((f, i) => (
-                <div key={f.url} className="relative aspect-video overflow-hidden rounded-[4px] border-2 border-ink">
+                <div key={f.url} className="relative aspect-video overflow-hidden rounded-control border border-line">
                   <img src={f.url} alt={`Attachment ${i + 1}`} className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removeFile(i)}
-                    className="absolute right-1.5 top-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-ink bg-ivory hover:bg-ember"
+                    className="icon-button absolute right-1.5 top-1.5 !h-9 !w-9 !bg-background shadow-raise"
                     aria-label={`Remove attachment ${i + 1}`}
                   >
-                    <X size={14} strokeWidth={3} />
+                    <X size={17} strokeWidth={2.25} />
                   </button>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-3 border-t-2 border-ink/15 pt-3">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={files.length >= MAX_IMAGES || isPosting}
-                className="inline-flex h-9 items-center gap-1.5 rounded-[4px] border-2 border-transparent px-2 text-xs font-bold hover:border-ink disabled:opacity-40"
-              >
-                <ImagePlus size={17} strokeWidth={2.25} aria-hidden="true" /> Image
-              </button>
-              <input
-                ref={fileInputRef}
-                type="file"
-                className="hidden"
-                accept={ACCEPTED.join(',')}
-                multiple
-                onChange={addFiles}
-                aria-label="Attach images"
-              />
-            </div>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={files.length >= MAX_IMAGES || isPosting}
+              className="action -ml-2.5"
+            >
+              <ImagePlus size={18} strokeWidth={2} aria-hidden="true" /> Add image
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              className="hidden"
+              accept={ACCEPTED.join(',')}
+              multiple
+              onChange={addFiles}
+              aria-label="Attach images"
+            />
             <div className="flex items-center gap-3">
               {length > 0 && (
-                <span
-                  className={`tabular text-xs font-bold ${length > MAX_TALK_LENGTH - 100 ? 'text-ink underline decoration-ember decoration-2' : 'text-ink/70'}`}
-                  aria-live="polite"
-                >
+                <span className={`tabular text-sm ${length > MAX_TALK_LENGTH - 100 ? 'font-semibold text-text' : 'text-muted'}`}>
                   {MAX_TALK_LENGTH - length}
+                  <span className="sr-only"> characters left</span>
                 </span>
               )}
-              <Button variant="accent" size="sm" onClick={submit} disabled={!canPost} isLoading={isPosting}>
-                Post talk
+              <Button size="sm" onClick={submit} disabled={!canPost && state === 'idle'} state={state} loadingLabel="Posting" successLabel="Posted">
+                Post
               </Button>
             </div>
           </div>

@@ -1,21 +1,25 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, FileCheck2, MessageSquare, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, MoreHorizontal, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuthStore from '@/store/useAuthStore';
 import { confirmAction } from '@/store/useConfirmStore';
 import { debateService } from '@/services/debateService';
 import { useSocket, useSocketEvent, usePageTitle } from '@/hooks';
-import { Avatar, Button, CountdownTimer, EmptyState, ErrorState, Skeleton, SkeletonList, StatusBadge, Tabs } from '@/components/ui';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
+import {
+  ArgumentSkeletons, Avatar, Button, CopyButton, CountdownTimer, EmptyState, ErrorState, Handoff, Mark, Menu, Skeleton, StatusBadge, Tabs,
+} from '@/components/ui';
 import { RichText } from '@/components/feed/TalkContent';
 import { VotePanel } from '@/features/debates/VotePanel';
-import { DebatePulse, VerdictPanel } from '@/features/debates/DebatePulse';
+import { VerdictPanel } from '@/features/debates/VerdictPanel';
 import { ArgumentCard } from '@/features/debates/ArgumentCard';
+import { ArgumentColumns } from '@/features/debates/ArgumentColumns';
 import { ArgumentComposer } from '@/features/debates/ArgumentComposer';
-import { displayName, plural, sameId, timeAgo } from '@/lib/format';
-import { sideLetter } from '@/lib/sides';
+import { strongestPerSide } from '@/lib/arguments';
+import { displayName, percent, plural, sameId, timeAgo } from '@/lib/format';
 
-// Keeps the aggregated "Debate pulse" in step with arguments added or removed
+// Keeps the aggregated argument counts ("pulse") in step with arguments added or removed
 // on this page, without refetching the debate.
 const adjustPulse = (pulse, comment, delta) => {
   if (!pulse || !comment) return pulse;
@@ -41,11 +45,16 @@ const adjustPulse = (pulse, comment, delta) => {
 };
 
 const DebateSkeleton = () => (
-  <div className="space-y-5" aria-label="Loading debate" role="status">
-    <Skeleton className="h-5 w-40" />
-    <Skeleton className="h-16 w-full" />
-    <Skeleton className="h-4 w-2/3" />
-    <SkeletonList count={2} />
+  <div>
+    <Skeleton className="h-5 w-28" />
+    <div className="mt-6 flex gap-3"><Skeleton className="h-6 w-14" /><Skeleton className="h-6 w-24" /></div>
+    <Skeleton className="mt-4 h-10 w-4/5 sm:h-12" />
+    <Skeleton className="mt-5 h-4 w-3/5" />
+    <Skeleton className="mt-2.5 h-4 w-1/2" />
+    <Skeleton className="mt-6 h-8 w-64" />
+    <Skeleton className="mt-10 h-7 w-52" />
+    <Skeleton className="mt-3 h-60 w-full !rounded-card" />
+    <Skeleton className="mt-3 h-3 w-full !rounded-full" />
   </div>
 );
 
@@ -62,7 +71,9 @@ export default function DebateView() {
   const [typingUser, setTypingUser] = useState(null);
   const [liveReplies, setLiveReplies] = useState({});
   const typingTimeout = useRef(null);
+  const composerRef = useRef(null);
   const socket = useSocket();
+  const hasRoomForColumns = useMediaQuery('(min-width: 1024px)');
 
   usePageTitle(debate?.title || 'Debate');
 
@@ -227,7 +238,7 @@ export default function DebateView() {
   const deleteDebate = async () => {
     const ok = await confirmAction({
       title: 'Delete this debate?',
-      message: 'The debate, every argument and every vote will be permanently removed.',
+      message: 'The debate, every argument and every vote will be removed for good.',
       confirmLabel: 'Delete debate',
       tone: 'danger',
     });
@@ -241,142 +252,164 @@ export default function DebateView() {
     }
   };
 
+  const isComplete = argsState.status === 'ready' && argsState.page >= argsState.pages;
+  const strongest = useMemo(
+    () => strongestPerSide(args, { sort: filter.sort, isComplete }),
+    [args, filter.sort, isComplete]
+  );
+
   if (loadError) {
+    const isGone = loadError.status === 404;
     return (
       <ErrorState
-        title={loadError.status === 404 ? 'This debate doesn’t exist.' : 'This debate didn’t load.'}
-        message={loadError.status === 404 ? 'It may have been deleted by its creator.' : loadError.message}
-        onRetry={loadError.status === 404 ? undefined : loadDebate}
+        title={isGone ? 'This debate doesn’t exist' : 'This debate didn’t load'}
+        message={isGone ? 'Its creator may have deleted it.' : loadError.message}
+        onRetry={isGone ? undefined : loadDebate}
       />
     );
   }
-  if (!debate) return <DebateSkeleton />;
 
-  const isOpen = debate.status === 'live' || debate.status === 'ending_soon';
-  const isCreator = sameId(user?._id, debate.creator?._id);
-  const sideTabs = [
-    { value: 'all', label: 'All' },
-    ...debate.options.map((opt, i) => ({ value: String(opt._id), label: `${sideLetter(i)} · ${opt.label}` })),
-    { value: 'neutral', label: 'Neutral' },
-  ];
+  const renderDebate = () => {
+    const isOpen = debate.status === 'live' || debate.status === 'ending_soon';
+    const isCreator = sameId(user?._id, debate.creator?._id);
+    const isPair = debate.options.length === 2;
+    const showColumns = isPair && hasRoomForColumns && filter.side === 'all';
+    const { pulse } = debate;
+    const sideTabs = [
+      { value: 'all', label: isPair ? 'Both sides' : 'All sides' },
+      ...debate.options.map((opt) => ({ value: String(opt._id), label: opt.label })),
+      { value: 'neutral', label: 'No side' },
+    ];
 
-  return (
-    <div className="space-y-6">
-      <Link to="/debates" className="inline-flex items-center gap-2 text-sm font-extrabold">
-        <ArrowLeft size={16} strokeWidth={2.75} /> All debates
-      </Link>
+    const renderArgument = (comment, props) => (
+      <ArgumentCard
+        key={comment._id}
+        comment={comment}
+        debate={debate}
+        onPatch={patchArgument}
+        onDeleted={handleDeleted}
+        liveReplies={liveReplies[comment._id]}
+        isStrongest={strongest.has(comment._id)}
+        {...props}
+      />
+    );
 
-      {/* The motion */}
-      <header className="card overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 border-b-2 border-ink bg-ember px-5 py-3 sm:px-6">
-          <StatusBadge status={debate.status} />
-          <span className="eyebrow">{debate.category}</span>
-          {debate.settings?.evidenceRequired && (
-            <span className="eyebrow inline-flex items-center gap-1 rounded-[3px] border-2 border-ink bg-ivory px-1.5 py-0.5">
-              <FileCheck2 size={12} strokeWidth={3} aria-hidden="true" /> Evidence required
-            </span>
-          )}
-          <span className="ml-auto">
+    return (
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <Link to="/debates" className="action -ml-2.5 !text-sm">
+            <ArrowLeft size={17} strokeWidth={2.25} aria-hidden="true" /> All debates
+          </Link>
+          <div className="-mr-2 flex items-center gap-1">
+            <CopyButton text={`${window.location.origin}/debates/${debate._id}`} />
+            {isCreator && (
+              <Menu items={[{ label: 'Delete debate', icon: Trash2, onSelect: deleteDebate }]} label="Debate options">
+                <MoreHorizontal size={20} aria-hidden="true" />
+              </Menu>
+            )}
+          </div>
+        </div>
+
+        <header className="mt-5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium text-muted">
+            <StatusBadge status={debate.status} />
             {isOpen ? (
               <CountdownTimer targetDate={debate.lifecycle?.endsAt} />
             ) : (
-              <span className="text-xs font-bold">Closed {timeAgo(debate.lifecycle?.finishedAt || debate.lifecycle?.endsAt)}</span>
+              <span>Closed {timeAgo(debate.lifecycle?.finishedAt || debate.lifecycle?.endsAt)}</span>
             )}
-          </span>
-        </div>
-        <div className="p-5 sm:p-6">
-          <p className="eyebrow mb-2">The motion</p>
-          <h1 className="font-display text-[2.6rem] leading-[0.92] text-balance sm:text-6xl">{debate.title}</h1>
-          <RichText text={debate.description} className="mt-4 text-[15px] leading-relaxed text-ink/85" />
+            <Link to={`/debates?category=${encodeURIComponent(debate.category)}`} className="rounded-chip hover:underline">{debate.category}</Link>
+            {debate.settings?.evidenceRequired && <Mark tone="ivory">Source required</Mark>}
+          </div>
+          <h1 className="mt-3.5 max-w-[22ch] text-[2rem] leading-[1.08] tracking-[-0.03em] sm:text-5xl">{debate.title}</h1>
+          <RichText text={debate.description} className="mt-4 max-w-[68ch] text-pretty text-[17px] leading-relaxed" />
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/15 pt-4">
-            <Link to={`/profile/${debate.creator?.username}`} className="flex items-center gap-2.5 hover:underline">
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px] text-muted">
+            <Link to={`/profile/${debate.creator?.username}`} className="flex items-center gap-2.5 rounded-chip hover:underline">
               <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="sm" />
-              <span className="text-sm">
-                <span className="font-extrabold">{displayName(debate.creator)}</span>
-                <span className="text-ink/70"> opened this {timeAgo(debate.createdAt)}</span>
-              </span>
+              <span><span className="font-semibold text-text">{displayName(debate.creator)}</span> opened this {timeAgo(debate.createdAt)}</span>
             </Link>
-            <div className="flex items-center gap-4 text-xs font-bold">
-              <span className="inline-flex items-center gap-1"><Users size={14} strokeWidth={2.5} aria-hidden="true" /> {plural(debate.stats?.participantCount || 0, 'participant')}</span>
-              <span className="inline-flex items-center gap-1"><MessageSquare size={14} strokeWidth={2.5} aria-hidden="true" /> {plural(debate.stats?.totalComments || 0, 'post')}</span>
-              {isCreator && (
-                <button type="button" onClick={deleteDebate} className="inline-flex items-center gap-1 rounded-[4px] border-2 border-dashed border-ink px-2 py-1 hover:bg-ember">
-                  <Trash2 size={13} strokeWidth={2.5} /> Delete
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </header>
-
-      <VerdictPanel debate={debate} />
-      <VotePanel debate={debate} onUpdate={patchDebate} />
-      <DebatePulse debate={debate} />
-
-      {/* The floor */}
-      <section aria-labelledby="floor-heading" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-3 pt-2">
-          <h2 id="floor-heading" className="font-display text-5xl">
-            The floor <span className="font-accent text-ivory normal-case">({argsState.total})</span>
-          </h2>
-          <Tabs
-            label="Sort arguments"
-            tabs={[{ value: 'newest', label: 'Newest' }, { value: 'top', label: 'Strongest' }]}
-            value={filter.sort}
-            onChange={(sort) => setFilter((f) => ({ ...f, sort }))}
-          />
-        </div>
-
-        {isOpen ? (
-          <ArgumentComposer debate={debate} onPosted={handlePosted} />
-        ) : (
-          <p className="card border-dashed p-4 text-sm font-semibold">This debate is closed. Arguments are preserved as the public record.</p>
-        )}
-
-        {typingUser && (
-          <p className="flex items-center gap-2 text-sm font-bold" role="status">
-            <span className="inline-flex gap-1" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <span key={i} className="h-1.5 w-1.5 rounded-full bg-ink motion-safe:animate-bounce" style={{ animationDelay: `${i * 120}ms` }} />
-              ))}
-            </span>
-            @{typingUser} is drafting an argument…
-          </p>
-        )}
-
-        <Tabs label="Filter by side" tabs={sideTabs} value={filter.side} onChange={(side) => setFilter((f) => ({ ...f, side }))} />
-
-        {argsState.status === 'loading' ? (
-          <SkeletonList count={2} />
-        ) : argsState.status === 'error' && args.length === 0 ? (
-          <ErrorState title="Arguments didn’t load." message={argsState.error} onRetry={() => loadArguments(1)} />
-        ) : args.length === 0 ? (
-          <EmptyState icon={MessageSquare} title={filter.side === 'all' ? 'The floor is open.' : 'Nothing on this side yet.'}>
-            {isOpen ? 'Be the first to make a case — reasons first, sources if you have them.' : 'No arguments were made here.'}
-          </EmptyState>
-        ) : (
-          <div className="space-y-4">
-            {args.map((comment) => (
-              <ArgumentCard
-                key={comment._id}
-                comment={comment}
-                debate={debate}
-                onPatch={patchArgument}
-                onDeleted={handleDeleted}
-                liveReplies={liveReplies[comment._id]}
-              />
-            ))}
-            {argsState.page < argsState.pages && (
-              <div className="flex justify-center">
-                <Button variant="ivory" onClick={() => loadArguments(argsState.page + 1)} isLoading={argsState.status === 'more'}>
-                  Load more arguments
-                </Button>
-              </div>
+            <span>{plural(debate.stats?.participantCount || 0, 'participant')}</span>
+            {pulse && (
+              <span>
+                {plural(pulse.totalArguments, 'argument')}
+                {pulse.totalArguments > 0 && `, ${percent(pulse.evidenceBacked, pulse.totalArguments)}% with a source`}
+              </span>
             )}
+            {pulse?.replies > 0 && <span>{plural(pulse.replies, 'reply', 'replies')}</span>}
           </div>
-        )}
-      </section>
-    </div>
+        </header>
+
+        <div className="mt-9 space-y-8">
+          <VerdictPanel debate={debate} />
+          <VotePanel debate={debate} onUpdate={patchDebate} />
+        </div>
+
+        <section aria-labelledby="floor-heading" className="mt-12">
+          <h2 id="floor-heading" className="mb-4 text-2xl sm:text-3xl">Arguments</h2>
+
+          {isOpen ? (
+            <ArgumentComposer ref={composerRef} debate={debate} onPosted={handlePosted} />
+          ) : (
+            <p className="text-muted">This debate has closed. The arguments stay here to read, but nobody can add to them.</p>
+          )}
+
+          <div className="mb-5 mt-6 flex flex-wrap items-center justify-between gap-3">
+            <Tabs label="Show arguments from" tabs={sideTabs} value={filter.side} onChange={(side) => setFilter((f) => ({ ...f, side }))} />
+            <Tabs
+              label="Sort arguments"
+              tabs={[{ value: 'newest', label: 'Newest' }, { value: 'top', label: 'Strongest' }]}
+              value={filter.sort}
+              onChange={(sort) => setFilter((f) => ({ ...f, sort }))}
+            />
+          </div>
+
+          <p className={`text-[15px] text-muted ${typingUser ? 'mb-4 animate-fade' : ''}`} role="status">
+            {typingUser && `@${typingUser} is writing an argument`}
+          </p>
+
+          <Handoff
+            isLoading={argsState.status === 'loading'}
+            label="Loading arguments"
+            skeleton={<ArgumentSkeletons count={2} columns={showColumns} />}
+          >
+            {argsState.status === 'error' && args.length === 0 ? (
+              <ErrorState title="The arguments didn’t load" message={argsState.error} onRetry={() => loadArguments(1)} />
+            ) : args.length === 0 && !showColumns ? (
+              <EmptyState title={filter.side === 'all' ? 'No arguments yet' : filter.side === 'neutral' ? 'Every argument here takes a side' : 'Nobody has argued this side yet'}>
+                {isOpen ? 'Make the first one. Say what you think, then why.' : 'The debate closed without one.'}
+              </EmptyState>
+            ) : (
+              <>
+                {showColumns ? (
+                  <ArgumentColumns
+                    debate={debate}
+                    args={args}
+                    isOpen={isOpen}
+                    onArgue={(optionId) => composerRef.current?.argueFor(optionId)}
+                    renderArgument={renderArgument}
+                  />
+                ) : (
+                  <div className="mx-auto max-w-[720px] space-y-4">{args.map((comment) => renderArgument(comment))}</div>
+                )}
+                {argsState.page < argsState.pages && (
+                  <div className="mt-6 flex justify-center">
+                    <Button variant="secondary" onClick={() => loadArguments(argsState.page + 1)} isLoading={argsState.status === 'more'} loadingLabel="Loading">
+                      Load more arguments
+                    </Button>
+                  </div>
+                )}
+              </>
+            )}
+          </Handoff>
+        </section>
+      </div>
+    );
+  };
+
+  return (
+    <Handoff isLoading={!debate} label="Loading debate" skeleton={<DebateSkeleton />}>
+      {debate && renderDebate()}
+    </Handoff>
   );
 }

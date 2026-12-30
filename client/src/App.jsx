@@ -3,10 +3,11 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthLayout, MainLayout } from '@/layouts';
 import { ConfirmHost, ErrorBoundary, Loader } from '@/components/ui';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import useAuthStore from '@/store/useAuthStore';
 
 // Route-level code splitting: each page (and the animation library used by
-// the landing intro) is only downloaded when it is visited.
+// the intro) is only downloaded when it is visited.
 const Landing = lazy(() => import('@/pages/Landing'));
 const Login = lazy(() => import('@/pages/Login'));
 const Register = lazy(() => import('@/pages/Register'));
@@ -21,35 +22,38 @@ const Profile = lazy(() => import('@/pages/Profile'));
 const Settings = lazy(() => import('@/pages/Settings'));
 const NotFound = lazy(() => import('@/pages/NotFound'));
 
-// Signed-in visitors skip the landing page; guests see the intro.
+// Signed-in visitors go straight to the debates. Everyone else gets the
+// landing page at once, without waiting for the server to answer.
 const RootRoute = () => {
   const status = useAuthStore((s) => s.status);
-  if (status === 'checking') return <Loader fullScreen />;
+  const mayHaveSession = useAuthStore((s) => s.mayHaveSession);
   if (status === 'authenticated') return <Navigate to="/debates" replace />;
+  if (status === 'checking' && mayHaveSession) return <Loader label="Restoring your session" />;
   return <Landing />;
 };
 
 const toastOptions = {
   duration: 3200,
   style: {
-    background: '#171614',
-    color: '#F2E2C5',
-    border: '2px solid #171614',
-    borderRadius: '4px',
-    boxShadow: '4px 4px 0 0 #CA6230',
-    fontSize: '14px',
-    fontWeight: 600,
+    pointerEvents: 'none', // a message never blocks the control underneath it
+    background: 'var(--color-text)',
+    color: 'var(--color-background)',
+    borderRadius: 'var(--radius-control)',
+    boxShadow: 'var(--shadow-float)',
+    fontSize: '15px',
+    fontWeight: 500,
     padding: '10px 14px',
     maxWidth: '420px',
   },
-  success: { iconTheme: { primary: '#CA6230', secondary: '#171614' } },
-  error: { iconTheme: { primary: '#F2E2C5', secondary: '#171614' }, duration: 4500 },
+  success: { iconTheme: { primary: 'var(--color-sage)', secondary: 'var(--color-text)' } },
+  error: { iconTheme: { primary: 'var(--color-background)', secondary: 'var(--color-text)' }, duration: 5000 },
 };
 
 function App() {
   const checkAuth = useAuthStore((s) => s.checkAuth);
   const clearSession = useAuthStore((s) => s.clearSession);
   const location = useLocation();
+  const isDesktop = useMediaQuery('(min-width: 768px)');
 
   useEffect(() => {
     checkAuth();
@@ -62,10 +66,14 @@ function App() {
 
   return (
     <>
-      <Toaster position="bottom-center" toastOptions={toastOptions} containerStyle={{ bottom: 88 }} />
+      <Toaster
+        position={isDesktop ? 'bottom-right' : 'bottom-center'}
+        toastOptions={toastOptions}
+        containerStyle={{ bottom: isDesktop ? 24 : 84 }}
+      />
       <ConfirmHost />
       <ErrorBoundary resetKey={location.pathname}>
-        <Suspense fallback={<Loader fullScreen />}>
+        <Suspense fallback={<Loader />}>
           <Routes>
             <Route path="/" element={<RootRoute />} />
             <Route path="/welcome" element={<Landing />} />

@@ -1,17 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { Camera, LogOut, Play } from 'lucide-react';
+import { Camera, LogOut } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
 import useAuthStore from '@/store/useAuthStore';
-import { Avatar, Button, Input, PageHeader, Textarea } from '@/components/ui';
+import { Avatar, Button, FormAlert, Input, PageHeader, Textarea } from '@/components/ui';
 import { usePageTitle } from '@/hooks';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useSubmitState } from '@/hooks/useSubmitState';
 
 const Section = ({ title, description, children }) => (
-  <section className="card p-5 sm:p-6">
-    <h2 className="font-display text-3xl">{title}</h2>
-    {description && <p className="mt-1 text-sm text-ink/70">{description}</p>}
+  <section className="border-t border-line py-8">
+    <h2 className="text-xl">{title}</h2>
+    {description && <p className="mt-1 text-[15px] text-muted">{description}</p>}
     <div className="mt-5">{children}</div>
   </section>
 );
@@ -22,7 +24,10 @@ const ProfileSection = () => {
   const [avatarFile, setAvatarFile] = useState(null);
   const [preview, setPreview] = useState(null);
   const fileRef = useRef(null);
-  const { register, handleSubmit, watch, reset, setError, formState: { errors, isSubmitting, isDirty } } = useForm({
+  const [formError, setFormError] = useState('');
+  const submit = useSubmitState();
+  const { register, handleSubmit, watch, reset, setError, formState: { errors, isDirty } } = useForm({
+    mode: 'onTouched',
     defaultValues: {
       displayName: user?.profile?.displayName || '',
       username: user?.username || '',
@@ -38,38 +43,42 @@ const ProfileSection = () => {
     e.target.value = '';
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) return toast.error('Use a JPG, PNG, WEBP or GIF image.');
-    if (file.size > 5 * 1024 * 1024) return toast.error('Images must be under 5MB.');
+    if (file.size > 5 * 1024 * 1024) return toast.error('Images must be under 5 MB.');
     setAvatarFile(file);
     setPreview(URL.createObjectURL(file));
     return undefined;
   };
 
+  const save = async (values) => {
+    let avatar = user?.profile?.avatar || '';
+    if (avatarFile) {
+      const form = new FormData();
+      form.append('avatar', avatarFile);
+      const res = await apiClient.post('/users/profile-picture', form);
+      avatar = res.data.avatarUrl;
+    }
+    const res = await apiClient.put('/users/profile', {
+      displayName: values.displayName.trim(),
+      username: values.username.trim().toLowerCase(),
+      bio: values.bio.trim(),
+    });
+    updateUser({ ...res.data, profile: { ...res.data.profile, avatar } });
+    reset({ displayName: res.data.profile.displayName, username: res.data.username, bio: res.data.profile.bio });
+    setAvatarFile(null);
+  };
+
   const onSubmit = async (values) => {
+    setFormError('');
     try {
-      let avatar = user?.profile?.avatar || '';
-      if (avatarFile) {
-        const form = new FormData();
-        form.append('avatar', avatarFile);
-        const res = await apiClient.post('/users/profile-picture', form);
-        avatar = res.data.avatarUrl;
-      }
-      const res = await apiClient.put('/users/profile', {
-        displayName: values.displayName.trim(),
-        username: values.username.trim().toLowerCase(),
-        bio: values.bio.trim(),
-      });
-      updateUser({ ...res.data, profile: { ...res.data.profile, avatar } });
-      reset({ displayName: res.data.profile.displayName, username: res.data.username, bio: res.data.profile.bio });
-      setAvatarFile(null);
-      toast.success('Profile saved.');
+      await submit.run(() => save(values));
     } catch (error) {
-      if (/username/i.test(error.message)) setError('username', { message: error.message });
-      else toast.error(error.message);
+      if (/username/i.test(error.message)) setError('username', { message: error.message }, { shouldFocus: true });
+      else setFormError(error.message);
     }
   };
 
   return (
-    <Section title="Profile" description="How you appear next to every argument you make.">
+    <Section title="Profile" description="This is shown next to everything you post.">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
         <div className="flex items-center gap-5">
           <div className="relative">
@@ -77,21 +86,21 @@ const ProfileSection = () => {
             <button
               type="button"
               onClick={() => fileRef.current?.click()}
-              className="absolute -bottom-1 -right-1 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ink bg-ember hover:bg-ivory"
+              className="icon-button absolute -bottom-1 -right-2 !h-10 !w-10 !rounded-full border border-line-strong !bg-background hover:!bg-tint-strong"
               aria-label="Change profile photo"
             >
-              <Camera size={16} strokeWidth={2.5} />
+              <Camera size={18} strokeWidth={2} />
             </button>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickAvatar} />
           </div>
-          <div className="text-sm">
-            <p className="font-bold">Profile photo</p>
-            <p className="text-ink/70">JPG, PNG, WEBP or GIF, up to 5MB.</p>
-            {avatarFile && <p className="mt-1 font-bold underline decoration-ember decoration-2">New photo selected — save to apply.</p>}
+          <div className="text-[15px]">
+            <p className="font-semibold">Profile photo</p>
+            <p className="text-muted">JPG, PNG, WEBP or GIF, up to 5 MB.</p>
+            {avatarFile && <p role="status" className="mt-1 font-medium text-primary">New photo chosen. Save your profile to use it.</p>}
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
             label="Display name"
             maxLength={50}
@@ -115,11 +124,12 @@ const ProfileSection = () => {
           maxLength={280}
           rows={3}
           counter={`${bio.length}/280`}
-          placeholder="What do you stand for? What will you argue about?"
+          placeholder="What do you care about enough to argue over?"
           {...register('bio')}
         />
-        <div className="flex justify-end">
-          <Button type="submit" isLoading={isSubmitting} disabled={!isDirty && !avatarFile}>Save profile</Button>
+        <FormAlert>{formError}</FormAlert>
+        <div>
+          <Button type="submit" state={submit.state} loadingLabel="Saving" successLabel="Saved" disabled={!isDirty && !avatarFile}>Save profile</Button>
         </div>
       </form>
     </Section>
@@ -127,24 +137,27 @@ const ProfileSection = () => {
 };
 
 const SecuritySection = () => {
-  const { register, handleSubmit, watch, reset, setError, formState: { errors, isSubmitting } } = useForm({
+  const [formError, setFormError] = useState('');
+  const submit = useSubmitState();
+  const { register, handleSubmit, watch, reset, setError, formState: { errors } } = useForm({
+    mode: 'onTouched',
     defaultValues: { currentPassword: '', password: '', confirm: '' },
   });
   const password = watch('password');
 
   const onSubmit = async ({ currentPassword, password: next }) => {
+    setFormError('');
     try {
-      await apiClient.put('/users/profile', { currentPassword, password: next });
+      await submit.run(() => apiClient.put('/users/profile', { currentPassword, password: next }));
       reset();
-      toast.success('Password updated.');
     } catch (error) {
-      if (/current password/i.test(error.message)) setError('currentPassword', { message: error.message });
-      else toast.error(error.message);
+      if (/current password/i.test(error.message)) setError('currentPassword', { message: error.message }, { shouldFocus: true });
+      else setFormError(error.message);
     }
   };
 
   return (
-    <Section title="Security" description="Changing your password requires your current one.">
+    <Section title="Password" description="You’ll need your current password to change it.">
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
         <Input
           label="Current password"
@@ -153,7 +166,7 @@ const SecuritySection = () => {
           error={errors.currentPassword?.message}
           {...register('currentPassword', { required: 'Enter your current password.' })}
         />
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Input
             label="New password"
             type="password"
@@ -170,8 +183,9 @@ const SecuritySection = () => {
             {...register('confirm', { validate: (v) => v === password || 'The passwords don’t match.' })}
           />
         </div>
-        <div className="flex justify-end">
-          <Button type="submit" variant="outline" isLoading={isSubmitting}>Update password</Button>
+        <FormAlert>{formError}</FormAlert>
+        <div>
+          <Button type="submit" variant="secondary" state={submit.state} loadingLabel="Updating" successLabel="Password updated">Update password</Button>
         </div>
       </form>
     </Section>
@@ -182,30 +196,33 @@ export default function Settings() {
   usePageTitle('Settings');
   const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
+  const reducedMotion = useReducedMotion();
+  const [isLeaving, setIsLeaving] = useState(false);
+
+  const signOut = async () => {
+    setIsLeaving(true);
+    await logout();
+    navigate('/login', { replace: true });
+  };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <PageHeader eyebrow="Account" title="Settings" description="Your profile, your security, your session." />
+    <div>
+      <PageHeader title="Settings" />
       <ProfileSection />
       <SecuritySection />
-      <Section title="Experience">
+      {!reducedMotion && (
+        <Section title="Introduction">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[15px] text-muted">A ten-second film about what ForReal is for.</p>
+            <Button to="/welcome?replay=1" variant="secondary" size="sm">Watch the intro</Button>
+          </div>
+        </Section>
+      )}
+      <Section title="Sign out">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm">Watch the ForReal introduction again.</p>
-          <Button to="/welcome?replay=1" variant="outline" size="sm"><Play size={15} className="fill-current" /> Replay intro</Button>
-        </div>
-      </Section>
-      <Section title="Session">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm">Sign out of ForReal on this device.</p>
-          <Button
-            variant="danger"
-            size="sm"
-            onClick={async () => {
-              await logout();
-              navigate('/login', { replace: true });
-            }}
-          >
-            <LogOut size={15} strokeWidth={2.5} /> Sign out
+          <p className="text-[15px] text-muted">You’ll need your password to get back in on this device.</p>
+          <Button variant="danger" size="sm" onClick={signOut} isLoading={isLeaving} loadingLabel="Signing out">
+            <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
           </Button>
         </div>
       </Section>

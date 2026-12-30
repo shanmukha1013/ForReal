@@ -19,7 +19,7 @@ export const RichText = ({ text, className = '' }) => {
             <Link
               key={i}
               to={`/explore?q=${encodeURIComponent(part)}`}
-              className="font-bold underline decoration-ember decoration-2 underline-offset-2 hover:bg-ember/25"
+              className="link"
             >
               {part}
             </Link>
@@ -31,7 +31,7 @@ export const RichText = ({ text, className = '' }) => {
             href={part}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="font-semibold underline decoration-ember decoration-2 underline-offset-2 hover:bg-ember/25 [overflow-wrap:anywhere]"
+            className="link [overflow-wrap:anywhere]"
           >
             {part.replace(/^https?:\/\/(www\.)?/, '')}
           </a>
@@ -55,7 +55,7 @@ export const TalkContent = React.memo(({ talk, isEditing, onCancel, onSave }) =>
       if (ok) onCancel();
     };
     return (
-      <div className="mb-3">
+      <div className="mb-2">
         <label htmlFor={`edit-${talk._id}`} className="sr-only">Edit talk</label>
         <textarea
           id={`edit-${talk._id}`}
@@ -68,17 +68,18 @@ export const TalkContent = React.memo(({ talk, isEditing, onCancel, onSave }) =>
             if (e.key === 'Escape') onCancel();
           }}
           autoFocus
+          onFocus={(e) => e.target.setSelectionRange(e.target.value.length, e.target.value.length)}
         />
         <div className="mt-2 flex justify-end gap-2">
           <Button variant="ghost" size="sm" onClick={onCancel}>Cancel</Button>
-          <Button size="sm" onClick={save} isLoading={isSaving} disabled={!trimmed}>Save</Button>
+          <Button size="sm" onClick={save} isLoading={isSaving} loadingLabel="Saving" disabled={!trimmed}>Save</Button>
         </div>
       </div>
     );
   }
 
   if (!talk.content?.trim()) return null;
-  return <RichText text={talk.content} className="mb-3 text-[15px] leading-relaxed" />;
+  return <RichText text={talk.content} className="mb-3 text-[17px] leading-relaxed" />;
 });
 
 TalkContent.displayName = 'TalkContent';

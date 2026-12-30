@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { MessageSquare } from 'lucide-react';
 import { useTalkActions } from '@/hooks/useTalkActions';
-import { EmptyState, ErrorState, SkeletonList } from '@/components/ui/Feedback';
+import { EmptyState, ErrorState, Handoff } from '@/components/ui/Feedback';
+import { TalkSkeletons } from '@/components/ui/Skeletons';
 import { Spinner } from '@/components/ui/Spinner';
 import { TalkCard } from './TalkCard';
 
@@ -29,43 +29,45 @@ export const TalkFeed = ({ feed, empty }) => {
     return () => observer.disconnect();
   }, [fetchTalks, hasMore, error, talks.length]);
 
-  if (!hasLoaded && isLoading) return <SkeletonList count={3} />;
+  const renderList = () => {
+    if (error && talks.length === 0) {
+      return <ErrorState title="The feed didn’t load" message={error} onRetry={() => fetchTalks({ refresh: true })} />;
+    }
+    if (talks.length === 0) return empty || <EmptyState title="Nothing here yet" />;
 
-  if (error && talks.length === 0) {
-    return <ErrorState title="The feed didn’t load." message={error} onRetry={() => fetchTalks({ refresh: true })} />;
-  }
-
-  if (hasLoaded && talks.length === 0) {
-    return empty || <EmptyState icon={MessageSquare} title="Nothing here yet." />;
-  }
-
-  return (
-    <div className="space-y-4">
-      {talks.map((talk) => (
-        <TalkCard
-          key={talk._id}
-          talk={talk}
-          onReaction={actions.handleReaction}
-          onBookmark={actions.handleBookmark}
-          onDelete={actions.handleDelete}
-          onUpdate={actions.handleUpdate}
-          onPatch={updateTalk}
-        />
-      ))}
-
-      <div ref={sentinelRef} aria-hidden="true" />
-
-      {isLoading && talks.length > 0 && (
-        <div className="flex justify-center py-6 text-ink"><Spinner size={22} /></div>
-      )}
-      {error && talks.length > 0 && (
-        <div className="py-4 text-center text-sm font-bold">
-          Couldn’t load more. <button type="button" className="underline" onClick={() => fetchTalks()}>Retry</button>
+    return (
+      <>
+        <div className="divide-y divide-line border-b border-line">
+          {talks.map((talk) => (
+            <TalkCard
+              key={talk._id}
+              talk={talk}
+              onReaction={actions.handleReaction}
+              onBookmark={actions.handleBookmark}
+              onDelete={actions.handleDelete}
+              onUpdate={actions.handleUpdate}
+              onPatch={updateTalk}
+            />
+          ))}
         </div>
-      )}
-      {!hasMore && talks.length > 0 && (
-        <p className="eyebrow py-6 text-center">You’re all caught up</p>
-      )}
-    </div>
+
+        <div ref={sentinelRef} aria-hidden="true" />
+
+        {isLoading && <div className="flex justify-center py-6"><Spinner size={22} /></div>}
+        {error && (
+          <p role="alert" className="py-5 text-center text-[15px]">
+            The rest of the feed didn’t load. <button type="button" className="link" onClick={() => fetchTalks()}>Try again</button>
+          </p>
+        )}
+        {!hasMore && <p className="py-6 text-center text-sm text-muted">You’ve reached the end.</p>}
+      </>
+    );
+  };
+
+  // Keyed on the first load only: later pages append under what is there.
+  return (
+    <Handoff isLoading={!hasLoaded && talks.length === 0} label="Loading talks" skeleton={<TalkSkeletons count={3} />}>
+      {renderList()}
+    </Handoff>
   );
 };

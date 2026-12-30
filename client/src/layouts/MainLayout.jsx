@@ -1,13 +1,16 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Scale, Newspaper, Compass, MessageCircle, Bell, User, Settings, LogOut, Plus, ChevronUp } from 'lucide-react';
+import { Scale, Newspaper, Compass, MessageCircle, Bell, User, Settings, LogOut, Plus, ChevronsUpDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useAuthStore from '@/store/useAuthStore';
 import useNotificationStore from '@/store/useNotificationStore';
 import { useSocketEvent } from '@/hooks/useSocketEvent';
-import { Avatar, Button, ErrorBoundary, Loader, SkeletonList, Wordmark } from '@/components/ui';
+import { useGlide } from '@/hooks/useGlide';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { Avatar, Button, ErrorBoundary, Loader, LogoMark, Mark, Menu, SearchExpand, Wordmark } from '@/components/ui';
 import { displayName } from '@/lib/format';
 import { describeNotification } from '@/lib/notifications';
+import { HOUSE_RULES, MARKS } from '@/lib/marks';
 
 const NAV = [
   { to: '/debates', icon: Scale, label: 'Debates' },
@@ -19,66 +22,154 @@ const NAV = [
 
 const Badge = ({ count, className = '' }) =>
   count > 0 ? (
-    <span className={`tabular inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-ink bg-ivory px-1 text-[10px] font-extrabold text-ink ${className}`}>
+    <span className={`tabular inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-background ${className}`}>
       {count > 99 ? '99+' : count}
       <span className="sr-only"> unread</span>
     </span>
   ) : null;
 
-const AccountMenu = ({ user, onLogout }) => {
-  const [open, setOpen] = useState(false);
-  const ref = useRef(null);
-
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (e.type === 'keydown' && e.key !== 'Escape') return;
-      if (e.type === 'mousedown' && ref.current?.contains(e.target)) return;
-      setOpen(false);
-    };
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', close);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', close);
-    };
-  }, [open]);
-
-  const item = 'flex w-full items-center gap-2.5 rounded-[3px] px-3 py-2.5 text-sm font-semibold hover:bg-ember';
+const Sidebar = ({ user, unread, accountItems, pathname }) => {
+  const { containerRef, indicatorRef } = useGlide(pathname);
+  const items = [...NAV, { to: `/profile/${user?.username}`, icon: User, label: 'Profile' }];
 
   return (
-    <div ref={ref} className="relative">
-      {open && (
-        <div role="menu" className="card absolute bottom-full left-0 right-0 mb-2 p-1 animate-pop shadow-hard-sm">
-          <Link role="menuitem" to={`/profile/${user?.username}`} className={item} onClick={() => setOpen(false)}>
-            <User size={16} /> Profile
-          </Link>
-          <Link role="menuitem" to="/settings" className={item} onClick={() => setOpen(false)}>
-            <Settings size={16} /> Settings
-          </Link>
-          <button role="menuitem" type="button" className={item} onClick={() => { setOpen(false); onLogout(); }}>
-            <LogOut size={16} /> Sign out
-          </button>
+    <aside className="sticky top-0 hidden h-dvh w-[76px] shrink-0 flex-col border-r border-line px-3 py-5 md:flex lg:w-60 lg:px-4">
+      <Link to="/debates" className="mb-7 flex h-10 w-fit items-center self-center rounded-control lg:self-start lg:px-2" aria-label="ForReal, all debates">
+        <span className="hidden lg:flex"><Wordmark size={27} /></span>
+        <LogoMark size={32} className="lg:hidden" />
+      </Link>
+
+      <nav aria-label="Primary">
+        <div ref={containerRef} className="relative flex flex-col gap-1">
+          <span ref={indicatorRef} className="glide rounded-control bg-tint-strong" aria-hidden="true" />
+          {items.map(({ to, icon: Icon, label, badge }) => (
+            <NavLink
+              key={label}
+              to={to}
+              title={label}
+              className={({ isActive }) =>
+                `relative z-[1] flex h-11 items-center justify-center gap-3 rounded-control text-[15px] transition-colors duration-(--dur-state) lg:justify-start lg:px-3 ${
+                  isActive ? 'font-semibold text-primary' : 'font-medium text-muted hover:text-primary'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon size={21} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                  <span className="sr-only lg:not-sr-only">{label}</span>
+                  {badge && <Badge count={unread} className="absolute right-0 top-0 lg:static lg:ml-auto" />}
+                </>
+              )}
+            </NavLink>
+          ))}
         </div>
-      )}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-3 rounded-[4px] border-2 border-transparent p-2 hover:border-ink lg:justify-between"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label="Account menu"
-      >
-        <span className="flex min-w-0 items-center gap-3">
+      </nav>
+
+      <Button to="/debates?new=1" className="mt-5 !px-0" aria-label="Open a debate">
+        <Plus size={19} strokeWidth={2.4} aria-hidden="true" />
+        <span className="hidden lg:inline">Open a debate</span>
+      </Button>
+
+      <div className="mt-auto">
+        <Menu
+          items={accountItems}
+          label="Account menu"
+          align="start"
+          matchWidth
+          triggerClassName="flex w-full items-center justify-center gap-3 rounded-control p-1.5 text-left transition-colors hover:bg-tint-strong aria-expanded:bg-tint-strong lg:justify-start"
+        >
           <Avatar src={user?.profile?.avatar} username={user?.username} size="md" />
-          <span className="hidden min-w-0 text-left lg:block">
-            <span className="block truncate text-sm font-extrabold">{displayName(user)}</span>
-            <span className="block truncate text-xs font-semibold">@{user?.username}</span>
+          <span className="hidden min-w-0 flex-1 lg:block">
+            <span className="block truncate text-[15px] font-semibold leading-tight">{displayName(user)}</span>
+            <span className="block truncate text-[13px] text-muted">@{user?.username}</span>
           </span>
-        </span>
-        <ChevronUp size={16} strokeWidth={2.5} className={`hidden shrink-0 transition-transform lg:block ${open ? '' : 'rotate-180'}`} />
-      </button>
+          <ChevronsUpDown size={16} className="hidden shrink-0 text-muted lg:block" aria-hidden="true" />
+        </Menu>
+      </div>
+    </aside>
+  );
+};
+
+const MobileTopBar = ({ user, unread, accountItems, showSearch }) => (
+  <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-background pl-4 pr-2 md:hidden">
+    <Link to="/debates" className="flex rounded-control" aria-label="ForReal, all debates"><Wordmark size={25} /></Link>
+    <div className="flex items-center">
+      {showSearch && <SearchExpand fieldClassName="inset-x-3 top-[7px]" />}
+      <Link to="/debates?new=1" className="icon-button" aria-label="Open a debate">
+        <Plus size={22} strokeWidth={2.25} aria-hidden="true" />
+      </Link>
+      <NavLink to="/notifications" className="icon-button relative" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
+        <Bell size={21} strokeWidth={2.25} aria-hidden="true" />
+        <Badge count={unread} className="absolute -right-0.5 top-0" />
+      </NavLink>
+      <Menu items={accountItems} label="Account menu">
+        <Avatar src={user?.profile?.avatar} username={user?.username} size="sm" />
+      </Menu>
     </div>
+  </header>
+);
+
+const MobileTabBar = ({ profilePath, pathname }) => {
+  const { containerRef, indicatorRef } = useGlide(pathname);
+  const items = [...NAV.filter((n) => !n.badge), { to: profilePath, icon: User, label: 'Profile' }];
+
+  return (
+    <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-background px-2 pt-1.5 md:hidden" aria-label="Primary">
+      <div ref={containerRef} className="relative grid grid-cols-5">
+        <span ref={indicatorRef} className="glide rounded-control bg-tint-strong" aria-hidden="true" />
+        {items.map(({ to, icon: Icon, label }) => (
+          <NavLink
+            key={label}
+            to={to}
+            className={({ isActive }) =>
+              `relative z-[1] flex h-12 flex-col items-center justify-center gap-0.5 rounded-control text-[11px] transition-colors duration-(--dur-state) active:scale-95 ${
+                isActive ? 'font-semibold text-primary' : 'font-medium text-muted'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon size={21} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+                {label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  );
+};
+
+const RightRail = () => {
+  const reducedMotion = useReducedMotion();
+  return (
+    <aside className="sticky top-0 hidden h-dvh w-[304px] shrink-0 overflow-y-auto py-9 pl-8 pr-4 xl:block" aria-label="About ForReal">
+      <section>
+        <h2 className="text-[15px] tracking-normal">What the marks mean</h2>
+        <dl className="mt-4 space-y-4">
+          {MARKS.map(({ id, tone, label, text }) => (
+            <div key={id}>
+              <dt><Mark tone={tone}>{label}</Mark></dt>
+              <dd className="mt-1.5 text-sm text-muted">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mt-8 border-t border-line pt-6">
+        <h2 className="text-[15px] tracking-normal">House rules</h2>
+        <ul className="mt-3 space-y-2.5 text-sm text-muted">
+          {HOUSE_RULES.map(({ rule, detail }) => (
+            <li key={rule}><strong className="font-semibold text-text">{rule}</strong> {detail}</li>
+          ))}
+        </ul>
+      </section>
+
+      <p className="mt-8 flex gap-4 border-t border-line pt-5 text-sm">
+        {!reducedMotion && <Link to="/welcome?replay=1" className="link">Watch the intro</Link>}
+        <a href="https://github.com/shanmukha1013/ForReal" target="_blank" rel="noopener noreferrer" className="link">Source code</a>
+      </p>
+    </aside>
   );
 };
 
@@ -92,6 +183,7 @@ export const MainLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const isAuthed = status === 'authenticated';
+  const { pathname } = location;
 
   useEffect(() => {
     if (isAuthed) fetchUnreadCount();
@@ -100,15 +192,17 @@ export const MainLayout = () => {
   // Scroll to top on navigation (but not when only the query string changes).
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [location.pathname]);
+  }, [pathname]);
 
   useSocketEvent('notification', (notification) => {
-    if (location.pathname === '/notifications') return;
+    if (pathname === '/notifications') return;
     incrementUnread();
-    toast(describeNotification(notification).text, { icon: '●', id: notification._id });
+    const { text, link } = describeNotification(notification);
+    // No need to announce what is already on screen.
+    if (link !== pathname) toast(text, { id: notification._id });
   }, isAuthed);
 
-  if (status === 'checking') return <Loader fullScreen label="Restoring your session" />;
+  if (status === 'checking') return <Loader label="Restoring your session" />;
   if (!isAuthed) return <Navigate to="/login" replace state={{ from: location }} />;
 
   const handleLogout = async () => {
@@ -117,163 +211,36 @@ export const MainLayout = () => {
   };
 
   const profilePath = `/profile/${user?.username}`;
+  const accountItems = [
+    { label: 'Profile', icon: User, to: profilePath },
+    { label: 'Settings', icon: Settings, to: '/settings' },
+    { label: 'Sign out', icon: LogOut, onSelect: handleLogout },
+  ];
+  // Comparing two sides and reading a conversation both need the width.
+  const isWide = /^\/debates\/./.test(pathname) || pathname === '/messages';
 
   return (
-    <div className="flex min-h-dvh justify-center">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded focus:bg-ink focus:px-4 focus:py-2 focus:text-ivory">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[1280px]">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-primary focus:px-4 focus:py-2.5 focus:font-semibold focus:text-background">
         Skip to content
       </a>
 
-      {/* Desktop / tablet sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-[84px] shrink-0 flex-col border-r-2 border-ink px-3 py-5 md:flex lg:w-64 lg:px-5">
-        <Link to="/debates" className="mb-8 flex items-center justify-center lg:justify-start" aria-label="ForReal">
-          <Wordmark surface="ember" className="hidden text-[2.6rem] lg:inline-flex" />
-          <span className="font-display text-4xl lg:hidden" aria-hidden="true">
-            <span className="text-ivory">F</span>R
-          </span>
-        </Link>
+      <Sidebar user={user} unread={unread} accountItems={accountItems} pathname={pathname} />
 
-        <nav className="flex flex-1 flex-col gap-1" aria-label="Primary">
-          {NAV.map(({ to, icon: Icon, label, badge }) => (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `group relative flex items-center gap-3 rounded-[4px] border-2 px-3 py-2.5 text-[15px] font-bold transition-colors ${
-                  isActive ? 'border-ink bg-ivory text-ink shadow-hard-sm' : 'border-transparent text-ink hover:border-ink'
-                } justify-center lg:justify-start`
-              }
-              aria-label={label}
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon size={21} strokeWidth={isActive ? 2.75 : 2.25} className={isActive ? 'text-ember' : ''} aria-hidden="true" />
-                  <span className="hidden lg:inline">{label}</span>
-                  {badge && <Badge count={unread} className="absolute -right-1 -top-1 lg:static lg:ml-auto" />}
-                </>
-              )}
-            </NavLink>
-          ))}
-          <NavLink
-            to={profilePath}
-            className={({ isActive }) =>
-              `flex items-center justify-center gap-3 rounded-[4px] border-2 px-3 py-2.5 text-[15px] font-bold lg:justify-start ${
-                isActive ? 'border-ink bg-ivory text-ink shadow-hard-sm' : 'border-transparent hover:border-ink'
-              }`
-            }
-            aria-label="Profile"
-          >
-            {({ isActive }) => (
-              <>
-                <User size={21} strokeWidth={isActive ? 2.75 : 2.25} className={isActive ? 'text-ember' : ''} aria-hidden="true" />
-                <span className="hidden lg:inline">Profile</span>
-              </>
-            )}
-          </NavLink>
-
-          <Button to="/debates?new=1" variant="ivory" className="mt-5 !px-0 lg:!px-5" aria-label="Open a debate">
-            <Plus size={18} strokeWidth={3} />
-            <span className="hidden lg:inline">Open a debate</span>
-          </Button>
-        </nav>
-
-        <AccountMenu user={user} onLogout={handleLogout} />
-      </aside>
-
-      {/* Main column */}
-      <div className="flex min-w-0 flex-1 flex-col md:max-w-[720px] md:border-r-2 md:border-ink xl:max-w-[760px]">
-        {/* Mobile top bar */}
-        <header className="sticky top-0 z-40 flex items-center justify-between border-b-2 border-ink bg-ember/95 px-4 py-3 backdrop-blur-sm md:hidden">
-          <Link to="/debates" className="text-[2rem]" aria-label="ForReal">
-            <Wordmark surface="ember" />
-          </Link>
-          <div className="flex items-center gap-1">
-            <Link to="/debates?new=1" className="inline-flex h-10 w-10 items-center justify-center rounded-[4px] border-2 border-ink bg-ivory" aria-label="Open a debate">
-              <Plus size={20} strokeWidth={3} />
-            </Link>
-            <NavLink to="/notifications" className="relative inline-flex h-10 w-10 items-center justify-center rounded-[4px] border-2 border-transparent" aria-label="Notifications">
-              <Bell size={22} strokeWidth={2.5} />
-              <Badge count={unread} className="absolute -right-0.5 -top-0.5" />
-            </NavLink>
-            <Link to="/settings" className="inline-flex h-10 w-10 items-center justify-center" aria-label="Settings">
-              <Avatar src={user?.profile?.avatar} username={user?.username} size="sm" />
-            </Link>
-          </div>
-        </header>
-
-        <main id="main" className="flex-1 px-4 pb-28 pt-6 sm:px-6 md:pb-12 md:pt-8">
-          <ErrorBoundary resetKey={location.pathname}>
-            <Suspense fallback={<SkeletonList count={3} />}>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <MobileTopBar user={user} unread={unread} accountItems={accountItems} showSearch={pathname !== '/explore'} />
+        <main id="main" tabIndex={-1} className={`w-full flex-1 px-4 pb-28 pt-6 sm:px-8 md:pb-16 md:pt-9 ${isWide ? '' : 'mx-auto max-w-[744px]'}`}>
+          <ErrorBoundary resetKey={pathname}>
+            <Suspense fallback={null}>
               <Outlet />
             </Suspense>
           </ErrorBoundary>
         </main>
       </div>
 
-      {/* Right rail */}
-      <aside className="sticky top-0 hidden h-dvh w-80 shrink-0 flex-col gap-4 overflow-y-auto px-5 py-8 xl:flex">
-        <section className="card p-5">
-          <p className="eyebrow">House rules</p>
-          <ol className="mt-4 space-y-4">
-            {[
-              ['Challenge ideas.', 'Question the claim, not the person making it.'],
-              ['Defend your opinions.', 'Back your side with reasons and sources.'],
-              ['Respect the conversation.', 'Disagree hard. Never make it personal.'],
-            ].map(([rule, detail], i) => (
-              <li key={rule} className="flex gap-3">
-                <span className="font-display text-3xl text-ember">0{i + 1}</span>
-                <span>
-                  <span className="block font-bold">{rule}</span>
-                  <span className="block text-sm text-ink/75">{detail}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </section>
+      {!isWide && <RightRail />}
 
-        <section className="card p-5">
-          <p className="eyebrow">How a debate works</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li><strong>Pick a side</strong> — you can switch while it’s live.</li>
-            <li><strong>Make your case</strong> — cite a source to strengthen it.</li>
-            <li><strong>Endorse strong points</strong> — not loud ones.</li>
-            <li><strong>The clock closes it</strong> — the vote is the verdict.</li>
-          </ul>
-          <Link to="/debates" className="mt-4 inline-block text-sm font-extrabold underline decoration-ember decoration-2 underline-offset-4">
-            Browse live debates
-          </Link>
-        </section>
-
-        <p className="px-1 text-xs font-semibold text-ink">
-          <Link to="/welcome?replay=1" className="underline underline-offset-2">Replay the intro</Link>
-          {' · '}
-          <a href="https://github.com/shanmukha1013/ForReal" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Source</a>
-        </p>
-      </aside>
-
-      {/* Mobile bottom navigation */}
-      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-ivory md:hidden" aria-label="Primary">
-        <div className="flex justify-around px-2 pt-2">
-          {[...NAV.filter((n) => n.to !== '/notifications'), { to: profilePath, icon: User, label: 'Profile' }].map(({ to, icon: Icon, label }) => (
-            <NavLink
-              key={label}
-              to={to}
-              className={({ isActive }) =>
-                `flex min-w-14 flex-col items-center gap-0.5 rounded-[4px] px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider ${
-                  isActive ? 'bg-ember text-ink' : 'text-ink'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon size={22} strokeWidth={isActive ? 2.75 : 2} aria-hidden="true" />
-                  {label}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </div>
-      </nav>
+      <MobileTabBar profilePath={profilePath} pathname={pathname} />
     </div>
   );
 };

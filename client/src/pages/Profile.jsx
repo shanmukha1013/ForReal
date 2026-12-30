@@ -1,16 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CalendarDays, MessageCircle, Scale, MessageSquare, Quote } from 'lucide-react';
+import { CalendarDays, MessageCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
 import { debateService } from '@/services/debateService';
 import useAuthStore from '@/store/useAuthStore';
 import { useFeed, usePageTitle } from '@/hooks';
 import { TalkFeed } from '@/components/feed';
-import { Avatar, Button, EmptyState, ErrorState, Skeleton, SkeletonList, StatusBadge, Tabs } from '@/components/ui';
+import {
+  Avatar, Button, DebateCardSkeletons, EmptyState, ErrorState, Handoff, Mark, RowSkeletons, Skeleton, StatusBadge, Tabs,
+} from '@/components/ui';
 import { DebateCard } from '@/features/debates/DebateCard';
-import { SideChip } from '@/features/debates/ArgumentCard';
-import { compact, displayName, timeAgo } from '@/lib/format';
+import { SideChip } from '@/features/debates/SideChip';
+import { parseArgument } from '@/lib/arguments';
+import { compact, displayName, plural, timeAgo } from '@/lib/format';
 
 const DebatesTab = ({ username, isSelf }) => {
   const [state, setState] = useState({ status: 'loading', debates: [] });
@@ -24,16 +27,49 @@ const DebatesTab = ({ username, isSelf }) => {
     };
   }, [username]);
 
-  if (state.status === 'loading') return <SkeletonList count={2} />;
-  if (state.status === 'error') return <ErrorState title="Debates didn’t load." message={state.error} />;
-  if (!state.debates.length) {
-    return (
-      <EmptyState icon={Scale} title="No debates yet." action={isSelf && <Button to="/debates?new=1" variant="accent">Open a debate</Button>}>
-        {isSelf ? 'Ask a question worth arguing about.' : `@${username} hasn’t opened a debate yet.`}
-      </EmptyState>
-    );
-  }
-  return <div className="space-y-4">{state.debates.map((d) => <DebateCard key={d._id} debate={d} />)}</div>;
+  return (
+    <Handoff isLoading={state.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
+      {state.status === 'error' ? (
+        <ErrorState title="The debates didn’t load" message={state.error} />
+      ) : !state.debates.length ? (
+        <EmptyState title="No debates yet" action={isSelf && <Button to="/debates?new=1">Open a debate</Button>}>
+          {isSelf ? 'Ask a question worth arguing about.' : `@${username} hasn’t opened a debate.`}
+        </EmptyState>
+      ) : (
+        <div className="space-y-4">{state.debates.map((d) => <DebateCard key={d._id} debate={d} />)}</div>
+      )}
+    </Handoff>
+  );
+};
+
+const ArgumentRow = ({ arg }) => {
+  const { kind, body } = parseArgument(arg.content);
+  return (
+    <li>
+      <Link to={`/debates/${arg.debate._id}`} className="group block py-5">
+        <span className="flex flex-wrap items-center gap-2">
+          <span className="min-w-0 flex-1 truncate font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">
+            {arg.debate.title}
+          </span>
+          <span className="shrink-0 text-sm text-muted">{timeAgo(arg.createdAt)}</span>
+        </span>
+        <span className="mt-2 line-clamp-3 block text-pretty">{body}</span>
+        <span className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+          <StatusBadge status={arg.debate.status} />
+          {!arg.parentComment && <SideChip options={arg.debate.options} optionId={arg.optionId} />}
+          {arg.references?.length > 0 && <Mark tone="ivory">Source added</Mark>}
+          {arg.parentComment && (
+            <span>{kind === 'challenge' ? 'Challenge to an argument' : kind === 'proof' ? 'Asked for proof' : 'Reply to an argument'}</span>
+          )}
+          {!arg.parentComment && (
+            <span className="tabular ml-1">
+              {plural(arg.reactionsCount?.like || 0, 'endorsement')}, {plural(arg.repliesCount || 0, 'reply', 'replies')}
+            </span>
+          )}
+        </span>
+      </Link>
+    </li>
+  );
 };
 
 const ArgumentsTab = ({ username, isSelf }) => {
@@ -48,36 +84,20 @@ const ArgumentsTab = ({ username, isSelf }) => {
     };
   }, [username]);
 
-  if (state.status === 'loading') return <SkeletonList count={2} />;
-  if (state.status === 'error') return <ErrorState title="Arguments didn’t load." message={state.error} />;
-  if (!state.items.length) {
-    return (
-      <EmptyState icon={Quote} title="No arguments yet." action={isSelf && <Button to="/debates" variant="accent">Find a debate</Button>}>
-        {isSelf ? 'Pick a side somewhere and make your case.' : `@${username} hasn’t argued anywhere yet.`}
-      </EmptyState>
-    );
-  }
   return (
-    <ul className="space-y-3">
-      {state.items.map((arg) => (
-        <li key={arg._id}>
-          <Link to={`/debates/${arg.debate._id}`} className="card card-interactive block p-4">
-            <span className="mb-2 flex flex-wrap items-center gap-2">
-              <StatusBadge status={arg.debate.status} />
-              {!arg.parentComment && <SideChip options={arg.debate.options} optionId={arg.optionId} />}
-              {arg.parentComment && <span className="eyebrow">Reply</span>}
-              <span className="ml-auto text-xs font-semibold text-ink/70">{timeAgo(arg.createdAt)}</span>
-            </span>
-            <span className="block text-xs font-extrabold uppercase tracking-wide text-ink/70">On: {arg.debate.title}</span>
-            <span className="mt-1 line-clamp-3 block text-sm">{arg.content}</span>
-            <span className="mt-2 block text-xs font-bold text-ink/70">
-              {arg.reactionsCount?.like || 0} endorsements · {arg.repliesCount || 0} replies
-              {arg.references?.length ? ' · sourced' : ''}
-            </span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <Handoff isLoading={state.status === 'loading'} label="Loading arguments" skeleton={<RowSkeletons count={4} />}>
+      {state.status === 'error' ? (
+        <ErrorState title="The arguments didn’t load" message={state.error} />
+      ) : !state.items.length ? (
+        <EmptyState title="No arguments yet" action={isSelf && <Button to="/debates">Find a debate</Button>}>
+          {isSelf ? 'Pick a side somewhere and make your case.' : `@${username} hasn’t argued anywhere yet.`}
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-line">
+          {state.items.map((arg) => <ArgumentRow key={arg._id} arg={arg} />)}
+        </ul>
+      )}
+    </Handoff>
   );
 };
 
@@ -87,13 +107,27 @@ const TalksTab = ({ username, isSelf }) => {
     <TalkFeed
       feed={feed}
       empty={(
-        <EmptyState icon={MessageSquare} title="No talks yet." action={isSelf && <Button to="/home" variant="accent">Write a talk</Button>}>
+        <EmptyState title="No talks yet" action={isSelf && <Button to="/home">Write a talk</Button>}>
           {isSelf ? 'Say something you actually believe.' : `@${username} hasn’t posted yet.`}
         </EmptyState>
       )}
     />
   );
 };
+
+const ProfileSkeleton = () => (
+  <div>
+    <div className="flex items-start justify-between">
+      <Skeleton className="h-24 w-24 !rounded-full sm:h-28 sm:w-28" />
+      <Skeleton className="h-10 w-28 !rounded-control" />
+    </div>
+    <Skeleton className="mt-6 h-9 w-56" />
+    <Skeleton className="mt-2.5 h-4 w-28" />
+    <Skeleton className="mt-5 h-5 w-4/5" />
+    <Skeleton className="mt-6 h-4 w-72" />
+    <Skeleton className="mt-10 h-11 w-72 !rounded-control" />
+  </div>
+);
 
 export default function Profile() {
   const { username } = useParams();
@@ -145,86 +179,86 @@ export default function Profile() {
   };
 
   if (error) {
+    const isMissing = error.status === 404;
     return (
       <ErrorState
-        title={error.status === 404 ? 'No one by that name.' : 'This profile didn’t load.'}
-        message={error.status === 404 ? `There’s no ForReal account called @${username}.` : error.message}
-        onRetry={error.status === 404 ? undefined : load}
+        title={isMissing ? 'Nobody uses that name' : 'This profile didn’t load'}
+        message={isMissing ? `There’s no ForReal account called @${username}.` : error.message}
+        onRetry={isMissing ? undefined : load}
       />
     );
   }
 
-  if (!profile) {
-    return (
-      <div className="space-y-4" role="status" aria-label="Loading profile">
-        <Skeleton className="h-44 w-full" />
-        <SkeletonList count={2} />
-      </div>
-    );
-  }
-
-  const isSelf = profile.isSelf || profile._id === viewerId;
+  const isSelf = profile && (profile.isSelf || profile._id === viewerId);
 
   return (
-    <div className="space-y-6">
-      <section className="card overflow-hidden">
-        <div className="relative h-28 border-b-2 border-ink bg-ember sm:h-32">
-          <div className="absolute inset-0 text-ink/15 hatched" aria-hidden="true" />
-          <span className="font-display absolute bottom-2 right-4 text-5xl text-ivory" aria-hidden="true">@{profile.username}</span>
-        </div>
-        <div className="px-5 pb-5 sm:px-6">
-          <div className="-mt-12 flex flex-wrap items-end justify-between gap-3">
-            <Avatar src={profile.profile?.avatar} username={profile.username} size="2xl" className="shadow-hard" />
-            <div className="flex gap-2 pb-1">
-              {isSelf ? (
-                <Button to="/settings" variant="outline" size="sm">Edit profile</Button>
-              ) : (
-                <>
-                  <Button to={`/messages?user=${profile._id}`} variant="outline" size="sm">
-                    <MessageCircle size={15} strokeWidth={2.5} /> Message
-                  </Button>
-                  <Button variant={profile.isFollowing ? 'outline' : 'primary'} size="sm" onClick={toggleFollow} disabled={followBusy}>
-                    {profile.isFollowing ? 'Following' : 'Follow'}
-                  </Button>
-                </>
-              )}
+    <Handoff isLoading={!profile} label="Loading profile" skeleton={<ProfileSkeleton />}>
+      {profile && (
+        <div>
+          <header>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <Avatar src={profile.profile?.avatar} username={profile.username} size="2xl" />
+              <div className="flex gap-2">
+                {isSelf ? (
+                  <Button to="/settings" variant="secondary" size="sm">Edit profile</Button>
+                ) : (
+                  <>
+                    <Button to={`/messages?user=${profile._id}`} variant="secondary" size="sm">
+                      <MessageCircle size={17} strokeWidth={2} aria-hidden="true" /> Message
+                    </Button>
+                    <Button variant={profile.isFollowing ? 'secondary' : 'primary'} size="sm" onClick={toggleFollow} disabled={followBusy} aria-pressed={profile.isFollowing}>
+                      {profile.isFollowing ? 'Following' : 'Follow'}
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
+
+            <h1 className="mt-5 text-[2rem] [overflow-wrap:anywhere] sm:text-4xl">{displayName(profile)}</h1>
+            <p className="mt-0.5 text-muted">@{profile.username}</p>
+            {profile.profile?.bio ? (
+              <p className="mt-4 max-w-[60ch] whitespace-pre-wrap text-pretty text-[17px] [overflow-wrap:anywhere]">{profile.profile.bio}</p>
+            ) : isSelf && (
+              <p className="mt-4 text-muted">You haven’t written a bio. <Link to="/settings" className="link">Add one</Link></p>
+            )}
+
+            <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-muted">
+              <div className="flex gap-1.5">
+                <dt className="order-2">{profile.stats.followerCount === 1 ? 'follower' : 'followers'}</dt>
+                <dd className="tabular font-semibold text-text">{compact(profile.stats.followerCount)}</dd>
+              </div>
+              <div className="flex gap-1.5">
+                <dt className="order-2">following</dt>
+                <dd className="tabular font-semibold text-text">{compact(profile.stats.followingCount)}</dd>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CalendarDays size={16} strokeWidth={2} aria-hidden="true" />
+                <dt>Joined</dt>
+                <dd>{new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</dd>
+              </div>
+            </dl>
+          </header>
+
+          <Tabs
+            label="Profile sections"
+            panelId="profile-panel"
+            tabs={[
+              { value: 'debates', label: 'Debates' },
+              { value: 'arguments', label: 'Arguments' },
+              { value: 'talks', label: 'Talks' },
+            ]}
+            value={tab}
+            onChange={setTab}
+            className="mb-6 mt-9"
+          />
+
+          <div id="profile-panel" role="tabpanel" aria-label={tab}>
+            {tab === 'debates' && <DebatesTab username={profile.username} isSelf={isSelf} />}
+            {tab === 'arguments' && <ArgumentsTab username={profile.username} isSelf={isSelf} />}
+            {tab === 'talks' && <TalksTab username={profile.username} isSelf={isSelf} />}
           </div>
-
-          <h1 className="font-display mt-4 text-5xl">{displayName(profile)}</h1>
-          <p className="text-sm font-semibold text-ink/70">@{profile.username}</p>
-          {profile.profile?.bio ? (
-            <p className="mt-3 max-w-xl whitespace-pre-wrap text-[15px]">{profile.profile.bio}</p>
-          ) : (
-            <p className="mt-3 text-sm italic text-ink/70">{isSelf ? 'Add a bio so people know what you stand for.' : 'No bio yet.'}</p>
-          )}
-
-          <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <div className="flex gap-1.5"><dt className="sr-only">Followers</dt><dd><strong className="tabular">{compact(profile.stats.followerCount)}</strong> {profile.stats.followerCount === 1 ? 'follower' : 'followers'}</dd></div>
-            <div className="flex gap-1.5"><dt className="sr-only">Following</dt><dd><strong className="tabular">{compact(profile.stats.followingCount)}</strong> following</dd></div>
-            <div className="flex items-center gap-1.5 text-ink/70">
-              <CalendarDays size={14} aria-hidden="true" />
-              <dt className="sr-only">Joined</dt>
-              <dd>Joined {new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</dd>
-            </div>
-          </dl>
         </div>
-      </section>
-
-      <Tabs
-        label="Profile sections"
-        tabs={[
-          { value: 'debates', label: 'Debates' },
-          { value: 'arguments', label: 'Arguments' },
-          { value: 'talks', label: 'Talks' },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-
-      {tab === 'debates' && <DebatesTab username={profile.username} isSelf={isSelf} />}
-      {tab === 'arguments' && <ArgumentsTab username={profile.username} isSelf={isSelf} />}
-      {tab === 'talks' && <TalksTab username={profile.username} isSelf={isSelf} />}
-    </div>
+      )}
+    </Handoff>
   );
 }

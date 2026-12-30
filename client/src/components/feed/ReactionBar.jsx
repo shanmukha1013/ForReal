@@ -1,79 +1,108 @@
 import React from 'react';
-import { Check, X, Heart, ThumbsDown, MessageSquare, Bookmark, Share2 } from 'lucide-react';
+import { Check, X, ThumbsDown, MessageSquare, Bookmark, Share2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CopyButton } from '@/components/ui/CopyButton';
+import { LiquidHeart } from '@/components/ui/LiquidHeart';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-// Agree/Disagree lead because ForReal is about positions, not applause.
-const REACTIONS = [
-  { type: 'agree', icon: Check, label: 'Agree' },
-  { type: 'disagree', icon: X, label: 'Disagree' },
-  { type: 'like', icon: Heart, label: 'Like' },
-  { type: 'dislike', icon: ThumbsDown, label: 'Dislike' },
+// Agree and disagree lead because ForReal is about positions, not applause.
+// They use the same colours as the two sides of a debate.
+const POSITIONS = [
+  { type: 'agree', icon: Check, label: 'Agree', active: '!border-primary !bg-primary !text-background' },
+  { type: 'disagree', icon: X, label: 'Disagree', active: '!border-primary !bg-background !text-primary' },
 ];
 
-const chip = 'inline-flex h-8 items-center gap-1.5 rounded-[4px] border-2 px-2 text-xs font-bold transition-colors';
-
-export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment, commentsOpen }) => {
+const ShareButton = ({ url }) => {
   const share = async () => {
-    const url = `${window.location.origin}/talks/${talk._id}`;
     try {
-      if (navigator.share) {
-        await navigator.share({ title: 'A talk on ForReal', url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        toast.success('Link copied.');
-      }
+      await navigator.share({ title: 'A talk on ForReal', url });
     } catch (error) {
-      if (error?.name !== 'AbortError') toast.error('Could not share this talk.');
+      if (error?.name !== 'AbortError') toast.error('Sharing didn’t work. Try again.');
     }
   };
+  return (
+    <button type="button" onClick={share} className="action" aria-label="Share talk">
+      <Share2 size={17} strokeWidth={2} aria-hidden="true" />
+    </button>
+  );
+};
+
+export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment, commentsOpen }) => {
+  // Phones get their own share sheet; everywhere else copying is quicker.
+  const isTouch = useMediaQuery('(pointer: coarse)');
+  const url = `${window.location.origin}/talks/${talk._id}`;
+  const countOf = (type) => talk.reactionsCount?.[type] || 0;
+  const liked = talk.userReaction === 'like';
+  const disliked = talk.userReaction === 'dislike';
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink/15 pt-3">
-      <div className="flex flex-wrap items-center gap-1">
-        {REACTIONS.map(({ type, icon: Icon, label }) => {
-          const active = talk.userReaction === type;
-          const count = talk.reactionsCount?.[type] || 0;
+    <div className="-mx-2.5 mt-2 flex flex-wrap items-center justify-between gap-y-1">
+      <div className="flex flex-wrap items-center gap-0.5">
+        {POSITIONS.map(({ type, icon: Icon, label, active }) => {
+          const isActive = talk.userReaction === type;
+          const count = countOf(type);
           return (
             <button
               key={type}
               type="button"
               onClick={() => onReaction(talk._id, type)}
-              className={`${chip} ${active ? 'border-ink bg-ember text-ink' : 'border-transparent hover:border-ink'}`}
-              aria-pressed={active}
-              aria-label={`${label}${count ? ` (${count})` : ''}`}
-              title={label}
+              className={`action ${isActive ? active : ''}`}
+              aria-pressed={isActive}
+              aria-label={`${label}${count ? `, ${count}` : ''}`}
             >
-              <Icon size={15} strokeWidth={2.5} className={active ? 'stroke-[3]' : ''} aria-hidden="true" />
-              <span className={type === 'agree' || type === 'disagree' ? 'hidden sm:inline' : 'sr-only'}>{label}</span>
+              <Icon size={16} strokeWidth={2.4} aria-hidden="true" />
+              <span className="hidden min-[400px]:inline">{label}</span>
               {count > 0 && <span className="tabular">{count}</span>}
             </button>
           );
         })}
         <button
           type="button"
-          onClick={onComment}
-          className={`${chip} ${commentsOpen ? 'border-ink' : 'border-transparent hover:border-ink'}`}
-          aria-expanded={commentsOpen}
-          aria-label={`Comments (${talk.commentsCount || 0})`}
+          onClick={() => onReaction(talk._id, 'like')}
+          className="action !bg-transparent"
+          aria-pressed={liked}
+          aria-label={`Like${countOf('like') ? `, ${countOf('like')}` : ''}`}
+          title="Like"
         >
-          <MessageSquare size={15} strokeWidth={2.5} aria-hidden="true" />
+          <LiquidHeart filled={liked} />
+          {countOf('like') > 0 && <span className="tabular">{countOf('like')}</span>}
+        </button>
+        <button
+          type="button"
+          onClick={() => onReaction(talk._id, 'dislike')}
+          className="action"
+          aria-pressed={disliked}
+          aria-label={`Dislike${countOf('dislike') ? `, ${countOf('dislike')}` : ''}`}
+          title="Dislike"
+        >
+          <ThumbsDown size={16} strokeWidth={2} className={disliked ? 'fill-primary' : ''} aria-hidden="true" />
+          {countOf('dislike') > 0 && <span className="tabular">{countOf('dislike')}</span>}
+        </button>
+        <button
+          type="button"
+          onClick={onComment}
+          className="action"
+          aria-expanded={commentsOpen}
+          aria-label={`Comments, ${talk.commentsCount || 0}`}
+          title="Comments"
+        >
+          <MessageSquare size={16} strokeWidth={2} aria-hidden="true" />
           {talk.commentsCount > 0 && <span className="tabular">{talk.commentsCount}</span>}
         </button>
       </div>
 
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-0.5">
         <button
           type="button"
           onClick={() => onBookmark(talk._id)}
-          className={`${chip} ${talk.isBookmarked ? 'border-ink bg-ember text-ink' : 'border-transparent hover:border-ink'}`}
+          className="action"
           aria-pressed={Boolean(talk.isBookmarked)}
           aria-label={talk.isBookmarked ? 'Remove bookmark' : 'Bookmark'}
+          title={talk.isBookmarked ? 'Remove bookmark' : 'Bookmark'}
         >
-          <Bookmark size={15} strokeWidth={2.5} className={talk.isBookmarked ? 'fill-ink' : ''} aria-hidden="true" />
+          <Bookmark size={17} strokeWidth={2} className={talk.isBookmarked ? 'fill-primary' : ''} aria-hidden="true" />
         </button>
-        <button type="button" onClick={share} className={`${chip} border-transparent hover:border-ink`} aria-label="Share talk">
-          <Share2 size={15} strokeWidth={2.5} aria-hidden="true" />
-        </button>
+        {isTouch && navigator.share ? <ShareButton url={url} /> : <CopyButton text={url} />}
       </div>
     </div>
   );

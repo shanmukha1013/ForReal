@@ -44,3 +44,13 @@ export const hostname = (url) => {
 };
 
 export const displayName = (user) => user?.profile?.displayName || user?.displayName || user?.username || 'Unknown';
+
+// The part of a link after the site name, for showing where a source leads.
+export const linkPath = (url) => {
+  try {
+    const { pathname, search } = new URL(url);
+    return pathname === '/' ? '' : decodeURI(`${pathname}${search}`);
+  } catch {
+    return '';
+  }
+};

@@ -6,6 +6,7 @@ import { talkService } from '@/services/talkService';
 import useAuthStore from '@/store/useAuthStore';
 import { confirmAction } from '@/store/useConfirmStore';
 import { Avatar } from '@/components/ui/Avatar';
+import { Skeleton } from '@/components/ui/Skeletons';
 import { Spinner } from '@/components/ui/Spinner';
 import { timeAgo, sameId } from '@/lib/format';
 import { RichText } from './TalkContent';
@@ -60,7 +61,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
   };
 
   const remove = async (commentId) => {
-    const ok = await confirmAction({ title: 'Delete comment?', message: 'This cannot be undone.', confirmLabel: 'Delete', tone: 'danger' });
+    const ok = await confirmAction({ title: 'Delete this comment?', message: 'This can’t be undone.', confirmLabel: 'Delete comment', tone: 'danger' });
     if (!ok) return;
     const snapshot = comments;
     setComments((prev) => prev.filter((c) => c._id !== commentId));
@@ -75,47 +76,54 @@ export const CommentSection = ({ talk, onCountChange }) => {
   };
 
   return (
-    <div className="mt-3 border-t-2 border-ink/15 pt-3 animate-fade">
+    <div className="mt-3 animate-fade rounded-card bg-tint p-3.5 sm:p-4">
       {status === 'loading' && (
-        <div className="flex justify-center py-3"><Spinner size={18} /></div>
+        <div className="space-y-3" role="status" aria-label="Loading comments">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex gap-2.5">
+              <Skeleton className="h-8 w-8 shrink-0 !rounded-full" />
+              <div className="flex-1 space-y-2 pt-1"><Skeleton className="h-3.5 w-28" /><Skeleton className="h-4 w-4/5" /></div>
+            </div>
+          ))}
+        </div>
       )}
       {status === 'error' && (
-        <p className="py-2 text-center text-sm">
-          Comments didn’t load. <button type="button" className="font-bold underline" onClick={load}>Retry</button>
+        <p role="alert" className="text-[15px]">
+          The comments didn’t load. <button type="button" className="link" onClick={load}>Try again</button>
         </p>
       )}
       {status === 'ready' && comments.length === 0 && (
-        <p className="py-2 text-center text-sm text-ink/70">No replies yet. Make the first point.</p>
+        <p className="text-[15px] text-muted">No comments yet.</p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="space-y-4">
         {comments.map((comment) => {
           const canDelete = !comment.isOptimistic && (sameId(user?._id, comment.author?._id) || isTalkOwner);
           return (
             <li key={comment._id} className={`flex gap-2.5 ${comment.isOptimistic ? 'opacity-60' : ''}`}>
-              <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="sm" />
-              <div className="min-w-0 flex-1 rounded-[4px] border-2 border-ink/15 bg-ink/[0.03] px-3 py-2">
-                <div className="mb-0.5 flex items-center justify-between gap-2">
-                  <Link to={`/profile/${comment.author?.username}`} className="truncate text-xs font-extrabold hover:underline">
-                    @{comment.author?.username}
-                  </Link>
-                  <div className="flex shrink-0 items-center gap-1.5 text-xs text-ink/70">
-                    <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt, { short: true })}</time>
-                    {canDelete && (
-                      <button type="button" onClick={() => remove(comment._id)} className="rounded p-0.5 hover:bg-ember" aria-label="Delete comment">
-                        <Trash2 size={12} />
-                      </button>
-                    )}
-                  </div>
+              <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="sm" className="!bg-background" />
+              <div className="min-w-0 flex-1">
+                <div className="flex min-h-8 items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-baseline gap-2">
+                    <Link to={`/profile/${comment.author?.username}`} className="truncate rounded-chip text-sm font-semibold hover:underline">
+                      @{comment.author?.username}
+                    </Link>
+                    <time dateTime={comment.createdAt} className="shrink-0 text-[13px] text-muted">{timeAgo(comment.createdAt)}</time>
+                  </span>
+                  {canDelete && (
+                    <button type="button" onClick={() => remove(comment._id)} className="icon-button !h-8 !w-8 !text-muted" aria-label="Delete comment">
+                      <Trash2 size={15} />
+                    </button>
+                  )}
                 </div>
-                <RichText text={comment.content} className="text-sm leading-relaxed" />
+                <RichText text={comment.content} className="text-[15px] leading-relaxed" />
               </div>
             </li>
           );
         })}
       </ul>
 
-      <form onSubmit={submit} className="mt-3 flex items-end gap-2">
+      <form onSubmit={submit} className="mt-4 flex items-end gap-2">
         <label htmlFor={`comment-${talk._id}`} className="sr-only">Write a comment</label>
         <textarea
           ref={inputRef}
@@ -127,16 +135,16 @@ export const CommentSection = ({ talk, onCountChange }) => {
           }}
           rows={1}
           maxLength={1000}
-          placeholder="Reply with a reason…"
-          className="field max-h-32 min-h-10 resize-none py-2 text-sm"
+          placeholder="Reply with a reason"
+          className="field max-h-32 min-h-11 resize-none"
         />
         <button
           type="submit"
           disabled={!draft.trim() || isSubmitting}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border-2 border-ink bg-ember text-ink disabled:opacity-40"
+          className="icon-button !h-11 !w-11 !bg-primary !text-background hover:!bg-primary-hover"
           aria-label="Post comment"
         >
-          {isSubmitting ? <Spinner size={16} /> : <Send size={16} />}
+          {isSubmitting ? <Spinner size={18} className="!text-background" /> : <Send size={18} aria-hidden="true" />}
         </button>
       </form>
     </div>

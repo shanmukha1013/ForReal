@@ -1,257 +1,163 @@
 import React, { Suspense, lazy, useCallback, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Play, X, Check } from 'lucide-react';
 import useAuthStore from '@/store/useAuthStore';
-import { Button, Wordmark } from '@/components/ui';
-import { useReducedMotion, usePageTitle } from '@/hooks';
-import { INTRO_SEEN_KEY } from '@/lib/constants';
+import { Button, Loader, StatusBadge, Wordmark } from '@/components/ui';
+import { usePageTitle } from '@/hooks';
+import { useMagnetic } from '@/hooks/usePointerMotion';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { ExampleDebate } from '@/features/landing/ExampleDebate';
+import { MarksExplorer } from '@/features/landing/MarksExplorer';
+import { HOUSE_RULES } from '@/lib/marks';
 
 // The intro (and framer-motion with it) is only downloaded when it plays.
 const CinematicIntro = lazy(() => import('@/components/intro/CinematicIntro'));
 
-const storage = {
-  get: (key) => {
-    try {
-      return window.localStorage.getItem(key);
-    } catch {
-      return null;
-    }
+// How a debate really moves through the product: these are its statuses.
+const STAGES = [
+  {
+    status: 'live',
+    title: 'People vote and argue',
+    text: 'Whoever opens the debate sets the question, two to four sides, and a clock of one hour to one week. Votes and arguments show up as they happen.',
   },
-  set: (key, value) => {
-    try {
-      window.localStorage.setItem(key, value);
-    } catch {
-      // Private mode or blocked storage: the intro simply plays again next time.
-    }
+  {
+    status: 'ending_soon',
+    title: 'Last chance to change your mind',
+    text: 'In the final stretch the debate is marked as ending soon. Votes can still move, so a good late argument counts.',
   },
+  {
+    status: 'finished',
+    title: 'The vote stands',
+    text: 'When the clock runs out, the side with the most votes wins and a tie is called a tie. The arguments stay up for anyone to read.',
+  },
+];
+
+const shell = 'mx-auto w-full max-w-[1200px] px-5 sm:px-8';
+
+const PrimaryAction = ({ isAuthed, variant = 'primary' }) => {
+  const ref = useMagnetic();
+  return (
+    <span ref={ref} className="inline-flex">
+      <Button to={isAuthed ? '/debates' : '/register'} size="lg" variant={variant}>
+        {isAuthed ? 'Go to the debates' : 'Create your account'}
+      </Button>
+    </span>
+  );
 };
-
-const RULES = ['Challenge ideas', 'Defend your opinions', 'Respect the conversation'];
-
-const FEED = [
-  'Claims without a single source',
-  'Counters that reward outrage',
-  'Hot takes posted and abandoned',
-  'Pile-ons instead of replies',
-];
-
-const FLOOR = [
-  'Every debate has a clear question and defined sides',
-  'Arguments can cite evidence — some debates require it',
-  'People endorse strong points, not loud ones',
-  'A timer closes the debate and the vote becomes the record',
-];
-
-const STEPS = [
-  { title: 'Open a question', text: 'Frame the motion, choose 2–4 sides, a category and a timer.' },
-  { title: 'Take a side', text: 'Cast your vote. Changed your mind? Switch while it’s live.' },
-  { title: 'Make your case', text: 'Argue for your side, cite a source, reply to the other side.' },
-  { title: 'The record closes', text: 'When the clock runs out, the vote is the verdict — read-only, for good.' },
-];
-
-const Hero = ({ isAuthed, onReplay }) => (
-  <section className="relative flex min-h-dvh flex-col overflow-hidden border-b-2 border-ink">
-    <div className="grain pointer-events-none absolute inset-0 opacity-25" aria-hidden="true" />
-
-    <nav className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-10">
-      <Link to="/" className="text-4xl" aria-label="ForReal home"><Wordmark surface="ember" /></Link>
-      <div className="flex items-center gap-2">
-        {isAuthed ? (
-          <Button to="/debates" size="sm">Enter the arena <ArrowRight size={16} /></Button>
-        ) : (
-          <>
-            <Button to="/login" variant="ghost" size="sm">Sign in</Button>
-            <Button to="/register" size="sm">Join</Button>
-          </>
-        )}
-      </div>
-    </nav>
-
-    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-5 pb-24 pt-6 sm:px-10">
-      <p className="eyebrow mb-6 animate-rise">A debate platform for meaningful conversation</p>
-      <h1 className="font-display text-[clamp(3.6rem,12.5vw,11.5rem)] text-ink">
-        <span className="block animate-rise [animation-delay:80ms]">Don’t just</span>
-        <span className="block animate-rise [animation-delay:160ms]">post it.</span>
-        <span className="font-accent block animate-rise text-[1.08em] leading-[0.95] text-ivory [animation-delay:260ms]">Defend it.</span>
-      </h1>
-      <p className="mt-8 max-w-2xl animate-rise text-lg font-semibold leading-relaxed text-ink [animation-delay:360ms] sm:text-xl">
-        Social feeds reward whoever is loudest. ForReal rewards whoever makes the better case:
-        open a question, pick a side, back it with evidence — and let the strongest argument win.
-      </p>
-      <div className="mt-10 flex animate-rise flex-wrap items-center gap-3 [animation-delay:460ms]">
-        {isAuthed ? (
-          <Button to="/debates" size="lg">Enter the arena <ArrowRight size={18} /></Button>
-        ) : (
-          <>
-            <Button to="/register" size="lg">Join the debate <ArrowRight size={18} /></Button>
-            <Button to="/login" variant="outline" size="lg">I have an account</Button>
-          </>
-        )}
-        <button
-          type="button"
-          onClick={onReplay}
-          className="ml-1 inline-flex items-center gap-2 text-sm font-extrabold underline decoration-2 underline-offset-4"
-        >
-          <Play size={15} className="fill-ink" /> Replay intro
-        </button>
-      </div>
-    </div>
-
-    {/* Rules marquee */}
-    <div className="on-ink relative z-10 overflow-hidden border-t-2 border-ink bg-ink py-3 text-ivory" aria-hidden="true">
-      <div className="flex w-max animate-[marquee_28s_linear_infinite]">
-        {[0, 1].map((copy) => (
-          <div key={copy} className="flex shrink-0">
-            {[...RULES, ...RULES].map((rule, i) => (
-              <span key={`${copy}-${i}`} className="font-display flex items-center whitespace-nowrap px-6 text-2xl">
-                {rule}<span className="ml-12 text-ember">/</span>
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-);
-
-const Explainer = ({ isAuthed }) => (
-  <>
-    {/* The feed vs the floor */}
-    <section className="border-b-2 border-ink bg-ivory px-5 py-20 sm:px-10 sm:py-28">
-      <div className="mx-auto max-w-6xl">
-        <p className="eyebrow mb-4">Why ForReal exists</p>
-        <h2 className="font-display max-w-4xl text-[clamp(2.8rem,7vw,5.5rem)]">
-          The feed wants your attention. <span className="text-ember">The floor wants your reasons.</span>
-        </h2>
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
-          <div className="on-ink rounded-[var(--radius-card)] border-2 border-ink bg-ink p-7 text-ivory">
-            <p className="eyebrow text-ember">Social media rewards</p>
-            <ul className="mt-5 space-y-4">
-              {FEED.map((item) => (
-                <li key={item} className="flex gap-3 text-lg font-semibold">
-                  <X size={22} strokeWidth={3} className="mt-0.5 shrink-0 text-ember" aria-hidden="true" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="card p-7">
-            <p className="eyebrow">ForReal rewards</p>
-            <ul className="mt-5 space-y-4">
-              {FLOOR.map((item) => (
-                <li key={item} className="flex gap-3 text-lg font-semibold">
-                  <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ember">
-                    <Check size={15} strokeWidth={3.5} aria-hidden="true" />
-                  </span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    {/* How it works */}
-    <section className="border-b-2 border-ink px-5 py-20 sm:px-10 sm:py-28">
-      <div className="mx-auto max-w-6xl">
-        <p className="eyebrow mb-4">How a debate works</p>
-        <h2 className="font-display text-[clamp(2.8rem,7vw,5.5rem)]">Four steps. <span className="text-ivory">No shortcuts.</span></h2>
-        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="card card-interactive p-6">
-              <span className="font-display text-6xl text-ember">0{i + 1}</span>
-              <h3 className="mt-3 text-xl font-extrabold">{step.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-ink/80">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-
-    {/* House rules */}
-    <section className="border-b-2 border-ink bg-ivory px-5 py-20 text-ink sm:px-10">
-      <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
-        {[
-          ['Challenge ideas.', 'Question the claim, never the person making it.'],
-          ['Defend your opinions.', 'If you believe it, show why — with reasons and sources.'],
-          ['Respect the conversation.', 'Disagree as hard as you like. Never make it personal.'],
-        ].map(([rule, detail], i) => (
-          <div key={rule} className="border-t-4 border-ember pt-5">
-            <span className="eyebrow">Rule 0{i + 1}</span>
-            <h3 className="font-display mt-2 text-4xl">{rule}</h3>
-            <p className="mt-2 text-ink/75">{detail}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    {/* Final call to action */}
-    <section className="px-5 py-24 text-center sm:px-10">
-      <h2 className="font-display mx-auto max-w-4xl text-[clamp(3rem,9vw,7.5rem)]">
-        Less noise. <span className="text-ivory">More truth.</span>
-      </h2>
-      <div className="mt-10 flex flex-wrap justify-center gap-3">
-        {isAuthed ? (
-          <Button to="/debates" size="lg">Enter the arena <ArrowRight size={18} /></Button>
-        ) : (
-          <>
-            <Button to="/register" size="lg">Create your account <ArrowRight size={18} /></Button>
-            <Button to="/login" variant="outline" size="lg">Sign in</Button>
-          </>
-        )}
-      </div>
-    </section>
-
-    <footer className="flex flex-col items-center justify-between gap-3 border-t-2 border-ink px-5 py-6 text-sm font-bold sm:flex-row sm:px-10">
-      <Wordmark surface="ember" className="text-2xl" />
-      <span>Challenge ideas. Defend your opinions. Respect the conversation.</span>
-      <a href="https://github.com/shanmukha1013/ForReal" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-        Source on GitHub
-      </a>
-    </footer>
-  </>
-);
 
 export default function Landing() {
   usePageTitle(null);
-  const status = useAuthStore((s) => s.status);
+  const isAuthed = useAuthStore((s) => s.status === 'authenticated');
   const reducedMotion = useReducedMotion();
   const [params, setParams] = useSearchParams();
-  const replayRequested = params.get('replay') === '1';
+  const introRequested = params.get('replay') === '1';
 
-  // First-time visitors (or anyone who asks) get the full cinematic intro.
-  // Reduced-motion users get the static page immediately.
-  const [playing, setPlaying] = useState(
-    () => !reducedMotion && (replayRequested || !storage.get(INTRO_SEEN_KEY))
-  );
+  // The intro only ever plays when somebody asks for it.
+  const [isPlaying, setIsPlaying] = useState(() => introRequested && !reducedMotion);
 
   const finish = useCallback(() => {
-    storage.set(INTRO_SEEN_KEY, '1');
-    setPlaying(false);
-    if (replayRequested) setParams({}, { replace: true });
+    setIsPlaying(false);
+    if (introRequested) setParams({}, { replace: true });
     window.scrollTo(0, 0);
-  }, [replayRequested, setParams]);
+  }, [introRequested, setParams]);
 
-  const replay = () => {
-    if (reducedMotion) return;
-    window.scrollTo(0, 0);
-    setPlaying(true);
-  };
-
-  if (playing) {
+  if (isPlaying) {
     return (
-      <Suspense fallback={<div className="fixed inset-0 bg-ember" />}>
+      <Suspense fallback={<Loader />}>
         <CinematicIntro onFinish={finish} />
       </Suspense>
     );
   }
 
-  const isAuthed = status === 'authenticated';
+  const introButton = (className) => !reducedMotion && (
+    <button type="button" onClick={() => setIsPlaying(true)} className={className}>Watch the intro</button>
+  );
+
   return (
-    <div className="min-h-dvh animate-fade">
-      <Hero isAuthed={isAuthed} onReplay={replay} />
-      <Explainer isAuthed={isAuthed} />
+    <div className="min-h-dvh">
+      <header className={`${shell} flex h-[72px] items-center justify-between`}>
+        <Link to="/" className="flex rounded-control" aria-label="ForReal home"><Wordmark size={29} /></Link>
+        <nav className="flex items-center gap-1.5" aria-label="Account">
+          {isAuthed ? (
+            <Button to="/debates" size="sm">Go to the debates</Button>
+          ) : (
+            <>
+              <Button to="/login" variant="ghost" size="sm">Sign in</Button>
+              <Button to="/register" size="sm">Join</Button>
+            </>
+          )}
+        </nav>
+      </header>
+
+      <main>
+        <section className={`${shell} pb-16 pt-9 sm:pt-14 lg:pb-24`}>
+          <h1 className="text-[clamp(3rem,9.6vw,7.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98]">
+            <span className="block text-sage">Don’t just post it.</span>
+            <span className="block">Defend it.</span>
+          </h1>
+          <div className="mt-7 flex flex-col gap-6 lg:mt-9 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
+            <p className="max-w-[46ch] text-pretty text-lg sm:text-xl">
+              ForReal is a place to argue properly. Open a question, take a side, and back it up with sources.
+              When the clock runs out, the vote stands.
+            </p>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              <PrimaryAction isAuthed={isAuthed} />
+              {introButton('link py-2 text-base sm:mx-3')}
+            </div>
+          </div>
+
+          <div className="mt-12 lg:mt-16"><ExampleDebate /></div>
+        </section>
+
+        <section className="border-t border-line py-16 lg:py-24">
+          <div className={shell}>
+            <h2 className="max-w-[18ch] text-4xl tracking-[-0.03em] sm:text-5xl">A claim has to hold up in front of everyone.</h2>
+            <p className="mt-4 max-w-[56ch] text-lg text-muted">
+              These marks show how an argument is doing, so you can tell a sourced claim from a loud one at a glance.
+            </p>
+            <div className="mt-9 lg:mt-12"><MarksExplorer /></div>
+          </div>
+        </section>
+
+        <section className="border-t border-line py-16 lg:py-24">
+          <div className={shell}>
+            <h2 className="max-w-[18ch] text-4xl tracking-[-0.03em] sm:text-5xl">Every debate has an end.</h2>
+            <dl className="mt-9 divide-y divide-line border-y border-line lg:mt-12">
+              {STAGES.map(({ status, title, text }) => (
+                <div key={status} className="grid grid-cols-1 gap-x-10 gap-y-2 py-7 md:grid-cols-[8rem_minmax(0,5fr)_minmax(0,6fr)] md:items-baseline">
+                  <dt className="contents">
+                    <StatusBadge status={status} className="w-fit" />
+                    <span className="text-2xl font-bold leading-tight tracking-[-0.02em] text-primary">{title}</span>
+                  </dt>
+                  <dd className="max-w-[56ch] text-pretty text-[17px] text-muted">{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        <section className="on-primary bg-primary py-20 text-background lg:py-28">
+          <div className={shell}>
+            <h2 className="text-[clamp(2.25rem,5.6vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.04em] !text-ivory">
+              {HOUSE_RULES.map(({ rule }) => <span key={rule} className="block">{rule}</span>)}
+            </h2>
+            <p className="mt-6 max-w-[48ch] text-lg text-background/85">
+              Three rules, for everybody. Question the claim and not the person, give your reasons, and never make it personal.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <PrimaryAction isAuthed={isAuthed} variant="ivory" />
+              {!isAuthed && <Button to="/login" size="lg" variant="ghost-ivory">Sign in</Button>}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className={`${shell} flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-[15px]`}>
+        <Wordmark size={24} />
+        <div className="flex flex-wrap gap-x-6 gap-y-2">
+          {introButton('link')}
+          <a href="https://github.com/shanmukha1013/ForReal" target="_blank" rel="noopener noreferrer" className="link">Source code</a>
+        </div>
+      </footer>
     </div>
   );
 }

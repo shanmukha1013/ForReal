@@ -21,7 +21,7 @@ export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, on
 
   return (
     <article
-      className={`card p-4 sm:p-5 animate-rise [content-visibility:auto] [contain-intrinsic-size:auto_220px] ${talk.isOptimistic ? 'pointer-events-none opacity-70' : ''}`}
+      className={`py-5 [content-visibility:auto] [contain-intrinsic-size:auto_190px] ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
       aria-busy={talk.isOptimistic || undefined}
     >
       <TalkHeader talk={talk} isOwner={isOwner} onEdit={() => setIsEditing(true)} onDelete={onDelete} />

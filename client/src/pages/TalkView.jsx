@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { talkService } from '@/services/talkService';
 import { TalkCard } from '@/components/feed';
-import { ErrorState, PostSkeleton } from '@/components/ui';
+import { ErrorState, Handoff, TalkSkeletons } from '@/components/ui';
 import { usePageTitle, useTalkActions } from '@/hooks';
 
 export default function TalkView() {
@@ -34,33 +34,36 @@ export default function TalkView() {
   const actions = useTalkActions({ talks, updateTalk, removeTalk });
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <button
         type="button"
         onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
-        className="mb-5 inline-flex items-center gap-2 text-sm font-extrabold"
+        className="action -ml-2.5 !text-sm"
       >
-        <ArrowLeft size={16} strokeWidth={2.75} /> Back
+        <ArrowLeft size={17} strokeWidth={2.25} aria-hidden="true" /> Back
       </button>
+      <h1 className="sr-only">Talk</h1>
 
       {error ? (
         <ErrorState
-          title={error.status === 404 ? 'This talk is gone.' : 'This talk didn’t load.'}
-          message={error.status === 404 ? 'It may have been deleted by its author.' : error.message}
+          title={error.status === 404 ? 'This talk doesn’t exist' : 'This talk didn’t load'}
+          message={error.status === 404 ? 'Its author may have deleted it.' : error.message}
           onRetry={error.status === 404 ? undefined : load}
         />
-      ) : !talk ? (
-        <PostSkeleton />
       ) : (
-        <TalkCard
-          talk={talk}
-          onReaction={actions.handleReaction}
-          onBookmark={actions.handleBookmark}
-          onDelete={actions.handleDelete}
-          onUpdate={actions.handleUpdate}
-          onPatch={updateTalk}
-          defaultCommentsOpen
-        />
+        <Handoff isLoading={!talk} label="Loading talk" skeleton={<TalkSkeletons count={1} />}>
+          {talk && (
+            <TalkCard
+              talk={talk}
+              onReaction={actions.handleReaction}
+              onBookmark={actions.handleBookmark}
+              onDelete={actions.handleDelete}
+              onUpdate={actions.handleUpdate}
+              onPatch={updateTalk}
+              defaultCommentsOpen
+            />
+          )}
+        </Handoff>
       )}
     </div>
   );

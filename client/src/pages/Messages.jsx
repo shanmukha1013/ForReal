@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, MessageCircle, Send } from 'lucide-react';
+import { ArrowLeft, Send } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
 import { socketService } from '@/services/socket';
 import useAuthStore from '@/store/useAuthStore';
 import { useSocket, useSocketEvent, usePageTitle } from '@/hooks';
-import { Avatar, Button, ErrorState, Skeleton, Spinner } from '@/components/ui';
+import { Avatar, EmptyState, ErrorState, Handoff, RowSkeletons, Skeleton } from '@/components/ui';
 import { displayName, sameId, timeAgo } from '@/lib/format';
 
 const otherParticipant = (conversation, userId) =>
@@ -14,65 +14,63 @@ const otherParticipant = (conversation, userId) =>
 
 const formatTime = (value) => new Date(value).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-const ConversationList = ({ conversations, activeId, userId, onSelect, status, onRetry }) => {
-  if (status === 'loading') {
-    return (
-      <div className="space-y-3 p-4" aria-label="Loading conversations">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full" />)}
-      </div>
-    );
-  }
-  if (status === 'error') return <div className="p-4"><ErrorState title="Couldn’t load conversations." onRetry={onRetry} /></div>;
-  if (!conversations.length) {
-    return (
-      <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-        <MessageCircle size={28} strokeWidth={2} aria-hidden="true" />
-        <p className="mt-3 text-sm font-bold">No conversations yet.</p>
-        <p className="mt-1 text-xs text-ink/70">Open someone’s profile and press Message to take an argument private.</p>
-      </div>
-    );
-  }
-  return (
-    <ul className="divide-y-2 divide-ink/10">
-      {conversations.map((c) => {
-        const other = otherParticipant(c, userId);
-        const active = c._id === activeId;
-        return (
-          <li key={c._id}>
-            <button
-              type="button"
-              onClick={() => onSelect(c._id)}
-              className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${active ? 'bg-ember text-ink' : 'hover:bg-ink/[0.05]'}`}
-              aria-current={active ? 'true' : undefined}
-            >
-              <Avatar src={other?.profile?.avatar} username={other?.username} size="md" />
-              <span className="min-w-0 flex-1">
-                <span className="flex items-baseline justify-between gap-2">
-                  <span className={`truncate text-sm ${c.unread ? 'font-extrabold' : 'font-bold'}`}>{displayName(other)}</span>
-                  {c.lastMessage && (
-                    <span className={`shrink-0 text-[11px] font-semibold ${active ? 'text-ink' : 'text-ink/70'}`}>
-                      {timeAgo(c.lastMessage.createdAt, { short: true })}
-                    </span>
-                  )}
-                </span>
-                <span className="flex items-center justify-between gap-2">
-                  <span className={`truncate text-xs ${active ? 'text-ink' : c.unread ? 'font-bold' : 'text-ink/70'}`}>
-                    {c.lastMessage ? `${sameId(c.lastMessage.sender, userId) ? 'You: ' : ''}${c.lastMessage.content}` : 'Say hello'}
+const ConversationList = ({ conversations, activeId, userId, onSelect, status, onRetry }) => (
+  <Handoff isLoading={status === 'loading'} label="Loading conversations" skeleton={<div className="px-4"><RowSkeletons count={4} /></div>}>
+    {status === 'error' ? (
+      <ErrorState title="Your conversations didn’t load" onRetry={onRetry} />
+    ) : !conversations.length ? (
+      <EmptyState title="No conversations yet">
+        Open somebody’s profile and choose Message to start one.
+      </EmptyState>
+    ) : (
+      <ul className="space-y-0.5 p-2">
+        {conversations.map((c) => {
+          const other = otherParticipant(c, userId);
+          const active = c._id === activeId;
+          const isUnread = c.unread > 0 && !active;
+          return (
+            <li key={c._id}>
+              <button
+                type="button"
+                onClick={() => onSelect(c._id)}
+                className={`flex w-full items-center gap-3 rounded-control px-2.5 py-2.5 text-left transition-colors ${active ? 'bg-tint-strong' : 'hover:bg-tint'}`}
+                aria-current={active ? 'true' : undefined}
+              >
+                <Avatar src={other?.profile?.avatar} username={other?.username} size="md" className={active ? '!bg-background' : ''} />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline justify-between gap-2">
+                    <span className={`truncate text-[15px] ${isUnread ? 'font-bold' : 'font-semibold'}`}>{displayName(other)}</span>
+                    {c.lastMessage && (
+                      <span className="shrink-0 text-[13px] text-muted">{timeAgo(c.lastMessage.createdAt, { short: true })}</span>
+                    )}
                   </span>
-                  {c.unread > 0 && !active && (
-                    <span className="tabular inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-ember px-1 text-[10px] font-extrabold">
-                      {c.unread}
+                  <span className="flex items-center justify-between gap-2">
+                    <span className={`truncate text-sm ${isUnread ? 'font-semibold text-text' : 'text-muted'}`}>
+                      {c.lastMessage ? `${sameId(c.lastMessage.sender, userId) ? 'You: ' : ''}${c.lastMessage.content}` : 'No messages yet'}
                     </span>
-                  )}
+                    {isUnread && (
+                      <span className="tabular inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-background">
+                        {c.unread}<span className="sr-only"> unread</span>
+                      </span>
+                    )}
+                  </span>
                 </span>
-              </span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-};
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    )}
+  </Handoff>
+);
+
+const MessageSkeletons = () => (
+  <div className="space-y-3">
+    <Skeleton className="h-14 w-3/5 !rounded-card" />
+    <Skeleton className="ml-auto h-10 w-2/5 !rounded-card" />
+    <Skeleton className="h-20 w-1/2 !rounded-card" />
+  </div>
+);
 
 const ChatPane = ({ conversation, userId, onBack, onSent }) => {
   const other = otherParticipant(conversation, userId);
@@ -181,45 +179,50 @@ const ChatPane = ({ conversation, userId, onBack, onSent }) => {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center gap-3 border-b-2 border-ink px-4 py-3">
-        <button type="button" onClick={onBack} className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-[4px] hover:bg-ember md:hidden" aria-label="Back to conversations">
-          <ArrowLeft size={18} strokeWidth={2.75} />
+      <header className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+        <button type="button" onClick={onBack} className="icon-button -ml-1 md:hidden" aria-label="Back to conversations">
+          <ArrowLeft size={20} strokeWidth={2.25} />
         </button>
-        <Link to={`/profile/${other?.username}`} className="flex min-w-0 items-center gap-3 hover:underline">
+        <Link to={`/profile/${other?.username}`} className="flex min-w-0 items-center gap-3 rounded-control">
           <Avatar src={other?.profile?.avatar} username={other?.username} size="md" />
           <span className="min-w-0">
-            <span className="block truncate font-extrabold">{displayName(other)}</span>
-            <span className="block text-xs font-semibold text-ink/70">{isTyping ? 'typing…' : `@${other?.username}`}</span>
+            <span className="block truncate font-semibold leading-tight hover:underline">{displayName(other)}</span>
+            <span className="mt-0.5 block text-[13px] text-muted">{isTyping ? 'Typing' : `@${other?.username}`}</span>
           </span>
         </Link>
       </header>
 
-      <div ref={scrollRef} className="flex-1 space-y-2 overflow-y-auto bg-ink/[0.03] p-4" aria-live="polite">
-        {status === 'loading' && <div className="flex justify-center py-6"><Spinner /></div>}
-        {status === 'error' && <ErrorState title="Messages didn’t load." onRetry={load} />}
-        {status === 'ready' && messages.length === 0 && (
-          <p className="py-10 text-center text-sm font-semibold text-ink/70">No messages yet. Make your opening statement.</p>
-        )}
-        {messages.map((m) => {
-          const mine = sameId(m.sender?._id, userId);
-          return (
-            <div key={m._id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-              <div
-                className={`max-w-[80%] rounded-[6px] border-2 border-ink px-3.5 py-2 text-sm ${
-                  mine ? 'bg-ember text-ink' : 'bg-ivory text-ink'
-                } ${m.pending ? 'opacity-60' : ''}`}
-              >
-                <p className="whitespace-pre-wrap break-words leading-relaxed">{m.content}</p>
-                <time dateTime={m.createdAt} className={`mt-0.5 block text-right text-[10px] font-semibold ${mine ? 'text-ink' : 'text-ink/70'}`}>
-                  {m.pending ? 'Sending…' : formatTime(m.createdAt)}
-                </time>
-              </div>
-            </div>
-          );
-        })}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-4" aria-live="polite">
+        <Handoff isLoading={status === 'loading'} label="Loading messages" skeleton={<MessageSkeletons />}>
+          {status === 'error' ? (
+            <ErrorState title="The messages didn’t load" onRetry={load} />
+          ) : messages.length === 0 ? (
+            <p className="py-12 text-center text-muted">No messages yet. Say hello.</p>
+          ) : (
+            <ol className="space-y-1.5">
+              {messages.map((m) => {
+                const mine = sameId(m.sender?._id, userId);
+                return (
+                  <li key={m._id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
+                    <div
+                      className={`max-w-[82%] rounded-card px-3.5 py-2 transition-opacity ${
+                        mine ? 'on-primary rounded-br-chip bg-primary text-background' : 'rounded-bl-chip bg-tint-strong text-text'
+                      } ${m.pending ? 'opacity-60' : ''}`}
+                    >
+                      <p className="whitespace-pre-wrap break-words leading-snug">{m.content}</p>
+                      <time dateTime={m.createdAt} className={`tabular mt-0.5 block text-right text-xs ${mine ? 'text-background/80' : 'text-muted'}`}>
+                        {m.pending ? 'Sending' : formatTime(m.createdAt)}
+                      </time>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </Handoff>
       </div>
 
-      <form onSubmit={send} className="flex items-end gap-2 border-t-2 border-ink p-3">
+      <form onSubmit={send} className="flex items-end gap-2 border-t border-line p-3">
         <label htmlFor="message-input" className="sr-only">Message</label>
         <textarea
           id="message-input"
@@ -233,12 +236,17 @@ const ChatPane = ({ conversation, userId, onBack, onSent }) => {
           }}
           rows={1}
           maxLength={2000}
-          placeholder="Write a message…"
-          className="field max-h-32 min-h-11 resize-none py-2.5"
+          placeholder="Write a message"
+          className="field max-h-32 min-h-11 resize-none"
         />
-        <Button type="submit" size="icon" disabled={!draft.trim()} aria-label="Send message">
-          <Send size={17} />
-        </Button>
+        <button
+          type="submit"
+          disabled={!draft.trim()}
+          className="icon-button !h-11 !w-11 !bg-primary !text-background hover:!bg-primary-hover"
+          aria-label="Send message"
+        >
+          <Send size={18} aria-hidden="true" />
+        </button>
       </form>
     </div>
   );
@@ -320,9 +328,9 @@ export default function Messages() {
 
   return (
     <div>
-      <h1 className="font-display mb-4 text-5xl">Messages</h1>
-      <div className="card grid h-[calc(100dvh-14.5rem)] min-h-[420px] overflow-hidden md:h-[calc(100dvh-11rem)] md:grid-cols-[280px_1fr]">
-        <aside className={`min-h-0 overflow-y-auto border-ink md:block md:border-r-2 ${active ? 'hidden' : 'block'}`} aria-label="Conversations">
+      <h1 className="mb-5 text-[2rem] sm:text-4xl">Messages</h1>
+      <div className="card grid grid-cols-1 h-[calc(100dvh-14.5rem)] min-h-[420px] overflow-hidden md:h-[calc(100dvh-10rem)] md:grid-cols-[300px_minmax(0,1fr)]">
+        <aside className={`min-h-0 overflow-y-auto border-line md:block md:border-r ${active ? 'hidden' : 'block'}`} aria-label="Conversations">
           <ConversationList
             conversations={conversations}
             activeId={activeId}
@@ -332,7 +340,7 @@ export default function Messages() {
             onRetry={loadConversations}
           />
         </aside>
-        <section className={`min-h-0 ${active ? 'block' : 'hidden md:block'}`}>
+        <section className={`min-h-0 min-w-0 ${active ? 'block' : 'hidden md:block'}`} aria-label="Conversation">
           {active ? (
             <ChatPane
               key={active._id}
@@ -342,10 +350,8 @@ export default function Messages() {
               onSent={(id, message) => bumpConversation(id, message, false)}
             />
           ) : (
-            <div className="flex h-full flex-col items-center justify-center p-8 text-center">
-              <MessageCircle size={34} strokeWidth={2} aria-hidden="true" />
-              <p className="font-display mt-3 text-3xl">Take it private.</p>
-              <p className="mt-1 max-w-xs text-sm text-ink/70">Pick a conversation, or message someone from their profile.</p>
+            <div className="flex h-full flex-col items-center justify-center">
+              <EmptyState title="Pick a conversation">Or open somebody’s profile and choose Message.</EmptyState>
             </div>
           )}
         </section>

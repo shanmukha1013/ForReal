@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import useConfirmStore from '@/store/useConfirmStore';
 import { Modal } from './Modal';
 import { Button } from './Button';
@@ -7,23 +7,28 @@ export const ConfirmHost = () => {
   const request = useConfirmStore((s) => s.request);
   const settle = useConfirmStore((s) => s.settle);
 
+  // Keep the last question on screen while the dialog closes.
+  const shownRef = useRef(null);
+  if (request) shownRef.current = request;
+  const shown = shownRef.current;
+
   return (
     <Modal
       isOpen={Boolean(request)}
       onClose={() => settle(false)}
-      title={request?.title || 'Are you sure?'}
+      title={shown?.title || 'Are you sure?'}
       size="sm"
       labelledBy="confirm-title"
       footer={(
         <>
-          <Button variant="ghost" onClick={() => settle(false)}>{request?.cancelLabel || 'Cancel'}</Button>
-          <Button variant={request?.tone === 'danger' ? 'primary' : 'accent'} onClick={() => settle(true)}>
-            {request?.confirmLabel || 'Confirm'}
+          <Button variant="secondary" data-autofocus onClick={() => settle(false)}>{shown?.cancelLabel || 'Cancel'}</Button>
+          <Button variant={shown?.tone === 'danger' ? 'danger' : 'primary'} onClick={() => settle(true)}>
+            {shown?.confirmLabel || 'Confirm'}
           </Button>
         </>
       )}
     >
-      <p className="text-sm text-ink/80">{request?.message}</p>
+      <p className="text-pretty text-[15px] text-muted">{shown?.message}</p>
     </Modal>
   );
 };

@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, CheckCheck } from 'lucide-react';
+import { CheckCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
 import useNotificationStore from '@/store/useNotificationStore';
 import { useSocketEvent, usePageTitle } from '@/hooks';
-import { Avatar, Button, EmptyState, ErrorState, PageHeader, SkeletonList } from '@/components/ui';
+import { Avatar, Button, EmptyState, ErrorState, Handoff, PageHeader, RowSkeletons } from '@/components/ui';
 import { describeNotification } from '@/lib/notifications';
 import { timeAgo } from '@/lib/format';
 
@@ -58,57 +58,52 @@ export default function Notifications() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <PageHeader
-        eyebrow="Activity"
         title="Notifications"
-        description="Replies, endorsements, follows and verdicts — when people engage with your ideas."
+        description="Replies, endorsements, follows and debate results."
         actions={unread > 0 && (
-          <Button variant="ivory" size="sm" onClick={markAll}>
-            <CheckCheck size={16} strokeWidth={2.75} /> Mark all read
+          <Button variant="secondary" size="sm" onClick={markAll}>
+            <CheckCheck size={17} strokeWidth={2.25} aria-hidden="true" /> Mark all as read
           </Button>
         )}
       />
 
-      {state.status === 'loading' ? (
-        <SkeletonList count={3} />
-      ) : state.status === 'error' && items.length === 0 ? (
-        <ErrorState title="Notifications didn’t load." message={state.error} onRetry={() => load(1)} />
-      ) : items.length === 0 ? (
-        <EmptyState icon={Bell} title="All quiet." action={<Button to="/debates" variant="accent">Join a debate</Button>}>
-          When someone replies to your argument, endorses a point or follows you, it shows up here.
-        </EmptyState>
-      ) : (
-        <ul className="card divide-y-2 divide-ink/15 overflow-hidden">
-          {items.map((n) => {
-            const { text, link } = describeNotification(n);
-            return (
-              <li key={n._id}>
-                <Link
-                  to={link}
-                  onClick={() => markOne(n)}
-                  className={`flex items-start gap-3 px-4 py-4 transition-colors hover:bg-ink/[0.05] sm:px-5 ${n.isRead ? '' : 'bg-ember/15'}`}
-                >
-                  <Avatar src={n.sender?.profile?.avatar} username={n.sender?.username} size="md" />
-                  <span className="min-w-0 flex-1">
-                    <span className={`block text-sm leading-snug ${n.isRead ? 'font-medium' : 'font-extrabold'}`}>{text}</span>
-                    <time dateTime={n.createdAt} className="mt-1 block text-xs font-semibold text-ink/70">{timeAgo(n.createdAt)}</time>
-                  </span>
-                  {!n.isRead && (
-                    <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ink bg-ember">
-                      <span className="sr-only">Unread</span>
+      <Handoff isLoading={state.status === 'loading'} label="Loading notifications" skeleton={<RowSkeletons count={5} />}>
+        {state.status === 'error' && items.length === 0 ? (
+          <ErrorState title="Your notifications didn’t load" message={state.error} onRetry={() => load(1)} />
+        ) : items.length === 0 ? (
+          <EmptyState title="No notifications yet" action={<Button to="/debates">Browse debates</Button>}>
+            When somebody replies to your argument, endorses it or follows you, you’ll see it here.
+          </EmptyState>
+        ) : (
+          <ul className="divide-y divide-line border-y border-line">
+            {items.map((n) => {
+              const { text, link } = describeNotification(n);
+              return (
+                <li key={n._id}>
+                  <Link
+                    to={link}
+                    onClick={() => markOne(n)}
+                    className="flex items-start gap-3 py-4 transition-colors hover:bg-tint focus-visible:-outline-offset-2 sm:px-3"
+                  >
+                    <Avatar src={n.sender?.profile?.avatar} username={n.sender?.username} size="md" />
+                    <span className="min-w-0 flex-1">
+                      <span className={`block text-pretty leading-snug ${n.isRead ? 'text-muted' : 'font-semibold'}`}>{text}</span>
+                      <time dateTime={n.createdAt} className="mt-1 block text-sm text-muted">{timeAgo(n.createdAt)}</time>
                     </span>
-                  )}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+                    {!n.isRead && <span className="mt-0.5 shrink-0 rounded-chip bg-primary px-2 py-1 text-xs font-semibold leading-none text-background">New</span>}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Handoff>
 
       {state.page < state.pages && items.length > 0 && (
-        <div className="mt-5 flex justify-center">
-          <Button variant="ivory" onClick={() => load(state.page + 1)} isLoading={state.status === 'more'}>Load older</Button>
+        <div className="mt-6 flex justify-center">
+          <Button variant="secondary" onClick={() => load(state.page + 1)} isLoading={state.status === 'more'} loadingLabel="Loading">Load older</Button>
         </div>
       )}
     </div>

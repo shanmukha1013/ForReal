@@ -6,7 +6,7 @@ ForReal is a debate platform for meaningful conversation. Social feeds reward wh
 
 > Challenge ideas. Defend your opinions. Respect the conversation.
 
-![The ForReal identity reveal](docs/screenshots/03-intro-identity.jpg)
+![The landing page](docs/screenshots/01-landing.jpg)
 
 ---
 
@@ -17,8 +17,10 @@ ForReal is a debate platform for meaningful conversation. Social feeds reward wh
 - **Evidence-required mode**: the creator can require every top-level argument to include a source link.
 - **Vote and switch**: members take a side and can change it while the debate is live. Vote counts update atomically and in real time for everyone in the room.
 - **The floor**: arguments are labelled with the side they support, can cite a source, and can be filtered by side and sorted by *Newest* or *Strongest*.
-- **Endorse strong points** (not your own), **reply**, and **quote** an argument to rebut it directly.
-- **Debate pulse**: real, aggregated statistics — participants, arguments per side, share of evidence-backed arguments, replies and endorsements.
+- **Endorse strong points** (not your own). The most endorsed argument on each side is marked as the strongest.
+- **Challenge this** quotes an argument so you can answer it directly, and **Needs proof** asks where an unsourced claim comes from. Both are ordinary replies, so they need nothing extra from the API.
+- **Changed my mind**: moving your vote is a named action, not an undo.
+- **Real numbers only**: participants, arguments per side, share of arguments with a source, replies and endorsements all come from the database.
 - **A final record**: when the timer ends the debate closes automatically, the vote becomes the verdict (ties are reported honestly), the floor becomes read-only, and the creator is notified.
 - Live updates over WebSockets: new arguments, replies, vote shifts and “drafting an argument…” typing indicators.
 
@@ -28,37 +30,41 @@ ForReal is a debate platform for meaningful conversation. Social feeds reward wh
 - **Messages** — real-time direct messages with unread counts and typing indicators.
 - **Notifications** — follows, comments, replies, endorsements, reactions and debate verdicts, delivered live with an unread badge.
 - **Profiles** — follow/unfollow, and tabs for a member’s debates, arguments and talks.
-- **Cinematic introduction** — a five-scene story (the noise → question everything → ForReal → ideas collide → the invitation) that explains the product to first-time visitors.
+- **Introduction** — a ten-second film (claims without proof → ForReal → two sides, each with a source). It only plays when somebody asks for it, and never for visitors who prefer reduced motion.
 
 | | |
 |---|---|
-| ![The noise](docs/screenshots/01-intro-noise.jpg) | ![Question everything](docs/screenshots/02-intro-question.jpg) |
-| ![Ideas collide](docs/screenshots/04-intro-collide.jpg) | ![Landing](docs/screenshots/05-landing.jpg) |
-| ![A debate](docs/screenshots/06-debate.jpg) | ![The argument floor](docs/screenshots/07-argument-floor.jpg) |
+| ![All debates](docs/screenshots/02-debates.jpg) | ![A debate and its vote](docs/screenshots/03-debate.jpg) |
+| ![Arguments side by side](docs/screenshots/04-arguments.jpg) | ![The introduction](docs/screenshots/05-intro.jpg) |
 
 <p align="center">
-  <img src="docs/screenshots/09-mobile-debate.jpg" width="260" alt="A debate on mobile" />
+  <img src="docs/screenshots/06-mobile-debate.jpg" width="260" alt="A debate on a phone" />
   &nbsp;&nbsp;
-  <img src="docs/screenshots/10-mobile-vote.jpg" width="260" alt="Voting on mobile" />
+  <img src="docs/screenshots/07-mobile-arguments.jpg" width="260" alt="Arguments on a phone" />
 </p>
+
+<p align="center"><sub>The people and debates in these screenshots are sample data from a local database.</sub></p>
 
 ---
 
-## Design system: three colours, nothing else
+## Design system
 
-The entire interface — including focus rings, toasts, charts, badges and the intro — uses exactly three colours plus opacity variants of them.
+Six colours, each with a job. Everything else (hover states, borders, tints, muted text) is mixed from them.
 
-| Token | Hex | Role |
+| Token | Hex | Where it is used |
 |---|---|---|
-| `ember` (burnt orange) | `#CA6230` | ~60% · brand surfaces, selection, emphasis |
-| `ivory` (warm ivory) | `#F2E2C5` | ~30% · reading surfaces, cards, forms |
-| `ink` (soft black) | `#171614` | ~10% · text, rules, dark accents |
+| `primary` dark green | `#2F4A36` | Logo, headings, buttons, the **For** side |
+| `background` white | `#FFFFFF` | Page background, the **Against** side |
+| `ivory` | `#E5E8CE` | Source added, strongest argument, buttons on dark green |
+| `sage` | `#789575` | Changed my mind, illustrations, secondary accents |
+| `terracotta` | `#B8593B` | **Needs proof** and **Challenge this** only. Not an error colour. |
+| `text` near black | `#1A231C` | Body text |
 
-- **Single source of truth:** `client/src/index.css` defines the tokens and *removes Tailwind’s default palette*, so classes like `bg-blue-500` or `text-white` generate no CSS at all.
-- **Accessible by measurement:** the orange was tuned from `#C65D2E` to `#CA6230` so ink text on orange passes WCAG AA (4.56:1). Ink on ivory is 14.2:1. The ivory is a deliberately warm cream (`#F2E2C5`) so it never reads as white. Ivory on orange is reserved for large display type.
-- **Status without extra hues:** errors use dashed borders, an icon and text; debate sides are distinguished by solid and hatched tones plus letter labels.
-- **Typography:** Archivo (variable width/weight) for UI and condensed display type; Instrument Serif italic for editorial accents.
-- `prefers-reduced-motion` is respected everywhere; reduced-motion visitors see the static landing page instead of the intro.
+- **Single source of truth:** `client/src/index.css` defines the tokens for colour, type, shape and motion, and removes Tailwind’s default palette, so a class like `bg-blue-500` generates no CSS.
+- **Measured contrast (WCAG 2.2):** body text on white 16.1:1, green on white 9.8:1, muted text on white 6.0:1, terracotta on white 4.6:1. White on sage is only 3.3:1, so sage always carries near-black text.
+- **Colour is never the only cue:** sides carry their label, errors use an icon, a border and a message next to the field that caused them.
+- **Typography:** Schibsted Grotesk throughout.
+- **Motion explains something or it isn’t there:** the tab pill shows where you went, menus open from the control you pressed, and a button only says “Posted” after the server has confirmed it. All of it is reduced under `prefers-reduced-motion`.
 
 ---
 
@@ -97,7 +103,7 @@ Browser ──HTTPS──▶ Express API ──▶ MongoDB
 - Vote, reaction, bookmark, endorsement and comment counters use atomic `$inc` updates (no read-modify-write races).
 - The viewer’s own reactions, bookmarks and endorsements are attached with batched `$in` queries instead of one query per item.
 - Cursor pagination for feeds and messages; indexes for timelines, debate lists and arguments.
-- The client is split per route. Socket.IO loads only after sign-in, and the animation library loads only while the intro plays. Initial JavaScript is ~112 KB gzipped (down from a single 197 KB bundle).
+- The client is split per route. Socket.IO loads only after sign-in, and the animation library loads only while the intro plays. Initial JavaScript is ~117 KB gzipped.
 
 ---
 
@@ -169,8 +175,9 @@ CI (`.github/workflows/ci.yml`) installs both packages, audits server dependenci
 client/src/
   components/ui      design-system primitives (Button, Field, Modal, Avatar, …)
   components/feed    talks: composer, card, reactions, comments
-  components/intro   the cinematic introduction
-  features/debates   debate card, voting, pulse/verdict, argument floor
+  components/intro   the ten-second introduction
+  features/debates   debate card, voting, verdict, arguments and replies
+  features/landing   the example debate and the marks explorer
   pages              route-level screens (lazy-loaded)
   services, store, hooks, lib
 server/

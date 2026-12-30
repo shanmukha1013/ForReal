@@ -1,7 +1,6 @@
 import React, { useRef } from 'react';
-import { MessageSquare } from 'lucide-react';
 import { CreateTalk, TalkFeed } from '@/components/feed';
-import { Button, EmptyState, PageHeader } from '@/components/ui';
+import { Button, EmptyState, PageHeader, SearchExpand } from '@/components/ui';
 import { useFeed, usePageTitle } from '@/hooks';
 
 export default function Home() {
@@ -10,35 +9,31 @@ export default function Home() {
   const composerRef = useRef(null);
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div>
       <PageHeader
-        eyebrow="The feed"
-        title="Say what"
-        accent="you mean."
-        description="Short takes, open to challenge. Agree, disagree — and say why."
+        title="Feed"
+        description="Short takes that are open to challenge. For a proper vote, open a debate."
+        actions={<SearchExpand className="relative" fieldClassName="right-0 top-0 w-80" />}
+        hideActionsOnMobile
       />
 
-      <div className="mb-6">
-        <CreateTalk
-          ref={composerRef}
-          onOptimistic={feed.prependTalk}
-          onCreated={feed.replaceTalk}
-          onFailed={feed.removeTalk}
+      <CreateTalk
+        ref={composerRef}
+        onOptimistic={feed.prependTalk}
+        onCreated={feed.replaceTalk}
+        onFailed={feed.removeTalk}
+      />
+
+      <div className="mt-3">
+        <TalkFeed
+          feed={feed}
+          empty={(
+            <EmptyState title="Nobody has posted yet" action={<Button onClick={() => composerRef.current?.focus()}>Write the first talk</Button>}>
+              Start with something you actually believe.
+            </EmptyState>
+          )}
         />
       </div>
-
-      <TalkFeed
-        feed={feed}
-        empty={(
-          <EmptyState
-            icon={MessageSquare}
-            title="Too quiet in here."
-            action={<Button variant="accent" onClick={() => composerRef.current?.focus()}>Write the first talk</Button>}
-          >
-            Nobody has said anything yet. Start with something you actually believe.
-          </EmptyState>
-        )}
-      />
     </div>
   );
 }

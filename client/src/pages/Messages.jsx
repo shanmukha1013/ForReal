@@ -12,15 +12,15 @@ import { Thread } from '@/features/chat/Thread';
 // What the large half says while no chat is open.
 const Welcome = ({ onNewChat, onStarred }) => (
   <div className="chat-wallpaper flex h-full flex-col items-center justify-center p-8 text-center">
-    <div className="flex max-w-md flex-col items-center rounded-card bg-background px-10 py-11 shadow-raise">
-      <LogoMark size={84} />
-      <h2 className="mt-6 text-3xl">Take it to the chat</h2>
-      <p className="mt-2.5 text-pretty text-lg text-muted">Settle a debate one to one. Send photos, voice messages, documents and as many emoji as you need.</p>
-      <div className="mt-7 flex flex-wrap justify-center gap-3">
+    <div className="flex max-w-md flex-col items-center rounded-card bg-background px-8 py-8 shadow-raise">
+      <LogoMark size={64} />
+      <h2 className="mt-4 text-2xl">Take it to the chat</h2>
+      <p className="mt-2 text-pretty text-muted">Settle a debate one to one. Send photos, voice messages, documents and as many emoji as you need.</p>
+      <div className="mt-5 flex flex-wrap justify-center gap-3">
         <Button onClick={onNewChat}><MessageSquarePlus size={18} aria-hidden="true" /> New chat</Button>
         <Button variant="secondary" onClick={onStarred}><Star size={17} aria-hidden="true" /> Starred</Button>
       </div>
-      <p className="mt-7 flex items-center gap-2 text-sm text-muted"><Search size={15} aria-hidden="true" /> Search finds words in every chat.</p>
+      <p className="mt-5 flex items-center gap-2 text-sm text-muted"><Search size={15} aria-hidden="true" /> Search finds words in every chat.</p>
     </div>
   </div>
 );

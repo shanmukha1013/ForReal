@@ -206,7 +206,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
       <header className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Link to={`/profile/${comment.author?.username}`} className="rounded-full" tabIndex={-1} aria-hidden="true">
-            <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="md" className={isStrongest ? '!bg-background' : ''} />
+            <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="md" className={isStrongest ? '!bg-background !text-primary' : ''} />
           </Link>
           <div className="min-w-0">
             <Link to={`/profile/${comment.author?.username}`} className="block truncate rounded-chip font-semibold leading-tight hover:underline">

@@ -36,7 +36,7 @@ export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment
   const disliked = talk.userReaction === 'dislike';
 
   return (
-    <div className="-mx-2.5 mt-2 flex flex-wrap items-center justify-between gap-y-1">
+    <div className="-mx-2.5 mt-1 flex flex-wrap items-center justify-between gap-y-1">
       <div className="flex flex-wrap items-center gap-0.5">
         {POSITIONS.map(({ type, icon: Icon, label, active }) => {
           const isActive = talk.userReaction === type;
@@ -51,7 +51,7 @@ export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment
               aria-label={`${label}${count ? `, ${count}` : ''}`}
             >
               <Icon size={16} strokeWidth={2.4} aria-hidden="true" />
-              <span className="hidden min-[400px]:inline">{label}</span>
+              <span className="hidden min-[480px]:inline">{label}</span>
               {count > 0 && <span className="tabular">{count}</span>}
             </button>
           );

@@ -26,11 +26,11 @@ export default function Home() {
         starters={TALK_STARTERS}
       />
 
-      <div className="mt-3">
+      <div>
         <TalkFeed
           feed={feed}
           empty={(
-            <div className="mt-6 rounded-card border border-line px-6 py-7">
+            <div className="mt-4 rounded-card border border-line p-5">
               <h2 className="text-xl">Nobody has posted yet</h2>
               <p className="mt-1 text-muted">Yours would be the first. Start with something you actually believe.</p>
               <button type="button" className="link mt-3" onClick={() => composerRef.current?.focus()}>Write a talk</button>

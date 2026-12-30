@@ -12,15 +12,15 @@ const Repeat = ({ count, className, children }) => (
 );
 
 export const DebateCardSkeletons = ({ count = 3 }) => (
-  <Repeat count={count} className="space-y-4">
-    <div className="card p-5 sm:p-6">
+  <Repeat count={count} className="space-y-3">
+    <div className="card p-4">
       <div className="flex justify-between"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-16" /></div>
-      <Skeleton className="mt-3 h-7 w-4/5" />
-      <Skeleton className="mt-3 h-4 w-full" />
+      <Skeleton className="mt-2.5 h-5 w-4/5" />
+      <Skeleton className="mt-2.5 h-4 w-full" />
       <Skeleton className="mt-2 h-4 w-2/3" />
-      <Skeleton className="mt-6 h-2.5 w-full !rounded-full" />
+      <Skeleton className="mt-4 h-2.5 w-full !rounded-full" />
       <div className="mt-3 flex justify-between"><Skeleton className="h-4 w-24" /><Skeleton className="h-4 w-24" /></div>
-      <div className="mt-5 flex items-center justify-between">
+      <div className="mt-3 flex items-center justify-between">
         <div className="flex items-center gap-2"><Skeleton className="h-6 w-6 !rounded-full" /><Skeleton className="h-4 w-24" /></div>
         <Skeleton className="h-4 w-36" />
       </div>
@@ -29,16 +29,14 @@ export const DebateCardSkeletons = ({ count = 3 }) => (
 );
 
 export const TalkSkeletons = ({ count = 3 }) => (
-  <Repeat count={count} className="divide-y divide-line">
-    <div className="py-5">
-      <div className="flex items-center gap-3">
-        <Skeleton className="h-10 w-10 !rounded-full" />
-        <div className="space-y-1.5"><Skeleton className="h-4 w-32" /><Skeleton className="h-3.5 w-24" /></div>
-      </div>
-      <Skeleton className="mt-4 h-4 w-full" />
-      <Skeleton className="mt-2.5 h-4 w-5/6" />
-      <div className="mt-5 flex gap-4">
-        <Skeleton className="h-5 w-16" /><Skeleton className="h-5 w-16" /><Skeleton className="h-5 w-10" />
+  <Repeat count={count} className="-mx-4 divide-y divide-line">
+    <div className="flex gap-3 px-4 pb-3 pt-3">
+      <Skeleton className="h-10 w-10 shrink-0 !rounded-full" />
+      <div className="min-w-0 flex-1">
+        <Skeleton className="mt-0.5 h-4 w-48" />
+        <Skeleton className="mt-2.5 h-4 w-full" />
+        <Skeleton className="mt-2 h-4 w-3/5" />
+        <div className="mt-4 flex gap-6"><Skeleton className="h-4 w-14" /><Skeleton className="h-4 w-14" /><Skeleton className="h-4 w-8" /></div>
       </div>
     </div>
   </Repeat>

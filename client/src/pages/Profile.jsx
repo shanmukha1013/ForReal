@@ -110,11 +110,11 @@ const ProfileSkeleton = () => (
       <Skeleton className="h-24 w-24 !rounded-full sm:h-28 sm:w-28" />
       <Skeleton className="h-10 w-28 !rounded-control" />
     </div>
-    <Skeleton className="mt-6 h-9 w-56" />
+    <Skeleton className="mt-3 h-7 w-48" />
     <Skeleton className="mt-2.5 h-4 w-28" />
-    <Skeleton className="mt-5 h-5 w-4/5" />
-    <Skeleton className="mt-6 h-4 w-72" />
-    <Skeleton className="mt-10 h-11 w-72 !rounded-control" />
+    <Skeleton className="mt-3 h-4 w-4/5" />
+    <Skeleton className="mt-4 h-4 w-72" />
+    <Skeleton className="mt-6 h-11 w-72 !rounded-control" />
   </div>
 );
 
@@ -192,15 +192,15 @@ export default function Profile() {
               </div>
             </div>
 
-            <h1 className="mt-5 text-[2rem] [overflow-wrap:anywhere] sm:text-4xl">{displayName(profile)}</h1>
-            <p className="mt-0.5 text-muted">@{profile.username}</p>
+            <h1 className="mt-3 text-[1.35rem] font-extrabold [overflow-wrap:anywhere]">{displayName(profile)}</h1>
+            <p className="leading-tight text-muted">@{profile.username}</p>
             {profile.profile?.bio ? (
-              <p className="mt-4 max-w-[60ch] whitespace-pre-wrap text-pretty text-[1.0625rem] [overflow-wrap:anywhere]">{profile.profile.bio}</p>
+              <p className="mt-3 whitespace-pre-wrap text-pretty leading-[1.4] [overflow-wrap:anywhere]">{profile.profile.bio}</p>
             ) : isSelf && (
-              <p className="mt-4 text-muted">You haven’t written a bio. <Link to="/settings" className="link">Add one</Link></p>
+              <p className="mt-3 text-muted">You haven’t written a bio. <Link to="/settings" className="link">Add one</Link></p>
             )}
 
-            <dl className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-muted">
+            <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-muted">
               <div className="flex gap-1.5">
                 <dt className="order-2">{profile.stats.followerCount === 1 ? 'follower' : 'followers'}</dt>
                 <dd className="tabular font-semibold text-text">{compact(profile.stats.followerCount)}</dd>

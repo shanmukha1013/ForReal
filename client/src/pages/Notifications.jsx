@@ -87,7 +87,7 @@ export default function Notifications() {
             When somebody replies to your argument, endorses it or follows you, you’ll see it here.
           </EmptyState>
         ) : (
-          <ul className="divide-y divide-line border-y border-line">
+          <ul className="-mx-4 -mt-4 divide-y divide-line border-b border-line">
             {items.map((n) => {
               const { text, link } = describeNotification(n);
               return (
@@ -95,12 +95,12 @@ export default function Notifications() {
                   <Link
                     to={link}
                     onClick={() => markOne(n)}
-                    className="flex items-start gap-3 py-4 transition-colors hover:bg-tint focus-visible:-outline-offset-2 sm:px-3"
+                    className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-tint focus-visible:-outline-offset-2"
                   >
                     <Avatar src={n.sender?.profile?.avatar} username={n.sender?.username} size="md" />
                     <span className="min-w-0 flex-1">
                       <span className={`block text-pretty leading-snug ${n.isRead ? 'text-muted' : 'font-semibold'}`}>{text}</span>
-                      <time dateTime={n.createdAt} className="mt-1 block text-sm text-muted">{timeAgo(n.createdAt)}</time>
+                      <time dateTime={n.createdAt} className="mt-0.5 block text-sm text-muted">{timeAgo(n.createdAt)}</time>
                     </span>
                     {!n.isRead && <span className="mt-0.5 shrink-0 rounded-chip bg-primary px-2 py-1 text-xs font-semibold leading-none text-background">New</span>}
                   </Link>

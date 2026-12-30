@@ -12,8 +12,8 @@ import { displayName, plural, timeAgo } from '@/lib/format';
 
 const Section = ({ title, aside, children }) => (
   <section>
-    <div className="mb-3.5 flex items-baseline justify-between gap-3">
-      <h2 className="text-xl">{title}</h2>
+    <div className="mb-2.5 flex items-baseline justify-between gap-3">
+      <h2 className="text-[1.25rem]">{title}</h2>
       {aside}
     </div>
     {children}
@@ -53,10 +53,10 @@ const SearchResults = ({ query }) => {
           Try a broader word, or check the spelling.
         </EmptyState>
       ) : (
-        <div className={`space-y-10 transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
+        <div className={`space-y-7 transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
           {debates.length > 0 && (
             <Section title="Debates" aside={<span className="tabular text-sm text-muted">{debates.length}</span>}>
-              <div className="space-y-4">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+              <div className="space-y-3">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
             </Section>
           )}
           {users.length > 0 && (
@@ -81,7 +81,7 @@ const SearchResults = ({ query }) => {
               <ul className="divide-y divide-line border-y border-line">
                 {talks.map((t) => (
                   <li key={t._id}>
-                    <Link to={`/talks/${t._id}`} className="group block py-4">
+                    <Link to={`/talks/${t._id}`} className="group block py-3">
                       <span className="mb-1.5 flex items-center gap-2 text-sm text-muted">
                         <Avatar src={t.author?.profile?.avatar} username={t.author?.username} size="xs" />
                         <span className="font-semibold text-text">@{t.author?.username}</span> {timeAgo(t.createdAt)}
@@ -106,14 +106,14 @@ const Discover = () => {
   const closed = finished.data?.debates || [];
 
   return (
-    <div className="space-y-11">
+    <div className="space-y-7">
       <Section title="Topics">
         <ul className="flex flex-wrap gap-2">
           {CATEGORIES.map((c) => (
             <li key={c}>
               <Link
                 to={`/debates?category=${encodeURIComponent(c)}`}
-                className="inline-flex h-10 items-center rounded-control border border-line-strong px-3.5 text-[0.9375rem] font-medium text-primary transition-colors hover:border-primary hover:bg-tint-strong active:scale-[0.98] pointer-coarse:h-11"
+                className="inline-flex h-8 items-center rounded-control border border-line-strong px-3 text-sm font-medium text-primary transition-colors hover:border-primary hover:bg-tint-strong active:scale-[0.98] pointer-coarse:h-11"
               >
                 {c}
               </Link>
@@ -127,7 +127,7 @@ const Discover = () => {
           {open.status === 'error' ? (
             <ErrorState title="The debates didn’t load" message={open.error?.message} onRetry={open.retry} />
           ) : trending.length ? (
-            <div className="space-y-4">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+            <div className="space-y-3">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
           ) : (
             <EmptyState title="Nothing is live right now">Open a debate and it will show up here.</EmptyState>
           )}
@@ -139,7 +139,7 @@ const Discover = () => {
           <ul className="divide-y divide-line border-y border-line">
             {closed.map((d) => (
               <li key={d._id}>
-                <Link to={`/debates/${d._id}`} className="group block py-4">
+                <Link to={`/debates/${d._id}`} className="group block py-3">
                   <span className="block font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">{d.title}</span>
                   <span className="mt-1 block text-[0.9375rem] text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
                 </Link>
@@ -206,7 +206,7 @@ export default function Explore() {
     <div>
       <PageHeader title="Explore" description="Find a question, a person or something someone said." />
 
-      <form role="search" className="relative mb-9" onSubmit={(e) => { e.preventDefault(); update(input, { immediate: true }); inputRef.current?.blur(); }}>
+      <form role="search" className="relative mb-6" onSubmit={(e) => { e.preventDefault(); update(input, { immediate: true }); inputRef.current?.blur(); }}>
         <Search size={20} strokeWidth={2.25} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
         <label htmlFor="explore-search" className="sr-only">Search ForReal</label>
         <input
@@ -222,7 +222,7 @@ export default function Explore() {
             }
           }}
           placeholder="Debates, people, talks or #tags"
-          className="field h-14 !pl-12 !pr-14 text-[1.0625rem]"
+          className="field h-11 !pl-11 !pr-12"
           autoComplete="off"
           enterKeyHint="search"
           aria-keyshortcuts="/"
@@ -231,7 +231,7 @@ export default function Explore() {
           <button
             type="button"
             onClick={() => { update('', { immediate: true }); inputRef.current?.focus(); }}
-            className="icon-button absolute right-2 top-1/2 !h-10 !w-10 -translate-y-1/2 active:!scale-100"
+            className="icon-button absolute right-1 top-1/2 !h-9 !w-9 -translate-y-1/2 active:!scale-100"
             aria-label="Clear search"
           >
             <X size={19} strokeWidth={2.25} />

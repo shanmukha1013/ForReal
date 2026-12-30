@@ -440,7 +440,7 @@ export const Thread = ({ conversation, userId, jumpTo, onJumped, onBack }) => {
         <header className="flex h-16 shrink-0 items-center gap-1.5 border-b border-line bg-background px-2 sm:px-4">
           <button type="button" onClick={onBack} className="icon-button md:!hidden" aria-label="Back to chats"><ArrowLeft size={22} aria-hidden="true" /></button>
           <Link to={`/profile/${other?.username}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-control">
-            <Avatar src={other?.profile?.avatar} username={other?.username} size="lg" />
+            <Avatar src={other?.profile?.avatar} username={other?.username} size="md" />
             <span className="min-w-0">
               <span className="block truncate text-[1.0625rem] font-bold leading-tight">{name}</span>
               <span className="block truncate text-sm text-muted" aria-live="polite">{headerStatus}</span>

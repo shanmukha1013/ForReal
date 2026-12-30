@@ -1,4 +1,6 @@
 import React, { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Avatar } from '@/components/ui/Avatar';
 import useAuthStore from '@/store/useAuthStore';
 import { sameId } from '@/lib/format';
 import { TalkHeader } from './TalkHeader';
@@ -21,26 +23,32 @@ export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, on
 
   return (
     <article
-      className={`py-5 [content-visibility:auto] [contain-intrinsic-size:auto_190px] ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
+      className={`flex gap-3 px-4 pb-1 pt-3 [content-visibility:auto] [contain-intrinsic-size:auto_120px] ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
       aria-busy={talk.isOptimistic || undefined}
     >
-      <TalkHeader talk={talk} isOwner={isOwner} onEdit={() => setIsEditing(true)} onDelete={onDelete} />
-      <TalkContent
-        key={isEditing ? 'editing' : 'view'}
-        talk={talk}
-        isEditing={isEditing}
-        onCancel={() => setIsEditing(false)}
-        onSave={(content) => onUpdate(talk._id, content)}
-      />
-      <TalkMedia media={talk.media} />
-      <ReactionBar
-        talk={talk}
-        onReaction={onReaction}
-        onBookmark={onBookmark}
-        onComment={toggleComments}
-        commentsOpen={commentsOpen}
-      />
-      {commentsOpen && !talk.isOptimistic && <CommentSection talk={talk} onCountChange={handleCountChange} />}
+      {/* The name next to it is the same link. */}
+      <Link to={`/profile/${talk.author?.username}`} className="h-fit shrink-0 rounded-full" tabIndex={-1} aria-hidden="true">
+        <Avatar src={talk.author?.profile?.avatar} username={talk.author?.username} size="md" />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <TalkHeader talk={talk} isOwner={isOwner} onEdit={() => setIsEditing(true)} onDelete={onDelete} />
+        <TalkContent
+          key={isEditing ? 'editing' : 'view'}
+          talk={talk}
+          isEditing={isEditing}
+          onCancel={() => setIsEditing(false)}
+          onSave={(content) => onUpdate(talk._id, content)}
+        />
+        <TalkMedia media={talk.media} />
+        <ReactionBar
+          talk={talk}
+          onReaction={onReaction}
+          onBookmark={onBookmark}
+          onComment={toggleComments}
+          commentsOpen={commentsOpen}
+        />
+        {commentsOpen && !talk.isOptimistic && <CommentSection talk={talk} onCountChange={handleCountChange} />}
+      </div>
     </article>
   );
 });

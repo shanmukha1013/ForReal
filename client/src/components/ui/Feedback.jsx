@@ -88,11 +88,11 @@ export const Handoff = ({ isLoading, skeleton, label = 'Loading', children }) =>
 };
 
 export const PageHeader = ({ title, description, actions, hideActionsOnMobile = false }) => (
-  <header className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+  <header className="-mx-4 -mt-4 mb-4 flex min-h-[3.6rem] items-center justify-between gap-4 border-b border-line bg-background px-4 py-1.5 md:sticky md:top-0 md:z-20">
     <div className="min-w-0">
-      <h1 className="text-[2.1rem] sm:text-[2.6rem]">{title}</h1>
-      {description && <p className="mt-2 max-w-2xl text-pretty text-lg text-muted">{description}</p>}
+      <h1 className="truncate text-[1.3rem] leading-tight">{title}</h1>
+      {description && <p className="truncate text-sm leading-tight text-muted">{description}</p>}
     </div>
-    {actions && <div className={`${hideActionsOnMobile ? 'hidden md:flex' : 'flex'} shrink-0 flex-wrap items-center gap-2`}>{actions}</div>}
+    {actions && <div className={`${hideActionsOnMobile ? 'hidden md:flex' : 'flex'} shrink-0 items-center gap-2`}>{actions}</div>}
   </header>
 );

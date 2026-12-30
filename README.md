@@ -76,7 +76,7 @@ Six colours, each with a job. Everything else (hover states, borders, tints, mut
 - **Measured contrast (WCAG 2.2):** body text on white 16.1:1, green on white 9.8:1, muted text on white 6.0:1, terracotta on white 4.6:1. White on sage is only 3.3:1, so sage always carries near-black text.
 - **Colour is never the only cue:** sides carry their label, errors use an icon, a border and a message next to the field that caused them.
 - **The logo is FR**, two letters in a speech bubble (`components/ui/Logo.jsx`). The same shapes make the favicon, the app icons and the chat wallpaper.
-- **Typography:** Schibsted Grotesk throughout, served from the app itself. The base size grows with the window, so everything scales together on large screens.
+- **Typography:** Schibsted Grotesk throughout, served from the app itself. Body text is 15px with a mouse and 16px on touch. The feed column is at most 600px wide.
 - **Motion explains something or it isn’t there:** the tab pill shows where you went, menus open from the control you pressed, and a button only says “Posted” after the server has confirmed it. All of it is reduced under `prefers-reduced-motion`.
 
 ---

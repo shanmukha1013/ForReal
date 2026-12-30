@@ -13,10 +13,10 @@ export const DebateStarter = ({ onStart }) => {
   const ideas = Array.from({ length: SHOWN }, (_, i) => DEBATE_STARTERS[(offset + i) % DEBATE_STARTERS.length]);
 
   return (
-    <section className="on-primary mb-8 rounded-card bg-primary p-5 text-background sm:p-7" aria-labelledby="starter-title">
-      <h2 id="starter-title" className="text-[1.75rem] leading-[1.1] !text-background sm:text-[2.1rem]">What should people argue about today?</h2>
+    <section className="on-primary mb-4 rounded-card bg-primary p-4 text-background" aria-labelledby="starter-title">
+      <h2 id="starter-title" className="text-[1.3rem] !text-background">What should people argue about today?</h2>
       <form
-        className="mt-5 flex items-center gap-2 rounded-control bg-background p-1.5"
+        className="mt-3 flex items-center gap-2 rounded-control bg-background p-1"
         onSubmit={(e) => {
           e.preventDefault();
           onStart({ title: question.trim() });
@@ -31,28 +31,28 @@ export const DebateStarter = ({ onStart }) => {
           maxLength={200}
           placeholder="Ask one clear question"
           autoComplete="off"
-          className="h-11 min-w-0 flex-1 bg-transparent px-3 text-lg text-text focus-visible:outline-none"
+          className="h-9 min-w-0 flex-1 bg-transparent px-2.5 pointer-coarse:h-11 text-text focus-visible:outline-none"
         />
-        <button type="submit" className="flex h-11 shrink-0 items-center gap-2 rounded-[0.45rem] bg-primary px-4 font-semibold text-background transition-colors hover:bg-primary-hover">
+        <button type="submit" className="flex h-9 shrink-0 items-center gap-1.5 rounded-[0.45rem] bg-primary px-3.5 text-[0.9375rem] font-semibold pointer-coarse:h-11 text-background transition-colors hover:bg-primary-hover">
           <span className="max-sm:sr-only">Open it</span> <ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
         </button>
       </form>
-      <div className="mt-5 flex items-center justify-between gap-3">
-        <p className="text-[0.9375rem] text-background/85">No question yet? Borrow one of these.</p>
+      <div className="mt-2 flex items-center justify-between gap-3">
+        <p className="text-sm text-background/85">No question yet? Borrow one of these.</p>
         <button type="button" onClick={() => setOffset((n) => (n + SHOWN) % DEBATE_STARTERS.length)} className="action !text-ivory hover:!bg-background/10" aria-label="Show other ideas">
           <Shuffle size={16} aria-hidden="true" /> More ideas
         </button>
       </div>
-      <ul className="mt-2 grid grid-cols-1 gap-2.5 md:grid-cols-3">
+      <ul className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {ideas.map((idea) => (
           <li key={idea.title}>
             <button
               type="button"
               onClick={() => onStart(idea)}
-              className="flex h-full w-full flex-col justify-between gap-3 rounded-control bg-ivory p-4 text-left text-text transition-[background-color,transform] hover:bg-background active:scale-[0.99]"
+              className="flex h-full w-full flex-col justify-between gap-2 rounded-control bg-ivory p-3 text-left text-text transition-[background-color,transform] hover:bg-background active:scale-[0.99]"
             >
-              <span className="text-pretty text-[1.0625rem] font-bold leading-snug text-primary">{idea.title}</span>
-              <span className="text-sm font-medium">{idea.category}</span>
+              <span className="text-pretty text-[0.9375rem] font-bold leading-snug text-primary">{idea.title}</span>
+              <span className="text-xs font-medium">{idea.category}</span>
             </button>
           </li>
         ))}

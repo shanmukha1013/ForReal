@@ -15,11 +15,11 @@ const SidePanel = ({ option, index, debate, tally, isOpen, isPending, isLocked, 
   const isWinner = !isOpen && sameId(debate.finalVerdict?.winningOptionId, option._id);
 
   return (
-    <div className={`flex min-w-0 flex-col p-4 sm:p-6 ${tone.panel} ${className}`}>
-      <p className="text-pretty text-lg font-bold leading-tight tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-2xl">{option.label}</p>
+    <div className={`flex min-w-0 flex-col p-4 sm:p-5 ${tone.panel} ${className}`}>
+      <p className="text-pretty text-[1.1rem] font-bold leading-tight tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[1.25rem]">{option.label}</p>
 
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5 sm:mt-5">
-        <span className="tabular text-4xl font-bold tracking-[-0.03em] sm:text-5xl">{total ? `${percent(option.votes, total)}%` : '0'}</span>
+      <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5">
+        <span className="tabular text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{total ? `${percent(option.votes, total)}%` : '0'}</span>
         <span className={`text-sm ${tone.quiet}`}>{total ? plural(option.votes, 'vote') : 'votes'}</span>
       </p>
 
@@ -29,7 +29,7 @@ const SidePanel = ({ option, index, debate, tally, isOpen, isPending, isLocked, 
         <span>{plural(tally.endorsements, 'endorsement')}</span>
       </p>
 
-      <div className="mt-auto pt-5">
+      <div className="mt-auto pt-4">
         {isOpen && !isMine && (
           <Button
             variant={debate.userVote ? tone.switchButton || 'sage' : tone.button}
@@ -99,7 +99,7 @@ export const VotePanel = ({ debate, onUpdate }) => {
   return (
     <section aria-labelledby="vote-heading">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="vote-heading" className="text-xl sm:text-2xl">{isOpen ? 'Where do you stand?' : 'How the vote ended'}</h2>
+        <h2 id="vote-heading" className="text-[1.3rem]">{isOpen ? 'Where do you stand?' : 'How the vote ended'}</h2>
         <span className="text-sm text-muted">{plural(total, 'vote')}</span>
       </div>
 
@@ -120,7 +120,7 @@ export const VotePanel = ({ debate, onUpdate }) => {
         ))}
       </div>
 
-      <VoteBar options={options} totalVotes={total} className="mt-3 h-3" />
+      <VoteBar options={options} totalVotes={total} className="mt-3 h-2.5" />
 
       <div className="mt-3 min-h-6 text-sm text-muted">
         {switched ? (

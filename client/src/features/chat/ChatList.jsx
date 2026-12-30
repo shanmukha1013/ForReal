@@ -323,7 +323,7 @@ export const ChatList = ({ activeId, userId, onSelect, onOpenMessage, onNewChat,
     <div className="flex h-full min-h-0 flex-col">
       {isArchive ? <PanelHeader title="Archived" onBack={() => onView('chats')} /> : (
         <div className="flex h-16 shrink-0 items-center gap-1 pl-5 pr-3">
-          <h2 className="flex-1 text-[1.7rem]">Chats</h2>
+          <h2 className="flex-1 text-[1.45rem]">Chats</h2>
           <button type="button" onClick={onNewChat} className="icon-button" aria-label="New chat" title="New chat"><MessageSquarePlus size={21} aria-hidden="true" /></button>
           <Menu items={menu} label="More"><MoreVertical size={21} aria-hidden="true" /></Menu>
         </div>

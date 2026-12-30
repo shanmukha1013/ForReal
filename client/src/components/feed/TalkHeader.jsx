@@ -1,29 +1,26 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Avatar } from '@/components/ui/Avatar';
 import { Menu } from '@/components/ui/Menu';
 import { timeAgo, displayName } from '@/lib/format';
 
 export const TalkHeader = React.memo(({ talk, isOwner, onEdit, onDelete }) => {
   const author = talk.author || {};
-  const time = <time dateTime={talk.createdAt}>{timeAgo(talk.createdAt)}</time>;
 
   return (
-    <div className="mb-2.5 flex items-start justify-between gap-3">
-      <Link to={`/profile/${author.username}`} className="group flex min-w-0 items-center gap-3 rounded-control">
-        <Avatar src={author.profile?.avatar} username={author.username} size="md" />
-        <span className="min-w-0">
-          <span className="block truncate font-semibold leading-tight group-hover:underline">{displayName(author)}</span>
-          <span className="mt-0.5 block truncate text-[0.8125rem] text-muted">
-            @{author.username || 'unknown'}, {talk.isOptimistic ? 'posting' : time}
-            {talk.isEdited && ' (edited)'}
-          </span>
+    <div className="flex items-start justify-between gap-2">
+      <p className="flex min-w-0 items-baseline gap-1.5 leading-snug">
+        <Link to={`/profile/${author.username}`} className="truncate rounded-chip font-bold hover:underline">{displayName(author)}</Link>
+        <span className="min-w-0 shrink-[2] truncate text-muted">@{author.username || 'unknown'}</span>
+        <span className="shrink-0 whitespace-nowrap text-muted">
+          <span aria-hidden="true">· </span>
+          {talk.isOptimistic ? 'posting' : <time dateTime={talk.createdAt}>{timeAgo(talk.createdAt)}</time>}
+          {talk.isEdited && ' (edited)'}
         </span>
-      </Link>
+      </p>
 
       {isOwner && !talk.isOptimistic && (
-        <div className="-mr-2">
+        <div className="-my-2.5 -mr-2.5 shrink-0">
           <Menu
             label="Talk options"
             items={[
@@ -31,7 +28,7 @@ export const TalkHeader = React.memo(({ talk, isOwner, onEdit, onDelete }) => {
               { label: 'Delete', icon: Trash2, onSelect: () => onDelete(talk._id) },
             ]}
           >
-            <MoreHorizontal size={19} aria-hidden="true" />
+            <MoreHorizontal size={18} aria-hidden="true" />
           </Menu>
         </div>
       )}

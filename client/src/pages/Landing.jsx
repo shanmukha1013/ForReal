@@ -74,8 +74,8 @@ export default function Landing() {
 
   return (
     <div className="min-h-dvh">
-      <header className={`${shell} flex h-[5.5rem] items-center justify-between`}>
-        <Link to="/" className="flex rounded-control" aria-label="ForReal home"><LogoMark size="3.4rem" /></Link>
+      <header className={`${shell} flex h-[4.5rem] items-center justify-between`}>
+        <Link to="/" className="flex rounded-control" aria-label="ForReal home"><LogoMark size="2.6rem" /></Link>
         <nav className="flex items-center gap-1.5" aria-label="Account">
           {isAuthed ? (
             <Button to="/debates" size="sm">Go to the debates</Button>
@@ -91,11 +91,11 @@ export default function Landing() {
       <main>
         <section className={`${shell} pb-16 pt-9 sm:pt-14 lg:pb-24`}>
           <div className="flex items-center justify-between gap-10">
-            <h1 className="text-[clamp(3rem,9.6vw,7.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98] lg:text-[clamp(3rem,8.3vw,7.75rem)]">
+            <h1 className="text-[clamp(2.75rem,9.6vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98] lg:text-[clamp(3rem,6.2vw,5.75rem)]">
               <span className="block text-sage">Don’t just post it.</span>
               <span className="block">Defend it.</span>
             </h1>
-            <span className="hidden shrink-0 lg:block"><LogoMark size="clamp(13rem, 19vw, 19rem)" /></span>
+            <span className="hidden shrink-0 lg:block"><LogoMark size="clamp(10rem, 14vw, 14rem)" /></span>
           </div>
           <div className="mt-7 flex flex-col gap-6 lg:mt-9 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <p className="max-w-[46ch] text-pretty text-lg sm:text-xl">
@@ -111,9 +111,9 @@ export default function Landing() {
           <div className="mt-12 lg:mt-16"><ExampleDebate /></div>
         </section>
 
-        <section className="border-t border-line py-16 lg:py-24">
+        <section className="border-t border-line py-14 lg:py-18">
           <div className={shell}>
-            <h2 className="max-w-[18ch] text-4xl tracking-[-0.03em] sm:text-5xl">A claim has to hold up in front of everyone.</h2>
+            <h2 className="max-w-[18ch] text-3xl tracking-[-0.03em] sm:text-4xl">A claim has to hold up in front of everyone.</h2>
             <p className="mt-4 max-w-[56ch] text-lg text-muted">
               These marks show how an argument is doing, so you can tell a sourced claim from a loud one at a glance.
             </p>
@@ -121,9 +121,9 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="border-t border-line py-16 lg:py-24">
+        <section className="border-t border-line py-14 lg:py-18">
           <div className={shell}>
-            <h2 className="max-w-[18ch] text-4xl tracking-[-0.03em] sm:text-5xl">Every debate has an end.</h2>
+            <h2 className="max-w-[18ch] text-3xl tracking-[-0.03em] sm:text-4xl">Every debate has an end.</h2>
             <dl className="mt-9 divide-y divide-line border-y border-line lg:mt-12">
               {STAGES.map(({ status, title, text }) => (
                 <div key={status} className="grid grid-cols-1 gap-x-10 gap-y-2 py-7 md:grid-cols-[8rem_minmax(0,5fr)_minmax(0,6fr)] md:items-baseline">
@@ -140,7 +140,7 @@ export default function Landing() {
 
         <section className="on-primary bg-primary py-20 text-background lg:py-28">
           <div className={shell}>
-            <h2 className="text-[clamp(2.25rem,5.6vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.04em] !text-ivory">
+            <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.04em] !text-ivory">
               {HOUSE_RULES.map(({ rule }) => <span key={rule} className="block">{rule}</span>)}
             </h2>
             <p className="mt-6 max-w-[48ch] text-lg text-background/85">

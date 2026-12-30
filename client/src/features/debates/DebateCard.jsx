@@ -16,7 +16,7 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
   const isPair = options.length === 2;
 
   return (
-    <article className="card card-interactive group relative p-5 sm:p-7">
+    <article className="card card-interactive group relative p-4">
       <div className="flex items-center gap-2.5">
         <StatusBadge status={debate.status} />
         <span className="truncate text-sm font-medium text-muted">{debate.category}</span>
@@ -27,7 +27,7 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
         )}
       </div>
 
-      <Heading className="mt-3.5 text-[1.45rem] leading-[1.18] sm:text-[1.7rem]">
+      <Heading className="mt-2 text-[1.2rem] leading-snug">
         {/* The whole card is the link; the author link sits above it. */}
         <Link
           to={`/debates/${debate._id}`}
@@ -37,11 +37,11 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
           {debate.title}
         </Link>
       </Heading>
-      {debate.description && <p className="mt-2 line-clamp-2 text-pretty text-muted">{debate.description}</p>}
+      {debate.description && <p className="mt-1 line-clamp-2 text-pretty leading-snug text-muted">{debate.description}</p>}
 
-      <div className="mt-5">
+      <div className="mt-3">
         <VoteBar options={options} totalVotes={total} />
-        <ul className={`mt-2.5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm ${isPair ? 'justify-between' : ''}`}>
+        <ul className={`mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm ${isPair ? 'justify-between' : ''}`}>
           {options.map((opt, i) => (
             <li key={opt._id} className="inline-flex min-w-0 max-w-[48%] items-center gap-1.5">
               <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] border border-primary ${sideTone(i).fill}`} aria-hidden="true" />
@@ -52,7 +52,7 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
         </ul>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-muted">
         <Link to={`/profile/${debate.creator?.username}`} className="relative z-10 flex min-w-0 items-center gap-2 rounded-chip hover:underline">
           <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="xs" />
           <span className="truncate font-medium text-text">{displayName(debate.creator)}</span>

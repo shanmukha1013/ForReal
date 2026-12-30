@@ -18,9 +18,9 @@ export const AuthLayout = () => {
     <div className="grid min-h-dvh grid-cols-1 lg:grid-cols-2">
       <aside className="on-primary hidden bg-primary p-12 text-background lg:flex lg:flex-col lg:justify-between xl:p-16">
         <Link to="/" className="w-fit rounded-control" aria-label="ForReal home">
-          <LogoMark onPrimary size="5rem" />
+          <LogoMark onPrimary size="3.5rem" />
         </Link>
-        <p className="text-[clamp(2.75rem,4.9vw,5rem)] font-bold leading-[1.02] tracking-[-0.04em]">
+        <p className="text-[clamp(2.5rem,4.2vw,4rem)] font-bold leading-[1.02] tracking-[-0.04em]">
           <span className="block">Don’t just post it.</span>
           <span className="block text-ivory">Defend it.</span>
         </p>
@@ -34,9 +34,9 @@ export const AuthLayout = () => {
       </aside>
 
       <main className="flex min-h-dvh flex-col justify-center px-5 py-10 sm:px-10">
-        <div className="mx-auto w-full max-w-[25rem]">
+        <div className="mx-auto w-full max-w-[23rem]">
           <Link to="/" className="mb-10 inline-block rounded-control lg:hidden" aria-label="ForReal home">
-            <LogoMark size="3.75rem" />
+            <LogoMark size="3rem" />
           </Link>
           <Outlet />
         </div>

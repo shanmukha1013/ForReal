@@ -32,7 +32,7 @@ export default function Login() {
 
   return (
     <>
-      <h1 className="text-4xl">Sign in</h1>
+      <h1 className="text-3xl">Sign in</h1>
       <p className="mt-2 text-muted">
         {location.state?.from ? 'Sign in to see that page.' : 'Pick up the argument where you left it.'}
       </p>

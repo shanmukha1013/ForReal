@@ -94,42 +94,22 @@
 }
 
 /*
- * One dial for the size of everything. Type, spacing and controls are all in
- * rem, and percentages keep respecting the reader's own browser setting.
+ * One dial for the size of everything: type, spacing and controls are in rem.
+ * With a mouse, 1rem is 15px, the text size people know from other social
+ * apps. Touch screens keep 16px, which also stops phones zooming into fields.
  */
 @layer base {
   html {
     font-size: 100%;
-    --icon-scale: 1;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 768px) and (pointer: fine) {
     html {
-      font-size: 106.25%;
-      --icon-scale: 1.08;
+      font-size: 93.75%;
     }
-  }
-
-  @media (min-width: 1440px) {
-    html {
-      font-size: 112.5%;
-      --icon-scale: 1.15;
-    }
-  }
-
-  @media (min-width: 1800px) {
-    html {
-      font-size: 118.75%;
-      --icon-scale: 1.22;
-    }
-  }
-
-  /* Icons are drawn at fixed sizes, so they follow the same dial here. */
-  .lucide {
-    zoom: var(--icon-scale);
   }
 
   html,

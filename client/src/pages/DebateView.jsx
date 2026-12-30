@@ -327,7 +327,7 @@ export default function DebateView() {
           </div>
         </div>
 
-        <header className="mt-5">
+        <header className="mt-3">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm font-medium text-muted">
             <StatusBadge status={debate.status} />
             {isOpen ? (
@@ -338,10 +338,10 @@ export default function DebateView() {
             <Link to={`/debates?category=${encodeURIComponent(debate.category)}`} className="rounded-chip hover:underline">{debate.category}</Link>
             {debate.settings?.evidenceRequired && <Mark tone="ivory">Source required</Mark>}
           </div>
-          <h1 className="mt-3.5 max-w-[22ch] text-[2rem] leading-[1.08] tracking-[-0.03em] sm:text-5xl">{debate.title}</h1>
-          <RichText text={debate.description} className="mt-4 max-w-[68ch] text-pretty text-[1.0625rem] leading-relaxed" />
+          <h1 className="mt-2.5 max-w-[32ch] text-[1.6rem] leading-[1.15] tracking-[-0.025em] sm:text-[2rem]">{debate.title}</h1>
+          <RichText text={debate.description} className="mt-2.5 max-w-[72ch] text-pretty leading-normal" />
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-[0.9375rem] text-muted">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] text-muted">
             <Link to={`/profile/${debate.creator?.username}`} className="flex items-center gap-2.5 rounded-chip hover:underline">
               <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="sm" />
               <span><span className="font-semibold text-text">{displayName(debate.creator)}</span> opened this {timeAgo(debate.createdAt)}</span>
@@ -357,13 +357,13 @@ export default function DebateView() {
           </div>
         </header>
 
-        <div className="mt-9 space-y-8">
+        <div className="mt-6 space-y-6">
           <VerdictPanel debate={debate} />
           <VotePanel debate={debate} onUpdate={patchDebate} />
         </div>
 
-        <section aria-labelledby="floor-heading" className="mt-12">
-          <h2 id="floor-heading" className="mb-4 text-2xl sm:text-3xl">Arguments</h2>
+        <section aria-labelledby="floor-heading" className="mt-8">
+          <h2 id="floor-heading" className="mb-3 text-[1.3rem]">Arguments</h2>
 
           {isOpen ? (
             <ArgumentComposer ref={composerRef} debate={debate} onPosted={handlePosted} />
@@ -371,7 +371,7 @@ export default function DebateView() {
             <p className="text-muted">This debate has closed. The arguments stay here to read, but nobody can add to them.</p>
           )}
 
-          <div className="mb-5 mt-6 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4 mt-4 flex flex-wrap items-center justify-between gap-3">
             <Tabs label="Show arguments from" tabs={sideTabs} value={filter.side} onChange={(side) => setFilter((f) => ({ ...f, side }))} />
             <Tabs
               label="Sort arguments"

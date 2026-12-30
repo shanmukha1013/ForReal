@@ -101,7 +101,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
           const canDelete = !comment.isOptimistic && (sameId(user?._id, comment.author?._id) || isTalkOwner);
           return (
             <li key={comment._id} className={`flex gap-2.5 ${comment.isOptimistic ? 'opacity-60' : ''}`}>
-              <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="sm" className="!bg-background" />
+              <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex min-h-8 items-center justify-between gap-2">
                   <span className="flex min-w-0 items-baseline gap-2">

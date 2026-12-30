@@ -12,10 +12,10 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSubmitState } from '@/hooks/useSubmitState';
 
 const Section = ({ title, description, children }) => (
-  <section className="border-t border-line py-8">
-    <h2 className="text-xl">{title}</h2>
+  <section className="border-t border-line py-5 first-of-type:border-t-0 first-of-type:pt-0">
+    <h2 className="text-[1.25rem]">{title}</h2>
     {description && <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>}
-    <div className="mt-5">{children}</div>
+    <div className="mt-4">{children}</div>
   </section>
 );
 

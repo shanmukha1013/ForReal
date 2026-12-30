@@ -26,16 +26,16 @@ const NothingOpen = ({ category, sort }) => {
   const closed = isClosedView ? [] : data?.debates || [];
   return (
     <div>
-      <div className="rounded-card border border-line px-6 py-7">
-        <h2 className="text-xl">
+      <div className="rounded-card border border-line p-4">
+        <h2 className="text-[1.2rem]">
           {isClosedView ? 'No debates have closed yet' : category ? `Nobody is debating ${category.toLowerCase()} right now` : 'No open debates right now'}
         </h2>
         <p className="mt-1 text-muted">Use one of the ideas above, or ask your own question. Everyone will see it here.</p>
       </div>
       {closed.length > 0 && (
-        <section className="mt-9">
-          <h2 className="mb-4 text-2xl">Already argued</h2>
-          <div className="space-y-4">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
+        <section className="mt-6">
+          <h2 className="mb-3 text-[1.25rem]">Already argued</h2>
+          <div className="space-y-3">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
         </section>
       )}
     </div>
@@ -98,9 +98,9 @@ export default function Debates() {
 
       <DebateStarter onStart={start} />
 
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <Tabs label="Sort debates" tabs={SORTS} value={sort} onChange={(value) => updateParam('sort', value === 'trending' ? '' : value)} />
-        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="action !text-base !text-primary">
+        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="action !text-primary">
           {category || 'All topics'} <ChevronDown size={16} strokeWidth={2.25} aria-hidden="true" />
         </Menu>
       </div>
@@ -111,7 +111,7 @@ export default function Debates() {
         ) : debates.length === 0 ? (
           <NothingOpen category={category} sort={sort} />
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-3">
             {debates.map((debate) => <DebateCard key={debate._id} debate={debate} />)}
             {more.page < pages && more.status !== 'error' && (
               <div className="flex justify-center pt-3">

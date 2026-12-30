@@ -57,6 +57,7 @@ export default function TalkView() {
       ) : (
         <Handoff isLoading={!talk} label="Loading talk" skeleton={<TalkSkeletons count={1} />}>
           {talk && (
+            <div className="-mx-4 border-b border-line">
             <TalkCard
               talk={talk}
               onReaction={actions.handleReaction}
@@ -66,6 +67,7 @@ export default function TalkView() {
               onPatch={updateTalk}
               defaultCommentsOpen
             />
+            </div>
           )}
         </Handoff>
       )}

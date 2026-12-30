@@ -20,7 +20,6 @@ export const DEBATE_STARTERS = [
 
 export const TALK_STARTERS = [
   'I changed my mind about ',
-  'Unpopular opinion, and I’ll defend it: ',
+  'Unpopular opinion: ',
   'Convince me that ',
-  'Everyone repeats this, but I’ve never seen a source: ',
 ];

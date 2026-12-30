@@ -36,7 +36,9 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
   }, [content]);
 
   const length = content.length;
-  const canPost = (content.trim().length > 0 || files.length > 0) && length <= MAX_TALK_LENGTH && !isPosting;
+  // A borrowed opening is not a post until somebody finishes it.
+  const isUnfinished = starters.some((s) => s.trim() === content.trim());
+  const canPost = (content.trim().length > 0 || files.length > 0) && !isUnfinished && length <= MAX_TALK_LENGTH && !isPosting;
 
   const addFiles = (event) => {
     const picked = Array.from(event.target.files || []);
@@ -96,9 +98,9 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
   };
 
   return (
-    <section className="rounded-card border border-line-strong bg-background p-4 transition-colors focus-within:border-primary sm:p-5" aria-label="Write a talk">
+    <section className="-mx-4 -mt-4 border-b border-line px-4 pb-2.5 pt-3" aria-label="Write a talk">
       <div className="flex gap-3">
-        <Avatar src={user?.profile?.avatar} username={user?.username} size="lg" className="max-sm:hidden" />
+        <Avatar src={user?.profile?.avatar} username={user?.username} size="md" />
         <div className="min-w-0 flex-1">
           <label htmlFor="composer" className="sr-only">Write a talk</label>
           <textarea
@@ -109,10 +111,10 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
             onKeyDown={(e) => {
               if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') submit();
             }}
-            rows={2}
+            rows={1}
             maxLength={MAX_TALK_LENGTH}
             placeholder="What do you think, and why?"
-            className="block w-full resize-none bg-transparent pt-2 text-xl leading-relaxed focus-visible:outline-none"
+            className="block w-full resize-none bg-transparent py-1.5 text-[1.25rem] leading-snug focus-visible:outline-none"
           />
 
           {files.length > 0 && (
@@ -134,7 +136,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
           )}
 
           {starters.length > 0 && !content && !files.length && (
-            <div className="mt-2 flex gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1 max-sm:[scrollbar-width:none] sm:flex-wrap" role="group" aria-label="Ways to start">
+            <div className="mt-2 flex gap-2 max-sm:-mr-4 max-sm:overflow-x-auto max-sm:py-1 max-sm:pr-4 max-sm:[scrollbar-width:none] sm:flex-wrap" role="group" aria-label="Ways to start">
               {starters.map((text) => (
                 <button
                   key={text}
@@ -146,7 +148,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
                       textareaRef.current?.setSelectionRange(text.length, text.length);
                     });
                   }}
-                  className="shrink-0 rounded-full bg-tint-strong px-3.5 py-1.5 text-left text-[0.9375rem] font-medium text-primary transition-colors hover:bg-ivory pointer-coarse:py-2.5"
+                  className="shrink-0 rounded-full bg-tint-strong px-3 py-1 text-left text-sm font-medium text-primary transition-colors hover:bg-ivory pointer-coarse:py-2.5"
                 >
                   {text.trim().replace(/:$/, '')}
                 </button>
@@ -154,7 +156,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
             </div>
           )}
 
-          <div className="mt-3 flex items-center justify-between gap-3">
+          <div className="mt-2 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}

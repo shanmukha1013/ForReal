@@ -32,7 +32,7 @@ export default function Register() {
 
   return (
     <>
-      <h1 className="text-4xl">Create your account</h1>
+      <h1 className="text-3xl">Create your account</h1>
       <p className="mt-2 text-muted">You need one to vote, argue and reply.</p>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-8 flex flex-col gap-5" noValidate>

@@ -91,11 +91,11 @@ export default function Landing() {
       <main>
         <section className={`${shell} pb-16 pt-9 sm:pt-14 lg:pb-24`}>
           <div className="flex items-center justify-between gap-10">
-            <h1 className="text-[clamp(2.75rem,9.6vw,4.75rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98] lg:text-[clamp(3rem,6.2vw,5.75rem)]">
+            <h1 className="text-[clamp(2.5rem,9.6vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.045em] sm:leading-[0.98]">
               <span className="block text-sage">Don’t just post it.</span>
               <span className="block">Defend it.</span>
             </h1>
-            <span className="hidden shrink-0 lg:block"><LogoMark size="clamp(10rem, 14vw, 14rem)" /></span>
+            <span className="hidden shrink-0 lg:block"><LogoMark size="10rem" /></span>
           </div>
           <div className="mt-7 flex flex-col gap-6 lg:mt-9 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
             <p className="max-w-[46ch] text-pretty text-lg sm:text-xl">
@@ -140,7 +140,7 @@ export default function Landing() {
 
         <section className="on-primary bg-primary py-20 text-background lg:py-28">
           <div className={shell}>
-            <h2 className="text-[clamp(2rem,4.4vw,3.5rem)] font-bold leading-[1.02] tracking-[-0.04em] !text-ivory">
+            <h2 className="text-[clamp(1.75rem,4.4vw,2.75rem)] font-bold leading-[1.02] tracking-[-0.04em] !text-ivory">
               {HOUSE_RULES.map(({ rule }) => <span key={rule} className="block">{rule}</span>)}
             </h2>
             <p className="mt-6 max-w-[48ch] text-lg text-background/85">

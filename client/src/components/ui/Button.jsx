@@ -55,8 +55,9 @@ export const Button = forwardRef(({
   const classes = buttonClasses({ variant, size, fullWidth, className });
 
   if (to) {
+    // A link has nothing to wait for: here `state` is for the page it opens.
     return (
-      <Link ref={ref} to={to} className={classes} {...props}>
+      <Link ref={ref} to={to} state={state} className={classes} {...props}>
         <span className="inline-flex items-center gap-2">{children}</span>
       </Link>
     );

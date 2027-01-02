@@ -62,7 +62,7 @@ export default function Login() {
       </form>
 
       <p className="mt-8 text-base text-muted">
-        New to ForReal? <Link to="/register" className="link">Create an account</Link>
+        New to ForReal? <Link to="/register" state={location.state} className="link">Create an account</Link>
       </p>
     </>
   );

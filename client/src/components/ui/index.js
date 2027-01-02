@@ -6,6 +6,7 @@ export * from './Menu';
 export * from './Tabs';
 export * from './SearchExpand';
 export * from './SearchField';
+export * from './ShareLink';
 export * from './LiquidHeart';
 export * from './Spinner';
 export * from './Skeletons';

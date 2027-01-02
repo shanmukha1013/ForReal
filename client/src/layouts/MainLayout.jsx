@@ -11,16 +11,18 @@ import useChatStore, { selectUnreadChats } from '@/store/useChatStore';
 import { describeNotification } from '@/lib/notifications';
 import { MobileTabBar, MobileTopBar } from './MobileNav';
 import { Sidebar } from './Sidebar';
-import { navItems } from './navItems';
+import { isOpenToAll, navItems } from './navItems';
 
 /*
- * The shell around every signed-in page: the menu, then the page. The grid is
+ * The shell around every page of the app: the menu, then the page. The grid is
  * the same on every route. A page fills the second column with <Page>, or
- * with panes of its own (Messages).
+ * with panes of its own (Messages). Visitors without an account only get the
+ * pages that are open to all.
  */
 export const MainLayout = () => {
   const user = useAuthStore((s) => s.user);
   const status = useAuthStore((s) => s.status);
+  const mayHaveSession = useAuthStore((s) => s.mayHaveSession);
   const logout = useAuthStore((s) => s.logout);
   const unread = useNotificationStore((s) => s.unreadCount);
   const unreadChats = useChatStore(selectUnreadChats);
@@ -48,8 +50,10 @@ export const MainLayout = () => {
     if (link !== pathname) toast(text, { id: notification._id });
   }, isAuthed);
 
-  if (status === 'checking') return <Loader label="Restoring your session" />;
-  if (!isAuthed) return <Navigate to="/login" replace state={{ from: location }} />;
+  const isOpen = isOpenToAll(pathname);
+  // A first visit to an open page does not wait for a session that can't exist.
+  if (status === 'checking' && (mayHaveSession || !isOpen)) return <Loader label="Restoring your session" />;
+  if (!isAuthed && !isOpen) return <Navigate to="/login" replace state={{ from: location }} />;
 
   const handleLogout = async () => {
     await logout();
@@ -57,6 +61,7 @@ export const MainLayout = () => {
   };
 
   const items = navItems(user?.username);
+  const signInState = { from: location };
   const accountItems = [
     { label: 'Profile', icon: User, to: `/profile/${user?.username}` },
     { label: 'Settings', icon: Settings, to: '/settings' },
@@ -70,15 +75,15 @@ export const MainLayout = () => {
 
   return (
     <div className="shell" data-fixed={isChat || undefined}>
-      <ChatSync />
+      {isAuthed && <ChatSync />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[90] focus:rounded-control focus:bg-primary focus:px-4 focus:py-2.5 focus:font-semibold focus:text-background">
         Skip to content
       </a>
 
-      <Sidebar user={user} items={items} badges={badges} accountItems={accountItems} pathname={pathname} />
+      <Sidebar user={user} items={items} badges={badges} accountItems={accountItems} pathname={pathname} signInState={signInState} />
 
       <div className="flex min-h-0 min-w-0 flex-col">
-        {!isThread && <MobileTopBar user={user} unread={unread} accountItems={accountItems} showSearch={pathname !== '/explore'} />}
+        {!isThread && <MobileTopBar user={user} unread={unread} accountItems={accountItems} showSearch={pathname !== '/explore'} signInState={signInState} />}
         <main id="main" tabIndex={-1} className={`min-h-0 flex-1 ${isChat && !isThread ? 'max-md:pb-(--shell-tabs)' : ''}`}>
           <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={null}>

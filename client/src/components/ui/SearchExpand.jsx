@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
+import { searchScope, searchUrl } from '@/lib/searchScope';
 
 const isTyping = (el) => el?.matches?.('input, textarea, select, [contenteditable="true"]');
 
@@ -9,7 +10,7 @@ const isTyping = (el) => el?.matches?.('input, textarea, select, [contenteditabl
  * A search icon that opens into a field. The field is laid over `position:
  * relative` parent space and revealed with a clip that starts at the icon, so
  * nothing around it is pushed. "/" opens it, Escape closes it, and results
- * open on Explore.
+ * open on Explore, or in the Complaint Box when that is where it was opened.
  */
 export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,6 +19,8 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
   const formRef = useRef(null);
   const inputRef = useRef(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  const scope = searchScope(location.pathname);
 
   const open = useCallback(() => {
     const icon = buttonRef.current.getBoundingClientRect();
@@ -55,7 +58,7 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
     const q = query.trim();
     if (!q) return inputRef.current?.focus();
     close();
-    return navigate(`/explore?q=${encodeURIComponent(q)}`);
+    return navigate(searchUrl(location, q));
   };
 
   return (
@@ -65,7 +68,7 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
         type="button"
         className="icon-button"
         onClick={open}
-        aria-label="Search ForReal"
+        aria-label={scope.label}
         aria-expanded={isOpen}
         aria-keyshortcuts="/"
       >
@@ -96,8 +99,8 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Debates, people, talks or #tags"
-          aria-label="Search debates, people and talks"
+          placeholder={scope.placeholder}
+          aria-label={scope.about}
           enterKeyHint="search"
           autoComplete="off"
           className="h-10 min-w-0 flex-1 bg-transparent px-2.5 text-base focus-visible:outline-none"

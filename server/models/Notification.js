@@ -7,10 +7,12 @@ const notificationSchema = new mongoose.Schema({
     required: true,
     index: true
   },
+  // Left out when naming the sender would expose the author of an anonymous
+  // complaint or the person behind a report.
   sender: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
-    required: true
+    required() { return !this.type?.startsWith('complaint'); }
   },
   type: {
     type: String,
@@ -25,7 +27,13 @@ const notificationSchema = new mongoose.Schema({
       'debateEnding', 
       'debateFinished', 
       'aiAnalysisComplete', 
-      'voted'
+      'voted',
+      'complaintComment',
+      'complaintReply',
+      'complaintUpdate',
+      'complaintStatus',
+      'complaintModeration',
+      'complaintReview'
     ],
     required: true
   },
@@ -35,7 +43,7 @@ const notificationSchema = new mongoose.Schema({
   },
   entityModel: {
     type: String,
-    enum: ['Talk', 'Debate', 'Comment', 'DebateComment', 'User'],
+    enum: ['Talk', 'Debate', 'Comment', 'DebateComment', 'User', 'Complaint'],
     required: true
   },
   isRead: {

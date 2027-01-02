@@ -61,6 +61,18 @@ export const writeCache = (key, data) => {
 
 const isFor = (key, name) => key === name || key.startsWith(`${name}:`);
 
+// Applies one change to every remembered answer below `name`, so that a page
+// opened next shows it too. `update` returns what it got if nothing changes.
+export const updateCache = (name, update) => {
+  [...memory.keys()].filter((key) => isFor(key, name)).forEach((key) => {
+    const entry = memory.get(key);
+    const data = update(entry.data);
+    if (data === entry.data) return;
+    memory.set(key, { ...entry, data });
+    persist(key, { ...entry, data });
+  });
+};
+
 // Forgets a key and everything below it: 'debates' covers every debate list.
 export const dropCache = (name) => {
   [...memory.keys()].filter((key) => isFor(key, name)).forEach((key) => memory.delete(key));

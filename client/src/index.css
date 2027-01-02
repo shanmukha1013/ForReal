@@ -494,10 +494,42 @@
     transform: scale(0.98);
   }
 
-  .chip[aria-pressed='true'] {
+  .chip[aria-pressed='true'],
+  .chip:has(:checked) {
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-background);
+  }
+
+  .chip:has(:focus-visible),
+  .choice:has(:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* One of a few options that each need a line of explanation. */
+  .choice {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 0.875rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, box-shadow var(--dur-state) ease;
+  }
+
+  @media (hover: hover) {
+    .choice:hover {
+      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
+    }
+  }
+
+  .choice:has(:checked) {
+    border-color: var(--color-primary);
+    background: var(--color-tint);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
   }
 
   @media (pointer: coarse) {
@@ -620,7 +652,7 @@
     font-weight: 700;
   }
 
-  /* Agree and Disagree: the two halves under a post. */
+  /* Taking a stand: Agree and Disagree under a post, Support under a complaint. */
   .stance {
     display: flex;
     align-items: center;
@@ -654,6 +686,13 @@
     border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-background);
+  }
+
+  .stance:disabled {
+    border-color: var(--color-line);
+    background: var(--color-background);
+    color: var(--color-muted);
+    transform: none;
   }
 
   /* The quiet row under that. Five actions, each in a column of its own, so

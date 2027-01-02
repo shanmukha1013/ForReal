@@ -6,14 +6,15 @@ const { emitToUser } = require('../sockets');
 // Notifications are a side effect: failures are logged, never surfaced to the
 // user whose action triggered them.
 // `system` notifications (e.g. "your debate closed") may target the sender.
-const notify = async ({ recipient, sender, type, entity, entityModel, message, system = false }) => {
+// `isSenderHidden` leaves the sender out of what is stored and sent.
+const notify = async ({ recipient, sender, type, entity, entityModel, message, system = false, isSenderHidden = false }) => {
   if (!recipient || !sender) return null;
   if (!system && recipient.toString() === sender.toString()) return null; // no self-notifications
 
   try {
     const notification = await Notification.create({
       recipient,
-      sender,
+      sender: isSenderHidden ? undefined : sender,
       type,
       entity,
       entityModel,

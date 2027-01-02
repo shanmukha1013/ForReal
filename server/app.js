@@ -21,6 +21,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const userRoutes = require('./routes/userRoutes');
 const searchRoutes = require('./routes/searchRoutes');
+const complaintRoutes = require('./routes/complaintRoutes');
 
 const createApp = () => {
   const app = express();
@@ -82,6 +83,7 @@ const createApp = () => {
   app.use('/api/messages', messageRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/search', searchRoutes);
+  app.use('/api/complaints', complaintRoutes);
 
   app.use(notFound);
   app.use(errorHandler);

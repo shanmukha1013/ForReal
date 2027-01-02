@@ -108,7 +108,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
                     <Link to={`/profile/${comment.author?.username}`} className="truncate rounded-chip font-bold hover:underline">
                       {displayName(comment.author)}
                     </Link>
-                    <span className="min-w-0 shrink-[50] truncate text-muted">@{comment.author?.username}</span>
+                    <span className="min-w-0 shrink-[9999] truncate text-muted">@{comment.author?.username}</span>
                     <span className="shrink-0 text-muted"><span aria-hidden="true">· </span><time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time></span>
                   </p>
                   {canDelete && (

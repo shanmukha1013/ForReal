@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronsUpDown, Plus } from 'lucide-react';
+import { ChevronsUpDown, LogIn, Plus } from 'lucide-react';
 import { useGlide } from '@/hooks/useGlide';
 import { Avatar, Button, LogoMark, Menu } from '@/components/ui';
 import { displayName } from '@/lib/format';
@@ -12,16 +12,17 @@ import { UnreadBadge } from './UnreadBadge';
  * takes nothing from the page: no route may resize, move or restyle it. Its
  * width is --shell-nav, which changes with the window only (icons at first,
  * icons and labels from 1280px). Its border is the left edge of every page.
+ * Without an account it offers one in place of the account menu.
  */
-export const Sidebar = ({ user, items, badges, accountItems, pathname }) => {
+export const Sidebar = ({ user, items, badges, accountItems, pathname, signInState }) => {
   const { containerRef, indicatorRef } = useGlide(pathname);
 
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-3 pb-3 md:flex">
       <Link
-        to="/debates"
+        to={user ? '/debates' : '/'}
         className="flex h-(--shell-bar) shrink-0 items-center self-center rounded-control xl:self-start xl:px-3"
-        aria-label="ForReal, all debates"
+        aria-label={user ? 'ForReal, all debates' : 'ForReal home'}
       >
         <LogoMark size="2.25rem" />
       </Link>
@@ -52,12 +53,22 @@ export const Sidebar = ({ user, items, badges, accountItems, pathname }) => {
         </div>
       </nav>
 
-      <Button to="/debates?new=1" className="mt-4 shrink-0 !px-0" aria-label="Open a debate">
-        <Plus size={20} aria-hidden="true" />
-        <span className="hidden xl:inline">Open a debate</span>
-      </Button>
+      {user ? (
+        <Button to="/debates?new=1" className="mt-4 shrink-0 !px-0" aria-label="Open a debate">
+          <Plus size={20} aria-hidden="true" />
+          <span className="hidden xl:inline">Open a debate</span>
+        </Button>
+      ) : (
+        <>
+          <Button to="/login" state={signInState} className="mt-4 shrink-0 !px-0" aria-label="Sign in">
+            <LogIn size={20} className="xl:hidden" aria-hidden="true" />
+            <span className="hidden xl:inline">Sign in</span>
+          </Button>
+          <Button to="/register" state={signInState} variant="secondary" className="mt-2 shrink-0 !px-0 max-xl:hidden">Create an account</Button>
+        </>
+      )}
 
-      <div className="mt-auto pt-3">
+      {user && <div className="mt-auto pt-3">
         <Menu
           items={accountItems}
           label="Account menu"
@@ -72,7 +83,7 @@ export const Sidebar = ({ user, items, badges, accountItems, pathname }) => {
           </span>
           <ChevronsUpDown size={16} className="hidden text-muted xl:block" aria-hidden="true" />
         </Menu>
-      </div>
+      </div>}
     </aside>
   );
 };

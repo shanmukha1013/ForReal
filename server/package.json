@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "build": "echo \"No build required for server\"",
-    "test": "node --test tests/api.test.js tests/messages.test.js"
+    "role": "node scripts/setRole.js",
+    "test": "node --test tests/api.test.js tests/messages.test.js tests/complaints.test.js"
   },
   "keywords": [],
   "author": "",

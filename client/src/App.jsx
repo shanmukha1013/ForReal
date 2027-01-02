@@ -17,6 +17,9 @@ const load = {
   explore: () => import('@/pages/Explore'),
   debates: () => import('@/pages/Debates'),
   debate: () => import('@/pages/DebateView'),
+  complaints: () => import('@/pages/Complaints'),
+  complaint: () => import('@/pages/ComplaintView'),
+  complaintReview: () => import('@/pages/ComplaintReview'),
   messages: () => import('@/pages/Messages'),
   notifications: () => import('@/pages/Notifications'),
   profile: () => import('@/pages/Profile'),
@@ -31,6 +34,9 @@ const TalkView = lazy(load.talk);
 const Explore = lazy(load.explore);
 const Debates = lazy(load.debates);
 const DebateView = lazy(load.debate);
+const Complaints = lazy(load.complaints);
+const ComplaintView = lazy(load.complaint);
+const ComplaintReview = lazy(load.complaintReview);
 const Messages = lazy(load.messages);
 const Notifications = lazy(load.notifications);
 const Profile = lazy(load.profile);
@@ -38,7 +44,7 @@ const Settings = lazy(load.settings);
 const NotFound = lazy(load.notFound);
 
 const NEXT_PAGES = {
-  authenticated: ['debates', 'home', 'messages', 'debate', 'explore', 'notifications', 'profile', 'talk', 'settings'],
+  authenticated: ['debates', 'home', 'complaints', 'messages', 'debate', 'explore', 'complaint', 'notifications', 'profile', 'talk', 'settings'],
   guest: ['login', 'register', 'debates'],
 };
 
@@ -135,6 +141,9 @@ function App() {
               <Route path="/explore" element={<Explore />} />
               <Route path="/debates" element={<Debates />} />
               <Route path="/debates/:id" element={<DebateView />} />
+              <Route path="/complaints" element={<Complaints />} />
+              <Route path="/complaints/review" element={<ComplaintReview />} />
+              <Route path="/complaints/:id" element={<ComplaintView />} />
               <Route path="/messages" element={<Messages />} />
               <Route path="/notifications" element={<Notifications />} />
               <Route path="/profile/:username" element={<Profile />} />

@@ -1,3 +1,5 @@
+import { displayName } from './format';
+
 const REACTION_VERBS = {
   agree: 'agreed with your talk',
   disagree: 'disagreed with your talk',
@@ -7,6 +9,13 @@ const REACTION_VERBS = {
 
 // Turns a notification document into readable text and a destination link.
 export const describeNotification = (n) => {
+  // The server writes these sentences. Without a sender the sentence stands
+  // alone: it says so when the author wants to stay anonymous.
+  if (n?.entityModel === 'Complaint') {
+    const link = n.type === 'complaintReview' ? '/complaints/review' : `/complaints/${n.entity}`;
+    return { text: n.sender ? `${displayName(n.sender)} ${n.message}` : n.message, link };
+  }
+
   const who = n?.sender?.profile?.displayName || (n?.sender?.username ? `@${n.sender.username}` : 'Someone');
   const isDebate = n?.entityModel === 'Debate';
   const link = n?.entityModel === 'Talk'

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import useAuthStore from '@/store/useAuthStore';
 import { Button, FormAlert, Input } from '@/components/ui';
@@ -10,6 +10,7 @@ import { useSubmitState } from '@/hooks/useSubmitState';
 export default function Register() {
   usePageTitle('Create account');
   const registerUser = useAuthStore((s) => s.register);
+  const location = useLocation();
   const submit = useSubmitState();
   const [formError, setFormError] = useState('');
   const { register, handleSubmit, watch, setError, formState: { errors } } = useForm({
@@ -22,7 +23,7 @@ export default function Register() {
     setFormError('');
     try {
       await submit.run(() => registerUser({ username: username.trim().toLowerCase(), email: email.trim(), password: pw }));
-      toast.success('Your account is ready. Pick a debate and take a side.');
+      toast.success(location.state?.from ? 'Your account is ready.' : 'Your account is ready. Pick a debate and take a side.');
     } catch (error) {
       if (/username/i.test(error.message)) setError('username', { message: error.message }, { shouldFocus: true });
       else if (/email/i.test(error.message)) setError('email', { message: error.message }, { shouldFocus: true });
@@ -87,7 +88,7 @@ export default function Register() {
       </form>
 
       <p className="mt-8 text-base text-muted">
-        Already have an account? <Link to="/login" className="link">Sign in</Link>
+        Already have an account? <Link to="/login" state={location.state} className="link">Sign in</Link>
       </p>
     </>
   );

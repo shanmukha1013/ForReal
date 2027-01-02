@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCheck } from 'lucide-react';
+import { CheckCheck, Megaphone } from 'lucide-react';
 import toast from 'react-hot-toast';
 import apiClient from '@/services/api';
 import useNotificationStore from '@/store/useNotificationStore';
@@ -71,7 +71,7 @@ export default function Notifications() {
   return (
     <Page
       title="Notifications"
-      description="Replies, endorsements, follows and debate results."
+      description="Replies, follows, debate results and complaints."
       actions={unread > 0 && (
         <button type="button" className="action" onClick={markAll}>
           <CheckCheck size={18} aria-hidden="true" /> Mark all as read
@@ -99,7 +99,9 @@ export default function Notifications() {
                     onClick={() => markOne(n)}
                     className={`row row-link flex items-start gap-3 focus-visible:-outline-offset-2 ${n.isRead ? '' : 'bg-tint'}`}
                   >
-                    <Avatar src={n.sender?.profile?.avatar} username={n.sender?.username} size="md" />
+                    {n.sender || n.entityModel !== 'Complaint'
+                      ? <Avatar src={n.sender?.profile?.avatar} username={n.sender?.username} size="md" />
+                      : <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ivory text-primary"><Megaphone size={20} aria-hidden="true" /></span>}
                     <span className="min-w-0 flex-1">
                       <span className="block text-pretty leading-snug">
                         {hasName ? <><strong className="font-bold">{name}</strong>{text.slice(name.length)}</> : text}

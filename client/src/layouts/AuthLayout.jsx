@@ -11,7 +11,9 @@ export const AuthLayout = () => {
 
   if (status === 'checking' && mayHaveSession) return <Loader label="Restoring your session" />;
   if (status === 'authenticated') {
-    return <Navigate to={location.state?.from?.pathname || '/debates'} replace />;
+    // Back to the exact page somebody came from, filters and all.
+    const from = location.state?.from;
+    return <Navigate to={from ? `${from.pathname}${from.search || ''}` : '/debates'} replace />;
   }
 
   return (

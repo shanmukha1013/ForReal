@@ -13,7 +13,8 @@ import { RightRail } from './RightRail';
  *   title, description  what the bar says
  *   leading             a way back, for detail pages
  *   actions             buttons on the right of the bar
- *   aside               false gives the content the room of both columns
+ *   aside               false gives the content the room of both columns;
+ *                       blocks of its own replace the usual ones
  *   hasOwnSearch        for Explore, which is a search field
  */
 export const Page = ({ title, description, leading, actions, aside = true, hasOwnSearch = false, children }) => (
@@ -41,6 +42,6 @@ export const Page = ({ title, description, leading, actions, aside = true, hasOw
       </div>
       {children}
     </div>
-    {aside && <RightRail hasSearch={!hasOwnSearch} />}
+    {aside && <RightRail hasSearch={!hasOwnSearch}>{aside === true ? null : aside}</RightRail>}
   </div>
 );

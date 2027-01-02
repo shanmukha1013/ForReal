@@ -8,8 +8,9 @@ import useChatStore from '@/store/useChatStore';
 import { displayName, plural } from '@/lib/format';
 import { HOUSE_RULES, MARKS } from '@/lib/marks';
 import { contactsQuery, debateListQuery, prefetchDebate } from '@/lib/queries';
+import { searchScope, searchUrl } from '@/lib/searchScope';
 
-const Block = ({ title, link, children }) => (
+export const Block = ({ title, link, children }) => (
   <section className="card overflow-hidden py-3">
     <div className="flex items-baseline justify-between gap-3 px-4">
       <h2 className="text-lg">{title}</h2>
@@ -21,9 +22,10 @@ const Block = ({ title, link, children }) => (
 
 const isTyping = (el) => el?.matches?.('input, textarea, select, [contenteditable="true"]');
 
-// Always at hand beside the page. "/" jumps to it, results open on Explore.
-const Search = () => {
-  const [query, setQuery] = useState('');
+// Always at hand beside the page. "/" jumps to it, results open on Explore, or
+// in the Complaint Box from there.
+const Search = ({ location, scope, initial }) => {
+  const [query, setQuery] = useState(initial);
   const inputRef = useRef(null);
   const navigate = useNavigate();
 
@@ -42,14 +44,26 @@ const Search = () => {
   const submit = (e) => {
     e.preventDefault();
     const q = query.trim();
-    if (q) navigate(`/explore?q=${encodeURIComponent(q)}`);
+    if (q || initial) navigate(searchUrl(location, q));
+  };
+  const clear = () => {
+    setQuery('');
+    if (initial) navigate(searchUrl(location, ''));
   };
 
   return (
     <form role="search" onSubmit={submit} className="sticky top-0 z-10 flex h-(--shell-bar) items-center bg-background">
-      <SearchField ref={inputRef} value={query} onChange={setQuery} label="Search ForReal" placeholder="Search ForReal" aria-keyshortcuts="/" />
+      <SearchField ref={inputRef} value={query} onChange={setQuery} onClear={clear} label={scope.label} placeholder={scope.label} aria-keyshortcuts="/" />
     </form>
   );
+};
+
+// Starts again with what is being searched for when that changes.
+const RailSearch = () => {
+  const location = useLocation();
+  const scope = searchScope(location.pathname);
+  const shown = (location.pathname === '/complaints' && new URLSearchParams(location.search).get('q')) || '';
+  return <Search key={`${scope.path}:${shown}`} location={location} scope={scope} initial={shown} />;
 };
 
 const OpenDebates = () => {
@@ -128,26 +142,31 @@ const useMeasuredHeight = () => {
   return ref;
 };
 
-export const RightRail = ({ hasSearch = true }) => {
+// `children` are a page's own blocks. They take the place of the usual ones.
+export const RightRail = ({ hasSearch = true, children }) => {
   const { pathname } = useLocation();
   const reducedMotion = useReducedMotion();
   const railRef = useMeasuredHeight();
   return (
     <section ref={railRef} className="page-aside hidden min-w-0 self-start lg:block" aria-label="More on ForReal">
-      {hasSearch && <Search />}
+      {hasSearch && <RailSearch />}
       <div className={`space-y-4 ${hasSearch ? 'pt-1' : 'pt-3'}`}>
-        {!['/debates', '/explore'].includes(pathname) && <OpenDebates />}
-        <People />
-        <Block title="What the marks mean">
-          <dl className="mt-2.5 space-y-3 px-4 pb-1">
-            {MARKS.map(({ id, tone, label, text }) => (
-              <div key={id}>
-                <dt><Mark tone={tone}>{label}</Mark></dt>
-                <dd className="mt-1 text-sm text-muted">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </Block>
+        {children || (
+          <>
+            {!['/debates', '/explore'].includes(pathname) && <OpenDebates />}
+            <People />
+            <Block title="What the marks mean">
+              <dl className="mt-2.5 space-y-3 px-4 pb-1">
+                {MARKS.map(({ id, tone, label, text }) => (
+                  <div key={id}>
+                    <dt><Mark tone={tone}>{label}</Mark></dt>
+                    <dd className="mt-1 text-sm text-muted">{text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Block>
+          </>
+        )}
         <footer className="px-4 pb-2 text-sm text-muted">
           <h2 className="sr-only">House rules</h2>
           <ul className="space-y-1">

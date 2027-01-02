@@ -42,6 +42,24 @@ export const TalkSkeletons = ({ count = 3 }) => (
   </Repeat>
 );
 
+export const ComplaintSkeletons = ({ count = 3 }) => (
+  <Repeat count={count} className="rows">
+    <div className="row post">
+      <Skeleton className="h-12 w-12 shrink-0 !rounded-full max-sm:!h-10 max-sm:!w-10" />
+      <div className="min-w-0 flex-1">
+        <Skeleton className="mt-0.5 h-4 w-44" />
+        <Skeleton className="mt-2 h-3.5 w-32" />
+        <div className="mt-4 flex gap-2"><Skeleton className="h-7 w-20" /><Skeleton className="h-7 w-32" /></div>
+        <Skeleton className="mt-3.5 h-5 w-4/5" />
+        <Skeleton className="mt-4 h-4 w-full" />
+        <Skeleton className="mt-2.5 h-4 w-full" />
+        <Skeleton className="mt-2.5 h-4 w-2/3" />
+        <div className="mt-5 flex items-center gap-4"><Skeleton className="h-11 w-42 !rounded-control" /><Skeleton className="h-4 w-20" /></div>
+      </div>
+    </div>
+  </Repeat>
+);
+
 export const ArgumentSkeletons = ({ count = 2, columns = false }) => (
   <Repeat count={count} className={columns ? 'grid grid-cols-2 gap-6' : 'space-y-4'}>
     <div className="card p-4 sm:p-5">

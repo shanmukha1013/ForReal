@@ -1,26 +1,9 @@
 import React from 'react';
-import { Bookmark, CircleCheck, CircleX, MessageCircle, Share2, ThumbsDown } from 'lucide-react';
-import toast from 'react-hot-toast';
-import { CopyButton } from '@/components/ui/CopyButton';
+import { Bookmark, CircleCheck, CircleX, MessageCircle, ThumbsDown } from 'lucide-react';
 import { LiquidHeart } from '@/components/ui/LiquidHeart';
+import { ShareLink } from '@/components/ui/ShareLink';
 import { VoteBar } from '@/components/ui/VoteBar';
-import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { compact } from '@/lib/format';
-
-const ShareButton = ({ url }) => {
-  const share = async () => {
-    try {
-      await navigator.share({ title: 'A talk on ForReal', url });
-    } catch (error) {
-      if (error?.name !== 'AbortError') toast.error('Sharing didn’t work. Try again.');
-    }
-  };
-  return (
-    <button type="button" onClick={share} className="post-action" aria-label="Share talk" title="Share">
-      <Share2 size={18} aria-hidden="true" />
-    </button>
-  );
-};
 
 // The two sides of a post. Both halves are always equally wide, and the count
 // sits at the far end, so a new vote never moves anything.
@@ -44,8 +27,6 @@ const Action = ({ label, count = 0, showLabel = false, children, ...props }) => 
 
 // Agree and disagree lead because ForReal is about positions, not applause.
 export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment, commentsOpen }) => {
-  // Phones get their own share sheet; everywhere else copying is quicker.
-  const isTouch = useMediaQuery('(pointer: coarse)');
   const url = `${window.location.origin}/talks/${talk._id}`;
   const countOf = (type) => talk.reactionsCount?.[type] || 0;
   const is = (type) => talk.userReaction === type;
@@ -74,7 +55,7 @@ export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment
         <Action label={talk.isBookmarked ? 'Remove bookmark' : 'Bookmark'} aria-pressed={Boolean(talk.isBookmarked)} onClick={() => onBookmark(talk._id)}>
           <Bookmark size={18} className={talk.isBookmarked ? 'fill-primary' : ''} aria-hidden="true" />
         </Action>
-        {isTouch && navigator.share ? <ShareButton url={url} /> : <CopyButton text={url} iconOnly className="post-action" />}
+        <ShareLink url={url} title="A talk on ForReal" label="Share talk" />
       </div>
     </>
   );

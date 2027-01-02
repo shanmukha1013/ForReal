@@ -10,7 +10,7 @@ import { notificationsQuery } from '@/lib/queries';
 import { Avatar, Button, EmptyState, ErrorState, Handoff, RowSkeletons } from '@/components/ui';
 import { Page } from '@/layouts/Page';
 import { describeNotification } from '@/lib/notifications';
-import { timeAgo } from '@/lib/format';
+import { displayName, timeAgo } from '@/lib/format';
 
 export default function Notifications() {
   usePageTitle('Notifications');
@@ -74,11 +74,11 @@ export default function Notifications() {
       description="Replies, endorsements, follows and debate results."
       actions={unread > 0 && (
         <button type="button" className="action" onClick={markAll}>
-          <CheckCheck size={17} strokeWidth={2.25} aria-hidden="true" /> Mark all as read
+          <CheckCheck size={18} aria-hidden="true" /> Mark all as read
         </button>
       )}
     >
-      <Handoff isLoading={first.status === 'loading'} label="Loading notifications" skeleton={<div className="panel-first"><RowSkeletons count={5} isPanel /></div>}>
+      <Handoff isLoading={first.status === 'loading'} label="Loading notifications" skeleton={<RowSkeletons count={5} isPanel />}>
         {first.status === 'error' ? (
           <ErrorState title="Your notifications didn’t load" message={first.error?.message} onRetry={first.retry} />
         ) : items.length === 0 ? (
@@ -86,22 +86,27 @@ export default function Notifications() {
             When somebody replies to your argument, endorses it or follows you, you’ll see it here.
           </EmptyState>
         ) : (
-          <ul className="panel panel-first">
+          <ul className="rows">
             {items.map((n) => {
               const { text, link } = describeNotification(n);
+              // The name leads; the rest of the sentence is read after it.
+              const name = displayName(n.sender);
+              const hasName = text.startsWith(`${name} `);
               return (
                 <li key={n._id}>
                   <Link
                     to={link}
                     onClick={() => markOne(n)}
-                    className="flex items-start gap-3 px-4 py-3 transition-colors hover:bg-tint focus-visible:-outline-offset-2"
+                    className={`row row-link flex items-start gap-3 focus-visible:-outline-offset-2 ${n.isRead ? '' : 'bg-tint'}`}
                   >
                     <Avatar src={n.sender?.profile?.avatar} username={n.sender?.username} size="md" />
                     <span className="min-w-0 flex-1">
-                      <span className={`block text-pretty leading-snug ${n.isRead ? 'text-muted' : 'font-semibold'}`}>{text}</span>
+                      <span className="block text-pretty leading-snug">
+                        {hasName ? <><strong className="font-bold">{name}</strong>{text.slice(name.length)}</> : text}
+                      </span>
                       <time dateTime={n.createdAt} className="mt-0.5 block text-sm text-muted">{timeAgo(n.createdAt)}</time>
                     </span>
-                    {!n.isRead && <span className="mt-0.5 shrink-0 rounded-chip bg-primary px-2 py-1 text-xs font-semibold leading-none text-background">New</span>}
+                    {!n.isRead && <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-primary"><span className="sr-only">New</span></span>}
                   </Link>
                 </li>
               );

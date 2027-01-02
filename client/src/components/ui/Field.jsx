@@ -10,13 +10,13 @@ const FieldShell = ({ id, label, hint, error, counter, children, className = '' 
             {label}
           </label>
         )}
-        {counter && <span className="tabular text-[0.8125rem] text-muted">{counter}</span>}
+        {counter && <span className="tabular text-sm text-muted">{counter}</span>}
       </div>
     )}
     {children}
     {error ? (
       <p id={`${id}-error`} role="alert" className="flex animate-fade items-start gap-1.5 text-sm font-medium text-text">
-        <AlertTriangle size={15} className="mt-0.5 shrink-0" strokeWidth={2.25} aria-hidden="true" />
+        <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
         {error}
       </p>
     ) : hint ? (

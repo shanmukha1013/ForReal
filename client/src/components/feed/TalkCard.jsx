@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Avatar } from '@/components/ui/Avatar';
 import useAuthStore from '@/store/useAuthStore';
 import { sameId } from '@/lib/format';
@@ -9,11 +9,20 @@ import { TalkMedia } from './TalkMedia';
 import { ReactionBar } from './ReactionBar';
 import { CommentSection } from './CommentSection';
 
-export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, onUpdate, onPatch, defaultCommentsOpen = false }) => {
+const CONTROLS = 'a, button, input, textarea, label, form, [data-stay]';
+
+/*
+ * One post in the timeline: a fixed column for the avatar, and one column for
+ * everything else, so names, text, images and actions share a left edge.
+ * In a list the whole row opens the post; on the post's own page it does not.
+ */
+export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, onUpdate, onPatch, isPage = false }) => {
   const userId = useAuthStore((s) => s.user?._id);
+  const navigate = useNavigate();
   const [isEditing, setIsEditing] = useState(false);
-  const [commentsOpen, setCommentsOpen] = useState(defaultCommentsOpen);
+  const [commentsOpen, setCommentsOpen] = useState(isPage);
   const isOwner = sameId(userId, talk.author?._id);
+  const opens = !isPage && !isEditing && !talk.isOptimistic;
 
   const toggleComments = useCallback(() => setCommentsOpen((open) => !open), []);
   const handleCountChange = useCallback(
@@ -21,9 +30,17 @@ export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, on
     [onPatch, talk._id, talk.commentsCount]
   );
 
+  // A shortcut for the mouse. The time next to the name is the real link.
+  const openTalk = (e) => {
+    if (!opens || !e.currentTarget.contains(e.target) || e.target.closest(CONTROLS)) return;
+    if (window.getSelection()?.toString()) return;
+    navigate(`/talks/${talk._id}`);
+  };
+
   return (
     <article
-      className={`flex gap-3 px-4 pt-3 ${commentsOpen ? 'pb-4' : 'pb-1'} [content-visibility:auto] [contain-intrinsic-size:auto_120px] ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
+      onClick={openTalk}
+      className={`row flex gap-3 !pb-1 [content-visibility:auto] [contain-intrinsic-size:auto_120px] ${opens ? 'row-link cursor-pointer' : ''} ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
       aria-busy={talk.isOptimistic || undefined}
     >
       {/* The name next to it is the same link. */}

@@ -37,7 +37,7 @@ export const TalkFeed = ({ feed, empty }) => {
 
     return (
       <>
-        <div className="panel">
+        <div className="rows">
           {talks.map((talk) => (
             <TalkCard
               key={talk._id}
@@ -55,11 +55,11 @@ export const TalkFeed = ({ feed, empty }) => {
 
         {isLoading && <div className="flex justify-center py-6"><Spinner size={22} /></div>}
         {error && (
-          <p role="alert" className="py-5 text-center text-[0.9375rem]">
+          <p role="alert" className="py-5 text-center">
             The rest of the feed didn’t load. <button type="button" className="link" onClick={() => fetchTalks()}>Try again</button>
           </p>
         )}
-        {!hasMore && <p className="py-6 text-center text-sm text-muted">You’ve reached the end.</p>}
+        {!hasMore && <p className="py-8 text-center text-sm text-muted">You’ve reached the end.</p>}
       </>
     );
   };

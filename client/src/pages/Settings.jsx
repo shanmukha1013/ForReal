@@ -13,9 +13,9 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSubmitState } from '@/hooks/useSubmitState';
 
 const Section = ({ title, description, children }) => (
-  <section className="card p-4">
-    <h2 className="text-[1.125rem]">{title}</h2>
-    {description && <p className="mt-1 text-[0.9375rem] text-muted">{description}</p>}
+  <section className="block-x !py-5">
+    <h2 className="text-lg">{title}</h2>
+    {description && <p className="mt-0.5 text-sm text-muted">{description}</p>}
     <div className="mt-4">{children}</div>
   </section>
 );
@@ -92,13 +92,13 @@ const ProfileSection = () => {
               className="icon-button absolute -bottom-1 -right-2 !h-10 !w-10 !rounded-full border border-line-strong !bg-background hover:!bg-tint-strong"
               aria-label="Change profile photo"
             >
-              <Camera size={18} strokeWidth={2} />
+              <Camera size={18} />
             </button>
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={pickAvatar} />
           </div>
-          <div className="text-[0.9375rem]">
+          <div>
             <p className="font-semibold">Profile photo</p>
-            <p className="text-muted">JPG, PNG, WEBP or GIF, up to 5 MB.</p>
+            <p className="text-sm text-muted">JPG, PNG, WEBP or GIF, up to 5 MB.</p>
             {avatarFile && <p role="status" className="mt-1 font-medium text-primary">New photo chosen. Save your profile to use it.</p>}
           </div>
         </div>
@@ -210,22 +210,22 @@ export default function Settings() {
 
   return (
     <Page title="Settings" description="Your profile, your password and this device.">
-      <div className="space-y-(--page-gap)">
+      <div>
         <ProfileSection />
         <SecuritySection />
         {!reducedMotion && (
           <Section title="Introduction">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="text-[0.9375rem] text-muted">A ten-second film about what ForReal is for.</p>
+              <p className="text-sm text-muted">A ten-second film about what ForReal is for.</p>
               <Button to="/welcome?replay=1" variant="secondary" size="sm">Watch the intro</Button>
             </div>
           </Section>
         )}
         <Section title="Sign out">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[0.9375rem] text-muted">You’ll need your password to get back in on this device.</p>
+            <p className="text-sm text-muted">You’ll need your password to get back in on this device.</p>
             <Button variant="danger" size="sm" onClick={signOut} isLoading={isLeaving} loadingLabel="Signing out">
-              <LogOut size={16} strokeWidth={2} aria-hidden="true" /> Sign out
+              <LogOut size={18} aria-hidden="true" /> Sign out
             </Button>
           </div>
         </Section>

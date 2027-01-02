@@ -110,7 +110,7 @@ export const ArgumentComposer = forwardRef(({ debate, onPosted }, ref) => {
       onSubmit={submit}
       noValidate
       onFocus={() => setIsExpanded(true)}
-      className={`rounded-card border bg-background p-4 transition-colors sm:p-5 ${isOpen ? 'border-primary' : 'border-line-strong'}`}
+      className={`rounded-card border bg-background p-4 transition-colors sm:p-5 ${isOpen ? 'border-primary' : 'border-line'}`}
     >
       <label htmlFor={`${id}-argument`} className="text-lg font-bold tracking-[-0.01em] text-primary">Make your case</label>
       <textarea
@@ -127,7 +127,7 @@ export const ArgumentComposer = forwardRef(({ debate, onPosted }, ref) => {
         maxLength={MAX_ARGUMENT_LENGTH}
         rows={isOpen ? 4 : 1}
         placeholder="Say what you think, then why."
-        className="mt-1.5 block w-full resize-none bg-transparent text-[1.0625rem] leading-relaxed focus-visible:outline-none"
+        className="mt-1.5 block w-full resize-none bg-transparent text-base leading-relaxed focus-visible:outline-none"
       />
 
       {isOpen && (

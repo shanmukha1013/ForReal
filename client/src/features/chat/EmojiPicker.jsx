@@ -139,14 +139,14 @@ export default function EmojiPicker({ onPick, autoFocus = true, className = '' }
               title={label}
               className={`flex h-10 flex-1 items-center justify-center border-b-[3px] transition-colors ${isActive ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-primary'}`}
             >
-              <Icon size={18} strokeWidth={2.1} aria-hidden="true" />
+              <Icon size={18} aria-hidden="true" />
             </button>
           );
         })}
       </div>
       <label className="relative mx-3 mb-1 mt-3 block">
         <span className="sr-only">Search emoji</span>
-        <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+        <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
           ref={searchRef}
           type="search"

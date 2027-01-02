@@ -72,7 +72,7 @@ export const MessageMenu = ({ message, anchor, isMine, userId, startWithPicker, 
               </button>
             ))}
             <button type="button" role="menuitem" className="icon-button !rounded-full bg-tint-strong" aria-label="More emoji" onClick={() => setShowPicker(true)}>
-              <Plus size={19} strokeWidth={2.4} />
+              <Plus size={20} />
             </button>
           </div>
         )}
@@ -84,9 +84,9 @@ export const MessageMenu = ({ message, anchor, isMine, userId, startWithPicker, 
               role="menuitem"
               data-first={i === 0 ? '' : undefined}
               onClick={() => { onClose(); onAction(id, message); }}
-              className="flex min-h-10 w-full items-center gap-3 rounded-[0.45rem] px-3 text-left text-[0.9375rem] font-medium transition-colors hover:bg-tint-strong focus-visible:bg-tint-strong focus-visible:-outline-offset-2 pointer-coarse:min-h-11"
+              className="flex min-h-10 w-full items-center gap-3 rounded-[0.45rem] px-3 text-left text-base font-medium transition-colors hover:bg-tint-strong focus-visible:bg-tint-strong focus-visible:-outline-offset-2 pointer-coarse:min-h-11"
             >
-              <Icon size={17} strokeWidth={2} className="shrink-0 text-primary" aria-hidden="true" />
+              <Icon size={18} className="shrink-0 text-primary" aria-hidden="true" />
               {label}
             </button>
           ))}

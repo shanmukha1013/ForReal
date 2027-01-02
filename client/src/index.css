@@ -41,9 +41,11 @@
  *   sage        #789575  changed my mind, illustrations, secondary accents
  *   terracotta  #B8593B  needs proof, challenge this. Nothing else.
  *   text        #1A231C  body text
+ *   muted       #6B7280  handles, times, counts and other second-level text
  *
  * Measured contrast (WCAG 2.2):
- *   text/background 16.1  primary/background 9.8   muted/background 6.0
+ *   text/background 16.1  primary/background 9.8   muted/background 4.8
+ *   muted/tint 4.5        (not on tint-strong: 4.1)
  *   primary/ivory 7.8     ivory/primary 7.8        text/ivory 12.9
  *   text/sage 4.9         white/sage 3.3 (never use for text)
  *   terracotta/background 4.6   terracotta/ivory 3.7 (keep it on white)
@@ -60,14 +62,33 @@
   /* Derived, never independent hues. */
   --color-primary-hover: color-mix(in srgb, var(--color-primary) 82%, var(--color-text));
   --color-terracotta-hover: color-mix(in srgb, var(--color-terracotta) 86%, var(--color-text));
-  --color-muted: color-mix(in srgb, var(--color-text) 70%, var(--color-background));
-  --color-line: color-mix(in srgb, var(--color-text) 13%, var(--color-background));
+  --color-muted: #6B7280;
+  --color-line: color-mix(in srgb, var(--color-text) 11%, var(--color-background));
   --color-line-strong: color-mix(in srgb, var(--color-text) 52%, var(--color-background));
-  --color-tint: color-mix(in srgb, var(--color-primary) 6%, var(--color-background));
-  --color-tint-strong: color-mix(in srgb, var(--color-primary) 12%, var(--color-background));
+  --color-tint: color-mix(in srgb, var(--color-primary) 3.5%, var(--color-background));
+  --color-tint-strong: color-mix(in srgb, var(--color-primary) 9%, var(--color-background));
 
   --font-*: initial;
   --font-sans: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /*
+   * The type scale. Inside the app these are the only sizes:
+   *   xs    badges, marks, the time in a chat
+   *   sm    handles under a name, counts, hints, buttons in a row
+   *   base  posts, messages, names, fields
+   *   lg    the menu, a title inside a card
+   *   xl    page titles, debate questions
+   */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.35;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.4;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.3;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.25;
 
   --radius-*: initial;
   --radius-chip: 0.375rem;
@@ -93,32 +114,30 @@
   --dur-glide: 340ms;
 
   /*
-   * The layout of the whole app, in one place. The menu is a column of its
-   * own at the left edge, so what a page contains can never move or resize
-   * it. These values change with the window, never with the route.
+   * The layout of the whole app, in one place: menu, page, related things.
+   * The three columns stand side by side as one block in the middle of the
+   * window. These values change with the window, never with the route.
    */
-  --shell-nav: 4.5rem;     /* menu: icons on tablets, labels from 1024px */
-  --shell-bar: 3.75rem;    /* logo row, page bar and chat headers share a height */
+  --shell-nav: 4.5rem;     /* menu: icons, and labels from 1280px */
+  --shell-bar: 3.75rem;    /* logo row, page bar, search and chat headers */
   --shell-tabs: calc(3.9rem + env(safe-area-inset-bottom)); /* phone tab bar */
-  --page-pad: 1rem;        /* from the edge of a page to its content */
-  --page-gap: 1.25rem;     /* between blocks, and between the two columns */
-  --page-max: 72rem;       /* widest a page gets, its padding included */
-  --page-aside: 22rem;     /* the column of related things */
-  --chat-list: 18rem;
+  --page-main: 45rem;      /* the middle column at its widest */
+  --page-aside: 20rem;     /* the column of related things, from 1024px */
+  --page-gap: 1.25rem;     /* between the middle and the right column */
+  --page-pad: 1rem;        /* from the edge of a column to its content */
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 48rem) {
   :root {
-    --shell-nav: 16.5rem;
-    --page-pad: 1.5rem;
-    --chat-list: 19rem;
+    --page-pad: 1.25rem;
   }
 }
 
 @media (min-width: 80rem) {
   :root {
-    --page-gap: 1.5rem;
-    --chat-list: 23rem;
+    --shell-nav: 16.5rem;
+    --page-aside: 23rem;
+    --page-gap: 1.75rem;
   }
 }
 
@@ -135,11 +154,6 @@
     scrollbar-gutter: stable;
     /* What is scrolled to stops below the bar that stays at the top. */
     scroll-padding-block: calc(var(--shell-bar) + 1rem) calc(var(--shell-tabs) + 1rem);
-  }
-
-  /* Chat panes scroll by themselves: no gutter beside the wallpaper. */
-  html:has(.shell[data-fixed]) {
-    scrollbar-gutter: auto;
   }
 
   @media (min-width: 768px) and (pointer: fine) {
@@ -250,8 +264,19 @@
     appearance: none;
   }
 
+  /* One icon family. The line keeps its thickness whatever size the icon is
+     drawn at, so a small icon never looks thinner than a big one. */
+  .lucide {
+    flex-shrink: 0;
+    stroke-width: var(--icon-stroke, 1.75);
+  }
+
+  .lucide > * {
+    vector-effect: non-scaling-stroke;
+  }
+
   ::placeholder {
-    color: color-mix(in srgb, var(--color-text) 62%, var(--color-background));
+    color: var(--color-muted);
     opacity: 1;
   }
 
@@ -271,12 +296,19 @@
 }
 
 @layer components {
-  /* ── Shell and page frame. The sizes are the tokens at the top. ── */
+  /* ── Shell and page. The sizes are the tokens at the top. ── */
   .shell {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
     min-height: 100dvh;
+    margin-inline: auto;
+    line-height: 1.4;
+  }
+
+  /* Second-level text on a tinted or ivory surface is a step darker. */
+  .on-tint {
+    --color-muted: #565D69;
   }
 
   .shell[data-fixed] {
@@ -288,34 +320,41 @@
   @media (min-width: 48rem) {
     .shell {
       grid-template-columns: var(--shell-nav) minmax(0, 1fr);
+      max-width: calc(var(--shell-nav) + var(--page-main));
     }
   }
 
-  /* The bar and the content under it share this frame, so their edges align. */
-  .page-frame {
-    width: 100%;
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding-inline: var(--page-pad);
+  @media (min-width: 64rem) {
+    .shell {
+      max-width: calc(var(--shell-nav) + var(--page-main) + var(--page-aside) + 2 * var(--page-gap));
+      padding-right: var(--page-gap);
+    }
   }
 
-  .page-body {
+  /* The middle column, and the right one where the page has it. A page
+     without (a debate, the messages) fills the room of both. */
+  .page {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    column-gap: var(--page-gap);
-    padding-top: var(--page-gap);
+  }
+
+  .page-main {
+    min-width: 0;
     padding-bottom: calc(var(--shell-tabs) + 2rem);
   }
 
   @media (min-width: 48rem) {
-    .page-body {
+    .page-main {
+      min-height: 100dvh;
       padding-bottom: 4rem;
+      border-right: 1px solid var(--color-line);
     }
   }
 
-  @media (min-width: 80rem) {
-    .page-body-aside {
+  @media (min-width: 64rem) {
+    .page[data-aside] {
       grid-template-columns: minmax(0, 1fr) var(--page-aside);
+      column-gap: var(--page-gap);
     }
   }
 
@@ -323,39 +362,93 @@
      read to the end without a scrollbar of its own. */
   .page-aside {
     position: sticky;
-    top: min(
-      calc(var(--shell-bar) + var(--page-gap)),
-      calc(100dvh - var(--aside-height, 0px) - var(--page-gap))
-    );
+    top: min(0px, calc(100dvh - var(--aside-height, 0px) - var(--page-gap)));
   }
 
-  /* A run of rows: edge to edge on a phone, a card from tablets up. Rows
-     bring their own 1rem of padding. */
-  .panel {
-    margin-inline: calc(var(--page-pad) * -1);
+  /* ── What a middle column is made of: blocks and rows that run from edge to
+     edge and end in a hairline. Nothing in it is a floating card. ── */
+  .block-x {
+    padding: 1rem var(--page-pad);
     border-bottom: 1px solid var(--color-line);
   }
 
-  .panel > * + * {
-    border-top: 1px solid var(--color-line);
+  .rows > * {
+    border-bottom: 1px solid var(--color-line);
   }
 
-  /* Touches the page bar on a phone. */
-  .panel-first {
-    margin-top: calc(var(--page-gap) * -1);
+  .row {
+    display: block;
+    padding: 0.75rem var(--page-pad);
   }
 
-  @media (min-width: 48rem) {
-    .panel {
-      margin-inline: 0;
-      overflow: clip;
-      border: 1px solid var(--color-line);
-      border-radius: var(--radius-card);
+  @media (hover: hover) {
+    .row-link {
+      transition: background-color var(--dur-state) ease;
     }
 
-    .panel-first {
-      margin-top: 0;
+    .row-link:hover {
+      background-color: var(--color-tint);
     }
+  }
+
+  /* The heading over a run of rows. */
+  .block-title {
+    padding: 1rem var(--page-pad) 0.5rem;
+  }
+
+  /* The strip under the page bar: tabs on the left, one choice on the right. */
+  .tab-strip {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .tab {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    max-width: 13rem;
+    height: 3rem;
+    padding-inline: 0.875rem;
+    color: var(--color-muted);
+    font-weight: 600;
+    transition: background-color var(--dur-state) ease, color var(--dur-state) ease;
+  }
+
+  /* The first tab's word starts where the text of the page starts. */
+  .tab-strip > [role]:first-child .tab:first-of-type {
+    margin-left: calc(var(--page-pad) - 0.875rem);
+  }
+
+  .tab-strip > [role]:last-child:not(:first-child) .tab:last-of-type {
+    margin-right: calc(var(--page-pad) - 0.875rem);
+  }
+
+  .tab:focus-visible {
+    outline-offset: -3px;
+  }
+
+  @media (hover: hover) {
+    .tab:hover {
+      background: var(--color-tint);
+      color: var(--color-primary);
+    }
+  }
+
+  .tab[aria-pressed='true'],
+  .tab[aria-selected='true'] {
+    color: var(--color-primary);
+  }
+
+  .tab-line::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.875rem 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--color-primary);
   }
 
   /* A small choice: a topic, a filter, a way to start a post. */
@@ -364,19 +457,21 @@
     flex-shrink: 0;
     align-items: center;
     height: 2rem;
-    padding-inline: 0.8rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-control);
-    background: var(--color-tint-strong);
+    background: var(--color-background);
     color: var(--color-primary);
-    font-size: 0.875rem;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: 500;
     white-space: nowrap;
-    transition: background-color var(--dur-state) ease, transform var(--dur-press) ease;
+    transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease, transform var(--dur-press) ease;
   }
 
   @media (hover: hover) {
     .chip:hover {
-      background: var(--color-ivory);
+      border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-background));
+      background: var(--color-tint);
     }
   }
 
@@ -385,6 +480,7 @@
   }
 
   .chip[aria-pressed='true'] {
+    border-color: var(--color-primary);
     background: var(--color-primary);
     color: var(--color-background);
   }
@@ -395,42 +491,11 @@
     }
   }
 
-  /* A bordered choice as tall as a strip of tabs, to stand next to one. */
-  .control-outline {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    height: 2.75rem;
-    padding-inline: 0.9rem 0.75rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
-    color: var(--color-primary);
-    font-size: 0.875rem;
-    font-weight: 600;
-    transition: border-color var(--dur-state) ease;
-  }
-
-  .control-outline:hover,
-  .control-outline[aria-expanded='true'] {
-    border-color: var(--color-primary);
-  }
-
   /* A bordered surface, for things that are objects: a debate, a dialog. */
   .card {
     background: var(--color-background);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
-  }
-
-  .card-interactive {
-    transition: border-color var(--dur-state) ease, box-shadow var(--dur-state) ease;
-  }
-
-  @media (hover: hover) {
-    .card-interactive:hover {
-      border-color: color-mix(in srgb, var(--color-primary) 45%, var(--color-background));
-      box-shadow: var(--shadow-raise);
-    }
   }
 
   .field {
@@ -456,6 +521,37 @@
     outline: none;
     border-color: var(--color-primary);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-sage) 45%, transparent);
+  }
+
+  /* Searching, everywhere: see SearchField. */
+  .search-field {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 2.625rem;
+    padding-inline: 0.875rem 0.3rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-background);
+    color: var(--color-muted);
+    transition: border-color var(--dur-state) ease, box-shadow var(--dur-state) ease;
+  }
+
+  .search-field:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 1px var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  .search-field > input {
+    min-width: 0;
+    flex: 1;
+    height: 100%;
+    padding-inline: 0.625rem;
+    background: transparent;
+    color: var(--color-text);
+    outline: none;
+    text-overflow: ellipsis;
   }
 
   /* Errors are told by weight, icon and words. Terracotta is not an error colour. */
@@ -502,11 +598,99 @@
     opacity: 0.55;
   }
 
-  /* Translucent, so it reads the same on white and on ivory. */
+  /* Chosen: green words and a filled icon. No box, so the row keeps its edge. */
   .action[aria-pressed='true'],
   .action[aria-expanded='true'] {
-    background-color: color-mix(in srgb, var(--color-primary) 13%, transparent);
     color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  /* The row under a post. Seven actions, each in a column of its own, so the
+     icons of every post stand exactly under those of the post before it. */
+  .post-actions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) 2.5rem 2.25rem;
+    margin-inline: -0.625rem;
+  }
+
+  @media (min-width: 40rem) {
+    .post-actions {
+      grid-template-columns: 7.25rem 8.5rem 4.5rem 4.5rem 4.5rem 1fr 2.5rem;
+    }
+
+    /* The bookmark starts the group on the right. */
+    .post-actions > :nth-child(6) {
+      justify-self: end;
+    }
+  }
+
+  .post-action {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 0.375rem;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0.625rem;
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color var(--dur-state) ease, color var(--dur-state) ease, transform var(--dur-press) ease;
+  }
+
+  .post-action[aria-pressed='true'],
+  .post-action[aria-expanded='true'] {
+    color: var(--color-primary);
+    font-weight: 700;
+  }
+
+  .post-action:active {
+    transform: scale(0.94);
+  }
+
+  @media (hover: hover) {
+    .post-action:hover {
+      background-color: var(--color-tint-strong);
+      color: var(--color-primary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .post-action {
+      min-width: 100%;
+      height: 2.75rem;
+    }
+
+    .post-actions > :nth-child(6) {
+      min-width: 2.5rem;
+    }
+  }
+
+  @media (max-width: 39.99rem) {
+    .post-action {
+      gap: 0.25rem;
+      padding-right: 0;
+    }
+  }
+
+  /* A word above a button that has just done something. */
+  .bubble-tip {
+    position: absolute;
+    bottom: calc(100% + 0.25rem);
+    left: 50%;
+    padding: 0.25rem 0.5rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-text);
+    color: var(--color-background);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    line-height: 1.2;
+    translate: -50% 0;
+    animation: fade 0.16s ease-out both;
+    pointer-events: none;
   }
 
   /* The two contextual prompts that may use terracotta. */

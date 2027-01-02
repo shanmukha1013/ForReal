@@ -38,7 +38,7 @@ export const InfoDialog = ({ message, onClose }) => (
           { label: 'Sent', icon: Check, value: message.createdAt },
         ].map(({ label, icon: Icon, value, fallback, strong }) => (
           <div key={label} className="flex items-center gap-3 py-3.5">
-            <Icon size={20} strokeWidth={strong ? 2.75 : 2} className={strong ? 'text-primary' : 'text-text/45'} aria-hidden="true" />
+            <Icon size={20} className={strong ? 'text-primary [--icon-stroke:2.5]' : 'text-text/45'} aria-hidden="true" />
             <dt className="flex-1 font-semibold">{label}</dt>
             <dd className="text-muted">{value ? fullTime(value) : fallback}</dd>
           </div>
@@ -129,7 +129,7 @@ export const ForwardDialog = ({ messages, userId, onClose }) => {
                   <span className="block truncate text-sm text-muted">@{person.username}</span>
                 </span>
                 <span className={`flex h-5 w-5 items-center justify-center rounded-chip border-2 ${isChosen ? 'border-primary bg-primary text-background' : 'border-line-strong'}`}>
-                  {isChosen && <Check size={13} strokeWidth={3.5} aria-hidden="true" />}
+                  {isChosen && <Check size={14} className="[--icon-stroke:2.5]" aria-hidden="true" />}
                 </span>
               </button>
             </li>
@@ -168,11 +168,11 @@ export const Lightbox = ({ message, title, onClose }) => {
         </span>
         {media.id && (
           <button type="button" onClick={() => downloadMedia(media).catch((e) => toast.error(e.message))} className="icon-button !text-background hover:!bg-background/15" aria-label="Download photo">
-            <Download size={21} aria-hidden="true" />
+            <Download size={20} aria-hidden="true" />
           </button>
         )}
         <button type="button" onClick={onClose} autoFocus className="icon-button !text-background hover:!bg-background/15" aria-label="Close photo">
-          <X size={23} aria-hidden="true" />
+          <X size={24} aria-hidden="true" />
         </button>
       </div>
       {/* Pressing beside the photo closes it; the button above does the same for keyboards. */}

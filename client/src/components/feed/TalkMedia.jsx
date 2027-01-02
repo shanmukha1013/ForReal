@@ -6,7 +6,7 @@ export const TalkMedia = React.memo(({ media }) => {
   const single = media.length === 1;
 
   return (
-    <div className={`mb-3 grid gap-0.5 overflow-hidden rounded-control border border-line ${single ? 'grid-cols-1' : 'grid-cols-2'}`}>
+    <div className={`mb-1 mt-2.5 grid gap-0.5 overflow-hidden rounded-card border border-line ${single ? 'grid-cols-1' : 'grid-cols-2'}`}>
       {media.map((item, index) => {
         const src = resolveMediaUrl(item.url);
         const spanTwo = media.length === 3 && index === 2;

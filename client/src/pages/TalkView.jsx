@@ -45,10 +45,10 @@ export default function TalkView() {
         <button
           type="button"
           onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/home'))}
-          className="icon-button -ml-2.5"
+          className="icon-button -ml-2"
           aria-label="Back"
         >
-          <ArrowLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+          <ArrowLeft size={20} aria-hidden="true" />
         </button>
       )}
     >
@@ -61,7 +61,7 @@ export default function TalkView() {
       ) : (
         <Handoff isLoading={!talk} label="Loading talk" skeleton={<TalkSkeletons count={1} />}>
           {talk && (
-            <div className="panel panel-first">
+            <div className="rows">
               <TalkCard
                 talk={talk}
                 onReaction={actions.handleReaction}
@@ -69,7 +69,7 @@ export default function TalkView() {
                 onDelete={actions.handleDelete}
                 onUpdate={actions.handleUpdate}
                 onPatch={updateTalk}
-                defaultCommentsOpen
+                isPage
               />
             </div>
           )}

@@ -24,7 +24,7 @@ const Recording = ({ recorder, onSend }) => (
       <span className="truncate text-sm text-muted">{recorder.isFull ? 'Five minutes is the longest it can be' : 'Recording'}</span>
     </div>
     <button type="button" onClick={onSend} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-background transition-transform hover:bg-primary-hover active:scale-95" aria-label="Send voice message">
-      <SendHorizontal size={21} aria-hidden="true" />
+      <SendHorizontal size={20} aria-hidden="true" />
     </button>
   </div>
 );
@@ -164,7 +164,7 @@ export const Composer = forwardRef(({
               aria-label="Emoji"
               aria-expanded={isPickerOpen}
             >
-              <Smile size={22} aria-hidden="true" />
+              <Smile size={24} aria-hidden="true" />
             </button>
             <label htmlFor="message-input" className="sr-only">Message</label>
             <textarea
@@ -195,7 +195,7 @@ export const Composer = forwardRef(({
             />
             {!editing && (
               <Menu items={attachItems} label="Attach a file" triggerClassName="icon-button my-0.5 !rounded-full">
-                <Plus size={23} aria-hidden="true" />
+                <Plus size={24} aria-hidden="true" />
               </Menu>
             )}
           </div>
@@ -208,11 +208,11 @@ export const Composer = forwardRef(({
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-95 disabled:opacity-50"
               aria-label={editing ? 'Save changes' : 'Send message'}
             >
-              {editing ? <Check size={22} strokeWidth={2.75} aria-hidden="true" /> : <SendHorizontal size={21} aria-hidden="true" />}
+              {editing ? <Check size={20} aria-hidden="true" /> : <SendHorizontal size={20} aria-hidden="true" />}
             </button>
           ) : (
             <button type="button" onClick={record} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-background transition-[background-color,transform] hover:bg-primary-hover active:scale-95" aria-label="Record a voice message">
-              <Mic size={22} aria-hidden="true" />
+              <Mic size={20} aria-hidden="true" />
             </button>
           )}
         </div>

@@ -16,7 +16,7 @@ export const ArgumentBody = ({ content, isReply = false }) => {
       {quote && (
         <blockquote className="mb-2 rounded-control bg-tint px-3 py-2 text-sm italic text-muted">“{quote}”</blockquote>
       )}
-      <RichText text={body} className={`leading-relaxed ${isReply ? 'text-[0.9375rem]' : 'text-base'}`} />
+      <RichText text={body} className={`leading-relaxed ${isReply ? 'text-base' : 'text-base'}`} />
     </div>
   );
 };
@@ -37,9 +37,9 @@ export const Sources = ({ references, onIvory = false }) =>
               <span className="block font-semibold">
                 Source: <span className="underline decoration-sage decoration-[1.5px] underline-offset-4 group-hover/source:decoration-primary">{hostname(ref.url) || ref.title || 'link'}</span>
               </span>
-              {linkPath(ref.url) && <span className="mt-0.5 block truncate text-[0.8125rem] text-text">{linkPath(ref.url)}</span>}
+              {linkPath(ref.url) && <span className="mt-0.5 block truncate text-sm text-text">{linkPath(ref.url)}</span>}
             </span>
-            <ArrowUpRight size={17} strokeWidth={2.25} className="shrink-0" aria-hidden="true" />
+            <ArrowUpRight size={18} className="shrink-0" aria-hidden="true" />
             <span className="sr-only">(opens in a new tab)</span>
           </a>
         </li>

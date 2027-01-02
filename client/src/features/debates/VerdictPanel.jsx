@@ -9,7 +9,7 @@ export const VerdictPanel = ({ debate }) => {
 
   return (
     <section className="rounded-card bg-ivory p-5 sm:p-7" aria-labelledby="verdict-heading">
-      <h2 id="verdict-heading" className="text-[1.3rem]">
+      <h2 id="verdict-heading" className="text-xl">
         {winner ? `“${winner.label}” won the vote` : total ? 'The vote ended in a tie' : 'Nobody voted'}
       </h2>
       <p className="mt-2 text-text">

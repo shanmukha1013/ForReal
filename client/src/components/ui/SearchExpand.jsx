@@ -69,7 +69,7 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
         aria-expanded={isOpen}
         aria-keyshortcuts="/"
       >
-        <Search size={20} strokeWidth={2.25} aria-hidden="true" />
+        <Search size={20} aria-hidden="true" />
       </button>
       <form
         ref={formRef}
@@ -90,7 +90,7 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
           isOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
         } ${fieldClassName}`}
       >
-        <Search size={19} strokeWidth={2.25} className="ml-3 shrink-0 text-primary" aria-hidden="true" />
+        <Search size={20} className="ml-3 shrink-0 text-primary" aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -108,7 +108,7 @@ export const SearchExpand = ({ className = '', fieldClassName = '' }) => {
           onClick={() => (query ? (setQuery(''), inputRef.current?.focus()) : close({ refocus: true }))}
           aria-label={query ? 'Clear search' : 'Close search'}
         >
-          <X size={18} strokeWidth={2.25} aria-hidden="true" />
+          <X size={18} aria-hidden="true" />
         </button>
       </form>
     </div>

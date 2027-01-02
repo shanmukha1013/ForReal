@@ -68,7 +68,7 @@ const ThreadSearch = ({ conversationId, onJump, onClose }) => {
     <div className="flex items-center gap-1 border-b border-line bg-background px-3 py-2" role="search">
       <label className="relative min-w-0 flex-1">
         <span className="sr-only">Search in this chat</span>
-        <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+        <Search size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
         <input
           type="search"
           autoFocus
@@ -85,8 +85,8 @@ const ThreadSearch = ({ conversationId, onJump, onClose }) => {
       <span className="tabular min-w-20 text-center text-sm text-muted" role="status">
         {state.results && (state.results.length ? `${state.index + 1} of ${state.results.length}` : 'No matches')}
       </span>
-      <button type="button" className="icon-button" onClick={() => move(1)} disabled={!state.results?.length} aria-label="Older match"><ArrowUp size={19} aria-hidden="true" /></button>
-      <button type="button" className="icon-button" onClick={() => move(-1)} disabled={!state.results?.length} aria-label="Newer match"><ArrowDown size={19} aria-hidden="true" /></button>
+      <button type="button" className="icon-button" onClick={() => move(1)} disabled={!state.results?.length} aria-label="Older match"><ArrowUp size={20} aria-hidden="true" /></button>
+      <button type="button" className="icon-button" onClick={() => move(-1)} disabled={!state.results?.length} aria-label="Newer match"><ArrowDown size={20} aria-hidden="true" /></button>
       <button type="button" className="icon-button" onClick={onClose} aria-label="Close search"><X size={20} aria-hidden="true" /></button>
     </div>
   );
@@ -423,7 +423,7 @@ export const Thread = ({ conversation, userId, jumpTo, onJumped, onBack }) => {
     >
       {selected ? (
         <header className="flex h-(--shell-bar) shrink-0 items-center gap-1 border-b border-line bg-background px-2 sm:px-4" aria-label="Selected messages">
-          <button type="button" onClick={() => setSelected(null)} className="icon-button" aria-label="Stop selecting"><X size={21} aria-hidden="true" /></button>
+          <button type="button" onClick={() => setSelected(null)} className="icon-button" aria-label="Stop selecting"><X size={20} aria-hidden="true" /></button>
           <span className="tabular flex-1 pl-2 font-semibold" role="status">{selected.length} selected</span>
           {[
             { label: 'Copy', icon: Copy, run: () => { handlers.current.copy({ content: chosen.map((m) => m.content).filter(Boolean).join('\n') }); setSelected(null); } },
@@ -438,16 +438,16 @@ export const Thread = ({ conversation, userId, jumpTo, onJumped, onBack }) => {
         </header>
       ) : (
         <header className="flex h-(--shell-bar) shrink-0 items-center gap-1.5 border-b border-line bg-background px-2 sm:px-4">
-          <button type="button" onClick={onBack} className="icon-button md:!hidden" aria-label="Back to chats"><ArrowLeft size={22} aria-hidden="true" /></button>
+          <button type="button" onClick={onBack} className="icon-button md:!hidden" aria-label="Back to chats"><ArrowLeft size={20} aria-hidden="true" /></button>
           <Link to={`/profile/${other?.username}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-control">
             <Avatar src={other?.profile?.avatar} username={other?.username} size="md" />
             <span className="min-w-0">
-              <span className="block truncate text-[1.0625rem] font-bold leading-tight">{name}</span>
+              <span className="block truncate text-base font-bold leading-tight">{name}</span>
               <span className="block truncate text-sm text-muted" aria-live="polite">{headerStatus}</span>
             </span>
           </Link>
           <button type="button" onClick={() => setIsSearching((v) => !v)} className="icon-button max-sm:hidden" aria-label="Search in this chat" aria-expanded={isSearching}><Search size={20} aria-hidden="true" /></button>
-          <Menu items={menuItems} label="Chat options"><MoreVertical size={21} aria-hidden="true" /></Menu>
+          <Menu items={menuItems} label="Chat options"><MoreVertical size={20} aria-hidden="true" /></Menu>
         </header>
       )}
 
@@ -527,7 +527,7 @@ export const Thread = ({ conversation, userId, jumpTo, onJumped, onBack }) => {
             className="absolute bottom-4 right-4 z-[4] flex h-11 w-11 animate-fade items-center justify-center rounded-full bg-background text-primary shadow-float"
             aria-label={below.count ? `Newest messages, ${below.count} new` : 'Newest messages'}
           >
-            <ArrowDown size={21} aria-hidden="true" />
+            <ArrowDown size={20} aria-hidden="true" />
             {below.count > 0 && <span className="tabular absolute -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-background">{below.count}</span>}
           </button>
         )}

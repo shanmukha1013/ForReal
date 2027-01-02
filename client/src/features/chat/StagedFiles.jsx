@@ -30,7 +30,7 @@ export const StagedFiles = ({ files, onRemove, onAdd, onCancel, onSend }) => {
       }}
     >
       <div className="flex items-center gap-2 px-3 py-2.5">
-        <button type="button" onClick={onCancel} className="icon-button" aria-label="Don’t send"><X size={22} aria-hidden="true" /></button>
+        <button type="button" onClick={onCancel} className="icon-button" aria-label="Don’t send"><X size={20} aria-hidden="true" /></button>
         <p className="min-w-0 flex-1 truncate font-semibold">{isPhoto ? 'Send photo' : current.file.name}</p>
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center px-6">
@@ -38,7 +38,7 @@ export const StagedFiles = ({ files, onRemove, onAdd, onCancel, onSend }) => {
           <img src={current.url} alt="Preview" className="max-h-full max-w-full rounded-control object-contain shadow-raise" />
         ) : (
           <div className="flex flex-col items-center gap-3 rounded-card bg-background px-12 py-10 text-center shadow-raise">
-            <FileText size={56} strokeWidth={1.4} className="text-primary" aria-hidden="true" />
+            <FileText size={56} className="text-primary" aria-hidden="true" />
             <p className="max-w-xs font-semibold [overflow-wrap:anywhere]">{current.file.name}</p>
             <p className="text-sm text-muted">{fileKind(current.file.name)}, {fileSize(current.file.size)}</p>
           </div>
@@ -61,17 +61,17 @@ export const StagedFiles = ({ files, onRemove, onAdd, onCancel, onSend }) => {
                 aria-pressed={current === f}
                 className={`flex h-14 w-14 items-center justify-center overflow-hidden rounded-control border-2 bg-background ${current === f ? 'border-primary' : 'border-line'}`}
               >
-                {f.meta.type === 'document' ? <FileText size={22} aria-hidden="true" /> : <img src={f.url} alt="" className="h-full w-full object-cover" />}
+                {f.meta.type === 'document' ? <FileText size={20} aria-hidden="true" /> : <img src={f.url} alt="" className="h-full w-full object-cover" />}
               </button>
               {files.length > 1 && (
                 <button type="button" onClick={() => onRemove(f)} aria-label={`Remove file ${i + 1}`} className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-text text-background">
-                  <X size={13} strokeWidth={3} aria-hidden="true" />
+                  <X size={14} aria-hidden="true" />
                 </button>
               )}
             </span>
           ))}
           <button type="button" onClick={() => addRef.current.click()} className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control border-2 border-dashed border-line-strong text-primary" aria-label="Add photos">
-            <Plus size={22} aria-hidden="true" />
+            <Plus size={20} aria-hidden="true" />
           </button>
           <input ref={addRef} type="file" accept={PHOTO_TYPES.join(',')} multiple hidden onChange={(e) => { onAdd([...e.target.files]); e.target.value = ''; }} aria-label="Add photos" />
         </div>
@@ -79,7 +79,7 @@ export const StagedFiles = ({ files, onRemove, onAdd, onCancel, onSend }) => {
           <label htmlFor="file-caption" className="sr-only">Caption</label>
           <input id="file-caption" ref={captionRef} value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={2000} placeholder="Add a caption" autoComplete="off" className="h-12 min-w-0 flex-1 rounded-full border border-line bg-background px-5 focus-visible:outline-none focus:border-sage" />
           <button type="submit" className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-background hover:bg-primary-hover" aria-label={files.length > 1 ? `Send ${files.length} files` : 'Send file'}>
-            <SendHorizontal size={21} aria-hidden="true" />
+            <SendHorizontal size={20} aria-hidden="true" />
             {files.length > 1 && <span className="tabular absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-text px-1 text-xs font-bold">{files.length}</span>}
           </button>
         </div>

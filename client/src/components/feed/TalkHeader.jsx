@@ -14,15 +14,20 @@ export const TalkHeader = React.memo(({ talk, isOwner, onEdit, onDelete }) => {
         <span className="min-w-0 shrink-[2] truncate text-muted">@{author.username || 'unknown'}</span>
         <span className="shrink-0 whitespace-nowrap text-muted">
           <span aria-hidden="true">· </span>
-          {talk.isOptimistic ? 'posting' : <time dateTime={talk.createdAt}>{timeAgo(talk.createdAt)}</time>}
+          {talk.isOptimistic ? 'posting' : (
+            <Link to={`/talks/${talk._id}`} className="rounded-chip hover:underline">
+              <time dateTime={talk.createdAt} title={new Date(talk.createdAt).toLocaleString()}>{timeAgo(talk.createdAt)}</time>
+            </Link>
+          )}
           {talk.isEdited && ' (edited)'}
         </span>
       </p>
 
       {isOwner && !talk.isOptimistic && (
-        <div className="-my-2.5 -mr-2.5 shrink-0">
+        <div className="-my-2 -mr-2 shrink-0">
           <Menu
             label="Talk options"
+            triggerClassName="icon-button !h-9 !w-9 !text-muted hover:!text-primary"
             items={[
               { label: 'Edit', icon: Pencil, onSelect: onEdit },
               { label: 'Delete', icon: Trash2, onSelect: () => onDelete(talk._id) },

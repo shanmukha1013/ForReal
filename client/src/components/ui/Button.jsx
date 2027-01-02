@@ -18,7 +18,7 @@ const VARIANTS = {
 
 const SIZES = {
   sm: 'h-10 px-3.5 text-sm pointer-coarse:h-11',
-  md: 'h-11 px-5 text-[0.9375rem]',
+  md: 'h-11 px-5 text-base',
   lg: 'h-13 px-6 text-base',
 };
 
@@ -76,7 +76,7 @@ export const Button = forwardRef(({
       aria-disabled={isBusy || current === 'success' || undefined}
       aria-busy={isBusy || undefined}
       data-state={current}
-      className={`${classes} disabled:opacity-50 aria-disabled:cursor-default`}
+      className={`${classes} disabled:!border-transparent disabled:!bg-tint-strong disabled:!text-muted aria-disabled:cursor-default`}
       {...props}
       onClick={(e) => {
         if (isBusy || current === 'success') {
@@ -91,13 +91,13 @@ export const Button = forwardRef(({
         {loadingLabel && <Face shown={face === 'loading'}>{loadingLabel}</Face>}
         {successLabel && (
           <Face shown={face === 'success'}>
-            {face === 'success' && <DrawnCheck size={17} />}
+            {face === 'success' && <DrawnCheck size={18} />}
             {successLabel}
           </Face>
         )}
         {state && (
           <Face shown={face === 'error'}>
-            <RotateCcw size={15} strokeWidth={2.5} aria-hidden="true" /> {errorLabel}
+            <RotateCcw size={16} aria-hidden="true" /> {errorLabel}
           </Face>
         )}
       </span>

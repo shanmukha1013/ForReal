@@ -10,7 +10,7 @@ export default function Home() {
   const composerRef = useRef(null);
 
   return (
-    <Page title="Feed" description="Short takes that are open to challenge. For a proper vote, open a debate.">
+    <Page title="Feed" description="Short takes that are open to challenge.">
       <CreateTalk
         ref={composerRef}
         onOptimistic={feed.prependTalk}
@@ -22,8 +22,8 @@ export default function Home() {
       <TalkFeed
         feed={feed}
         empty={(
-          <div className="card p-4 max-md:mt-4">
-            <h2 className="text-[1.125rem]">Nobody has posted yet</h2>
+          <div className="block-x">
+            <h2 className="text-lg">Nobody has posted yet</h2>
             <p className="mt-1 text-muted">Yours would be the first. Start with something you actually believe.</p>
             <button type="button" className="link mt-3" onClick={() => composerRef.current?.focus()}>Write a talk</button>
           </div>

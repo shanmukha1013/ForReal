@@ -10,7 +10,7 @@ const Column = ({ option, index, total, isOpen, onArgue, children }) => {
       <header className={`sticky top-3 z-10 mb-4 flex min-h-14 items-center justify-between gap-3 rounded-card border border-primary py-2 pl-4 pr-2 ${tone.panel}`}>
         <h3 className="min-w-0 !text-current">
           <span className="block truncate text-base font-bold leading-tight tracking-normal">{option.label}</span>
-          <span className={`block text-[0.8125rem] font-normal tracking-normal ${tone.quiet}`}>{plural(total, 'argument')}</span>
+          <span className={`block text-sm font-normal tracking-normal ${tone.quiet}`}>{plural(total, 'argument')}</span>
         </h3>
         {isOpen && <Button size="sm" variant={tone.button} onClick={onArgue}>Argue this side</Button>}
       </header>
@@ -33,7 +33,7 @@ export const ArgumentColumns = ({ debate, args, isOpen, onArgue, renderArgument 
           return (
             <Column key={option._id} option={option} index={i} total={total} isOpen={isOpen} onArgue={() => onArgue(option._id)}>
               {own.length ? own.map((a) => renderArgument(a, { showSide: false })) : (
-                <p className="rounded-card border border-dashed border-line-strong px-5 py-10 text-center text-[0.9375rem] text-muted">
+                <p className="rounded-card border border-dashed border-line-strong px-5 py-10 text-center text-base text-muted">
                   {total > 0
                     ? 'Load more to see the arguments on this side.'
                     : isOpen ? 'Nobody has argued this side yet.' : 'Nobody argued this side.'}

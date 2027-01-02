@@ -278,15 +278,16 @@ export default function DebateView() {
   const isCreator = sameId(user?._id, debate?.creator?._id);
   const inFrame = (content, actions) => (
     <Page
+      title="Debate"
       aside={false}
       leading={(
-        <Link to="/debates" className="action -ml-2.5">
-          <ArrowLeft size={17} strokeWidth={2.25} aria-hidden="true" /> All debates
+        <Link to="/debates" className="icon-button -ml-2" aria-label="All debates" title="All debates">
+          <ArrowLeft size={20} aria-hidden="true" />
         </Link>
       )}
       actions={actions}
     >
-      {content}
+      <div className="px-(--page-pad) py-5">{content}</div>
     </Page>
   );
 
@@ -338,10 +339,10 @@ export default function DebateView() {
             <Link to={`/debates?category=${encodeURIComponent(debate.category)}`} className="rounded-chip hover:underline">{debate.category}</Link>
             {debate.settings?.evidenceRequired && <Mark tone="ivory">Source required</Mark>}
           </div>
-          <h1 className="mt-2.5 max-w-[32ch] text-[1.6rem] leading-[1.15] tracking-[-0.025em] sm:text-[2rem]">{debate.title}</h1>
-          <RichText text={debate.description} className="mt-2.5 max-w-[72ch] text-pretty leading-normal" />
+          <h2 className="mt-2.5 max-w-[32ch] text-[1.6rem] leading-[1.15] tracking-[-0.025em] sm:text-[2rem]">{debate.title}</h2>
+          <RichText text={debate.description} className="mt-2 max-w-[72ch] text-pretty" />
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.9375rem] text-muted">
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
             <Link to={`/profile/${debate.creator?.username}`} className="flex items-center gap-2.5 rounded-chip hover:underline">
               <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="sm" />
               <span><span className="font-semibold text-text">{displayName(debate.creator)}</span> opened this {timeAgo(debate.createdAt)}</span>
@@ -363,7 +364,7 @@ export default function DebateView() {
         </div>
 
         <section aria-labelledby="floor-heading" className="mt-8">
-          <h2 id="floor-heading" className="mb-3 text-[1.25rem]">Arguments</h2>
+          <h2 id="floor-heading" className="mb-3 text-xl">Arguments</h2>
 
           {isOpen ? (
             <ArgumentComposer ref={composerRef} debate={debate} onPosted={handlePosted} />
@@ -371,7 +372,7 @@ export default function DebateView() {
             <p className="text-muted">This debate has closed. The arguments stay here to read, but nobody can add to them.</p>
           )}
 
-          <div className="mb-4 mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="tab-strip -mx-(--page-pad) mb-5 mt-2 flex-wrap">
             <Tabs label="Show arguments from" tabs={sideTabs} value={filter.side} onChange={(side) => setFilter((f) => ({ ...f, side }))} />
             <Tabs
               label="Sort arguments"
@@ -381,7 +382,7 @@ export default function DebateView() {
             />
           </div>
 
-          <p className={`text-[0.9375rem] text-muted ${typingUser ? 'mb-4 animate-fade' : ''}`} role="status">
+          <p className={`text-sm text-muted ${typingUser ? 'mb-4 animate-fade' : ''}`} role="status">
             {typingUser && `@${typingUser} is writing an argument`}
           </p>
 

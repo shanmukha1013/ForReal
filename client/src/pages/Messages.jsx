@@ -14,13 +14,13 @@ const Welcome = ({ onNewChat, onStarred }) => (
   <div className="chat-wallpaper flex h-full items-center justify-center p-6 text-center">
     <div className="card flex w-full max-w-[25rem] flex-col items-center p-6 shadow-raise">
       <LogoMark size="3rem" />
-      <h2 className="mt-4 text-[1.25rem]">Take it to the chat</h2>
+      <h2 className="mt-4 text-xl">Take it to the chat</h2>
       <p className="mt-1.5 text-balance leading-snug text-muted">Settle a debate one to one. Send photos, voice messages, documents and as many emoji as you need.</p>
       <div className="mt-5 grid w-full grid-cols-2 gap-2.5">
         <Button onClick={onNewChat}><MessageSquarePlus size={18} aria-hidden="true" /> New chat</Button>
-        <Button variant="secondary" onClick={onStarred}><Star size={17} aria-hidden="true" /> Starred</Button>
+        <Button variant="secondary" onClick={onStarred}><Star size={18} aria-hidden="true" /> Starred</Button>
       </div>
-      <p className="mt-4 flex items-center gap-2 text-sm text-muted"><Search size={15} aria-hidden="true" /> Search finds words in every chat.</p>
+      <p className="mt-4 flex items-center gap-2 text-sm text-muted"><Search size={16} aria-hidden="true" /> Search finds words in every chat.</p>
     </div>
   </div>
 );
@@ -74,7 +74,7 @@ export default function Messages() {
   const showThread = Boolean(activeId || startWith);
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-1 md:grid-cols-[var(--chat-list)_minmax(0,1fr)]">
+    <div className="grid h-full min-h-0 grid-cols-1 md:grid-cols-[18rem_minmax(0,1fr)] md:border-r md:border-line lg:grid-cols-[var(--page-aside)_minmax(0,1fr)]">
       <h1 className="sr-only">Messages</h1>
       <aside className={`min-h-0 border-line bg-background md:block md:border-r ${showThread ? 'hidden' : 'block'}`} aria-label="Chats">
         {view === 'new' ? <NewChat userId={userId} onBack={() => setView('chats')} onOpened={open} />

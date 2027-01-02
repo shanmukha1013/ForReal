@@ -12,8 +12,8 @@ export const CountdownTimer = ({ targetDate, className = '' }) => {
   }, [targetDate]);
 
   return (
-    <span className={`tabular inline-flex items-center gap-1.5 text-sm font-medium text-muted ${className}`}>
-      <Clock size={15} strokeWidth={2} aria-hidden="true" />
+    <span className={`tabular inline-flex items-center gap-1.5 text-sm text-muted ${className}`}>
+      <Clock size={16} aria-hidden="true" />
       {label ? `${label} left` : 'Closing'}
     </span>
   );

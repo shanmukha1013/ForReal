@@ -121,7 +121,7 @@ export const CreateDebateModal = ({ isOpen, onClose, draft }) => {
                 />
                 {index >= 2 && (
                   <button type="button" onClick={() => remove(index)} className="icon-button mt-1" aria-label={`Remove the ${SIDE_NAMES[index].toLowerCase()}`}>
-                    <X size={18} strokeWidth={2.25} />
+                    <X size={18} />
                   </button>
                 )}
               </div>
@@ -129,7 +129,7 @@ export const CreateDebateModal = ({ isOpen, onClose, draft }) => {
           </div>
           {fields.length < 4 && (
             <button type="button" onClick={() => append({ label: '' })} className="action mt-2 !px-2 !text-primary">
-              <Plus size={17} strokeWidth={2.25} aria-hidden="true" /> Add another side
+              <Plus size={18} aria-hidden="true" /> Add another side
             </button>
           )}
         </fieldset>
@@ -146,7 +146,7 @@ export const CreateDebateModal = ({ isOpen, onClose, draft }) => {
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" className="mt-0.5" {...register('evidenceRequired')} />
           <span>
-            <span className="block text-[0.9375rem] font-semibold">Require a source</span>
+            <span className="block text-base font-semibold">Require a source</span>
             <span className="block text-sm text-muted">Nobody can post an argument without a link that backs it up. Replies don’t need one.</span>
           </span>
         </label>

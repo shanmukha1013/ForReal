@@ -53,7 +53,7 @@ export default function Login() {
           error={errors.password?.message}
           {...register('password', { required: 'Enter your password.' })}
         />
-        <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-[0.9375rem]">
+        <label className="flex min-h-8 cursor-pointer items-center gap-2.5 text-base">
           <input type="checkbox" {...register('rememberMe')} />
           Keep me signed in for 30 days
         </label>
@@ -61,7 +61,7 @@ export default function Login() {
         <Button type="submit" size="lg" fullWidth state={submit.state} loadingLabel="Signing in" successLabel="Signed in">Sign in</Button>
       </form>
 
-      <p className="mt-8 text-[0.9375rem] text-muted">
+      <p className="mt-8 text-base text-muted">
         New to ForReal? <Link to="/register" className="link">Create an account</Link>
       </p>
     </>

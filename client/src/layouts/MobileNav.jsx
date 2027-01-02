@@ -12,10 +12,10 @@ export const MobileTopBar = ({ user, unread, accountItems, showSearch }) => (
     <div className="flex items-center">
       {showSearch && <SearchExpand fieldClassName="inset-x-3 top-[0.4375rem]" />}
       <Link to="/debates?new=1" className="icon-button" aria-label="Open a debate">
-        <Plus size={22} strokeWidth={2.25} aria-hidden="true" />
+        <Plus size={24} aria-hidden="true" />
       </Link>
       <Link to="/notifications" className="icon-button relative" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
-        <Bell size={21} strokeWidth={2.25} aria-hidden="true" />
+        <Bell size={24} aria-hidden="true" />
         <UnreadBadge count={unread} className="absolute -right-0.5 top-0" />
       </Link>
       <Menu items={accountItems} label="Account menu">
@@ -42,11 +42,11 @@ export const MobileTabBar = ({ items, pathname, badges }) => {
               to={to}
               onPointerDown={warm}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative z-[1] flex h-12 flex-col items-center justify-center gap-0.5 rounded-control text-[0.6875rem] transition-colors duration-(--dur-state) active:scale-95 ${
+              className={`relative z-[1] flex h-12 flex-col items-center justify-center gap-0.5 rounded-control text-xs transition-colors duration-(--dur-state) active:scale-95 ${
                 isActive ? 'font-semibold text-primary' : 'font-medium text-muted'
               }`}
             >
-              <Icon size={22} strokeWidth={isActive ? 2.4 : 2} aria-hidden="true" />
+              <Icon size={24} className={isActive ? '[--icon-stroke:2.25]' : ''} aria-hidden="true" />
               {label}
               {badge && <UnreadBadge count={badges[badge]} className="absolute left-1/2 top-0 ml-1" />}
             </Link>

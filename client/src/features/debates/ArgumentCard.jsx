@@ -21,8 +21,8 @@ const EndorseButton = ({ comment, debateId, isOwn, onChange }) => {
   // You can't endorse yourself, so your own argument shows its count, not a button.
   if (isOwn) {
     return count > 0 && (
-      <span className="inline-flex min-h-9 items-center gap-1.5 px-2.5 text-[0.8125rem] font-semibold text-muted">
-        <ThumbsUp size={16} strokeWidth={2} aria-hidden="true" /> {plural(count, 'endorsement')}
+      <span className="inline-flex min-h-9 items-center gap-1.5 px-2.5 text-sm font-semibold text-muted">
+        <ThumbsUp size={16} aria-hidden="true" /> {plural(count, 'endorsement')}
       </span>
     );
   }
@@ -51,7 +51,7 @@ const EndorseButton = ({ comment, debateId, isOwn, onChange }) => {
       aria-label={`Strong point${count ? `, ${plural(count, 'endorsement')}` : ''}`}
       className="action"
     >
-      <ThumbsUp size={16} strokeWidth={2} className={comment.isEndorsed ? 'fill-primary' : ''} aria-hidden="true" />
+      <ThumbsUp size={16} className={comment.isEndorsed ? 'fill-primary' : ''} aria-hidden="true" />
       Strong point
       {count > 0 && <span className="tabular">{count}</span>}
     </button>
@@ -65,11 +65,11 @@ const ReplyItem = ({ reply, canDelete, onDelete }) => (
         <Avatar src={reply.author?.profile?.avatar} username={reply.author?.username} size="xs" />
         <span className="truncate text-sm font-semibold">{displayName(reply.author)}</span>
       </Link>
-      <span className="flex shrink-0 items-center gap-1 text-[0.8125rem] text-muted">
+      <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
         <time dateTime={reply.createdAt}>{timeAgo(reply.createdAt)}</time>
         {canDelete && (
           <button type="button" onClick={onDelete} className="icon-button !h-8 !w-8 !text-muted" aria-label="Delete reply">
-            <Trash2 size={15} />
+            <Trash2 size={16} />
           </button>
         )}
       </span>
@@ -194,7 +194,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
   return (
     <article
       id={`argument-${comment._id}`}
-      className={`@container rounded-card border p-4 sm:p-5 ${isStrongest ? 'border-ivory bg-ivory' : 'border-line bg-background'}`}
+      className={`@container rounded-card border p-4 sm:p-5 ${isStrongest ? 'on-tint border-ivory bg-ivory' : 'border-line bg-background'}`}
     >
       {isStrongest && (
         <p className="mb-3 flex items-baseline justify-between gap-3 text-sm font-semibold text-primary">
@@ -212,7 +212,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
             <Link to={`/profile/${comment.author?.username}`} className="block truncate rounded-chip font-semibold leading-tight hover:underline">
               {displayName(comment.author)}
             </Link>
-            <p className="mt-0.5 truncate text-[0.8125rem] text-muted">
+            <p className="mt-0.5 truncate text-sm text-muted">
               @{comment.author?.username}, <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time>
               {comment.isEdited && ' (edited)'}
             </p>
@@ -222,7 +222,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
           {showSide && <SideChip options={debate.options} optionId={comment.optionId} className="!max-w-[9rem]" />}
           {menuItems.length > 0 && (
             <Menu items={menuItems} label="Argument options">
-              <MoreHorizontal size={19} aria-hidden="true" />
+              <MoreHorizontal size={20} aria-hidden="true" />
             </Menu>
           )}
         </div>
@@ -254,7 +254,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
 
       <Sources references={comment.references} onIvory={isStrongest} />
 
-      <footer className="-mx-1.5 mt-3 flex flex-wrap items-center gap-1.5">
+      <footer className="-mx-2.5 mt-2 flex flex-wrap items-center gap-1">
         <EndorseButton comment={comment} debateId={debate._id} isOwn={isOwn} onChange={(updates) => onPatch(comment._id, updates)} />
         {isOpen && (
           <>
@@ -267,7 +267,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
               </button>
             ) : (
               // In a narrow card these two take a row of their own, side by side.
-              <div className="order-last flex w-full gap-2 px-1.5 @xl:order-none @xl:w-auto @xl:px-0">
+              <div className="order-last flex w-full gap-2 px-2.5 @xl:order-none @xl:w-auto @xl:px-0">
                 <button type="button" className="action action-terracotta flex-1 @sm:flex-none" onClick={() => toggleComposer('challenge')} aria-expanded={composer === 'challenge'}>
                   Challenge this
                 </button>
@@ -283,7 +283,7 @@ export const ArgumentCard = React.memo(({ comment, debate, onPatch, onDeleted, l
         {replyCount > 0 && (
           <button type="button" onClick={toggleReplies} aria-expanded={showReplies} className="action ml-auto">
             {plural(replyCount, 'reply', 'replies')}
-            <ChevronDown size={15} strokeWidth={2.25} className={`transition-transform duration-(--dur-state) ${showReplies ? 'rotate-180' : ''}`} aria-hidden="true" />
+            <ChevronDown size={16} className={`transition-transform duration-(--dur-state) ${showReplies ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
         )}
       </footer>

@@ -13,7 +13,7 @@ const TONES = {
 // it has been questioned.
 export const Mark = ({ tone = 'ivory', icon: Icon, className = '', children }) => (
   <span className={`inline-flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-chip border px-2 text-xs font-semibold ${TONES[tone]} ${className}`}>
-    {Icon && <Icon size={13} strokeWidth={2.25} aria-hidden="true" />}
+    {Icon && <Icon size={14} aria-hidden="true" />}
     {children}
   </span>
 );

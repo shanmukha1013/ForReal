@@ -16,7 +16,7 @@ const SidePanel = ({ option, index, debate, tally, isOpen, isPending, isLocked, 
 
   return (
     <div className={`flex min-w-0 flex-col p-4 sm:p-5 ${tone.panel} ${className}`}>
-      <p className="text-pretty text-[1.1rem] font-bold leading-tight tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[1.25rem]">{option.label}</p>
+      <p className="text-pretty text-lg font-bold leading-tight tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-xl">{option.label}</p>
 
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2.5">
         <span className="tabular text-3xl font-bold tracking-[-0.03em] sm:text-4xl">{total ? `${percent(option.votes, total)}%` : '0'}</span>
@@ -45,7 +45,7 @@ const SidePanel = ({ option, index, debate, tally, isOpen, isPending, isLocked, 
         )}
         {isMine && (
           <p className="flex h-11 items-center gap-1.5 font-semibold">
-            <DrawnCheck size={19} /> {isOpen ? 'Your side' : 'You voted for this'}
+            <DrawnCheck size={20} /> {isOpen ? 'Your side' : 'You voted for this'}
           </p>
         )}
         {isWinner && !isMine && <p className="flex h-11 items-center font-semibold">Won the vote</p>}
@@ -99,7 +99,7 @@ export const VotePanel = ({ debate, onUpdate }) => {
   return (
     <section aria-labelledby="vote-heading">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 id="vote-heading" className="text-[1.3rem]">{isOpen ? 'Where do you stand?' : 'How the vote ended'}</h2>
+        <h2 id="vote-heading" className="text-xl">{isOpen ? 'Where do you stand?' : 'How the vote ended'}</h2>
         <span className="text-sm text-muted">{plural(total, 'vote')}</span>
       </div>
 
@@ -128,7 +128,7 @@ export const VotePanel = ({ debate, onUpdate }) => {
             You changed your mind. Your vote now counts for “{switched.label}”.
           </p>
         ) : !isOpen ? (
-          <p className="flex items-center gap-1.5"><Lock size={15} strokeWidth={2} aria-hidden="true" /> Voting has closed and this result is final.</p>
+          <p className="flex items-center gap-1.5"><Lock size={16} aria-hidden="true" /> Voting has closed and this result is final.</p>
         ) : debate.userVote ? (
           <p>Heard a better argument? You can move your vote until the clock runs out.</p>
         ) : (

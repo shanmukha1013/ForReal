@@ -11,7 +11,7 @@ export const Ticks = ({ message, size = 16 }) => {
           : [Check, 'Sent', 'text-text/45'];
   return (
     <span className={`inline-flex shrink-0 ${tone}`} title={label}>
-      <Icon size={size} strokeWidth={message.isRead ? 2.75 : 2.1} aria-hidden="true" />
+      <Icon size={size} style={{ '--icon-stroke': message.isRead ? 2 : 1.75 }} aria-hidden="true" />
       <span className="sr-only">{label}</span>
     </span>
   );
@@ -21,5 +21,5 @@ const KIND_ICONS = { image: Camera, voice: Mic, document: FileText, deleted: Ban
 
 export const KindIcon = ({ kind, size = 15 }) => {
   const Icon = KIND_ICONS[kind];
-  return Icon ? <Icon size={size} strokeWidth={2.1} className="shrink-0" aria-hidden="true" /> : null;
+  return Icon ? <Icon size={size} className="shrink-0" aria-hidden="true" /> : null;
 };

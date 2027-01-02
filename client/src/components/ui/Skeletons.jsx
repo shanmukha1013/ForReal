@@ -12,31 +12,31 @@ const Repeat = ({ count, className, children }) => (
 );
 
 export const DebateCardSkeletons = ({ count = 3 }) => (
-  <Repeat count={count} className="space-y-4">
-    <div className="card p-4">
-      <div className="flex justify-between"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-16" /></div>
-      <Skeleton className="mt-2.5 h-5 w-4/5" />
-      <Skeleton className="mt-2.5 h-4 w-full" />
-      <Skeleton className="mt-2 h-4 w-2/3" />
-      <Skeleton className="mt-4 h-2.5 w-full !rounded-full" />
-      <div className="mt-3 flex justify-between"><Skeleton className="h-4 w-24" /><Skeleton className="h-4 w-24" /></div>
-      <div className="mt-3 flex items-center justify-between">
-        <div className="flex items-center gap-2"><Skeleton className="h-6 w-6 !rounded-full" /><Skeleton className="h-4 w-24" /></div>
-        <Skeleton className="h-4 w-36" />
+  <Repeat count={count} className="rows">
+    <div className="row flex gap-3">
+      <Skeleton className="h-10 w-10 shrink-0 !rounded-full" />
+      <div className="min-w-0 flex-1">
+        <div className="flex justify-between"><Skeleton className="h-5 w-32" /><Skeleton className="h-5 w-28" /></div>
+        <Skeleton className="mt-2 h-5 w-4/5" />
+        <Skeleton className="mt-2.5 h-4 w-full" />
+        <Skeleton className="mt-2 h-4 w-2/3" />
+        <Skeleton className="mt-4 h-2 w-full !rounded-full" />
+        <div className="mt-2.5 flex justify-between"><Skeleton className="h-4 w-24" /><Skeleton className="h-4 w-24" /></div>
+        <Skeleton className="mt-3 h-4 w-48" />
       </div>
     </div>
   </Repeat>
 );
 
 export const TalkSkeletons = ({ count = 3 }) => (
-  <Repeat count={count} className="panel">
-    <div className="flex gap-3 px-4 pb-3 pt-3">
+  <Repeat count={count} className="rows">
+    <div className="row flex gap-3">
       <Skeleton className="h-10 w-10 shrink-0 !rounded-full" />
       <div className="min-w-0 flex-1">
         <Skeleton className="mt-0.5 h-4 w-48" />
         <Skeleton className="mt-2.5 h-4 w-full" />
         <Skeleton className="mt-2 h-4 w-3/5" />
-        <div className="mt-4 flex gap-6"><Skeleton className="h-4 w-14" /><Skeleton className="h-4 w-14" /><Skeleton className="h-4 w-8" /></div>
+        <div className="mt-4 flex gap-12"><Skeleton className="h-4 w-16" /><Skeleton className="h-4 w-20" /><Skeleton className="h-4 w-6" /><Skeleton className="h-4 w-6" /></div>
       </div>
     </div>
   </Repeat>
@@ -58,8 +58,8 @@ export const ArgumentSkeletons = ({ count = 2, columns = false }) => (
 );
 
 export const RowSkeletons = ({ count = 5, isPanel = false }) => (
-  <Repeat count={count} className={isPanel ? 'panel' : 'divide-y divide-line'}>
-    <div className={`flex items-center gap-3 py-3.5 ${isPanel ? 'px-4' : ''}`}>
+  <Repeat count={count} className={isPanel ? 'rows' : ''}>
+    <div className={`flex items-center gap-3 ${isPanel ? 'row' : 'py-3'}`}>
       <Skeleton className="h-10 w-10 shrink-0 !rounded-full" />
       <div className="flex-1 space-y-2"><Skeleton className="h-4 w-3/4" /><Skeleton className="h-3.5 w-20" /></div>
     </div>

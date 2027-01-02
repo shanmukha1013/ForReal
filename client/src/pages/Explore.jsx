@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
 import apiClient from '@/services/api';
 import { DebateCard } from '@/features/debates/DebateCard';
-import { Avatar, DebateCardSkeletons, EmptyState, ErrorState, Handoff } from '@/components/ui';
+import { Avatar, DebateCardSkeletons, EmptyState, ErrorState, Handoff, SearchField } from '@/components/ui';
 import { Page } from '@/layouts/Page';
 import { usePageTitle } from '@/hooks';
 import { useCachedQuery } from '@/hooks/useCachedQuery';
@@ -13,8 +12,8 @@ import { displayName, plural, timeAgo } from '@/lib/format';
 
 const Section = ({ title, aside, children }) => (
   <section>
-    <div className="mb-2.5 flex items-baseline justify-between gap-3">
-      <h2 className="text-[1.25rem]">{title}</h2>
+    <div className="block-title flex items-baseline justify-between gap-3">
+      <h2 className="text-xl">{title}</h2>
       {aside}
     </div>
     {children}
@@ -54,22 +53,22 @@ const SearchResults = ({ query }) => {
           Try a broader word, or check the spelling.
         </EmptyState>
       ) : (
-        <div className={`space-y-7 transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
+        <div className={`transition-opacity ${state.status === 'loading' ? 'opacity-60' : ''}`}>
           {debates.length > 0 && (
             <Section title="Debates" aside={<span className="tabular text-sm text-muted">{debates.length}</span>}>
-              <div className="space-y-4">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+              <div className="rows">{debates.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
             </Section>
           )}
           {users.length > 0 && (
             <Section title="People" aside={<span className="tabular text-sm text-muted">{users.length}</span>}>
-              <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
+              <ul className="rows">
                 {users.map((u) => (
                   <li key={u._id}>
-                    <Link to={`/profile/${u.username}`} className="-mx-3 flex items-center gap-3 rounded-control px-3 py-2.5 transition-colors hover:bg-tint-strong">
+                    <Link to={`/profile/${u.username}`} className="row row-link flex items-center gap-3 focus-visible:-outline-offset-2">
                       <Avatar src={u.profile?.avatar} username={u.username} size="md" />
                       <span className="min-w-0">
-                        <span className="block truncate font-semibold leading-tight">{displayName(u)}</span>
-                        <span className="mt-0.5 block truncate text-sm text-muted">@{u.username}, {plural(u.followerCount, 'follower')}</span>
+                        <span className="block truncate font-bold leading-snug">{displayName(u)}</span>
+                        <span className="block truncate text-sm text-muted">@{u.username} · {plural(u.followerCount, 'follower')}</span>
                       </span>
                     </Link>
                   </li>
@@ -79,15 +78,19 @@ const SearchResults = ({ query }) => {
           )}
           {talks.length > 0 && (
             <Section title="Talks" aside={<span className="tabular text-sm text-muted">{talks.length}</span>}>
-              <ul className="panel">
+              <ul className="rows">
                 {talks.map((t) => (
                   <li key={t._id}>
-                    <Link to={`/talks/${t._id}`} className="group block px-4 py-3 hover:bg-tint focus-visible:-outline-offset-2">
-                      <span className="mb-1.5 flex items-center gap-2 text-sm text-muted">
-                        <Avatar src={t.author?.profile?.avatar} username={t.author?.username} size="xs" />
-                        <span className="font-semibold text-text">@{t.author?.username}</span> {timeAgo(t.createdAt)}
+                    <Link to={`/talks/${t._id}`} className="row row-link flex gap-3 focus-visible:-outline-offset-2">
+                      <Avatar src={t.author?.profile?.avatar} username={t.author?.username} size="md" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline gap-1.5 leading-snug text-muted">
+                          <span className="truncate font-bold text-text">{displayName(t.author)}</span>
+                          <span className="truncate">@{t.author?.username}</span>
+                          <span className="shrink-0">· {timeAgo(t.createdAt)}</span>
+                        </span>
+                        <span className="line-clamp-3">{t.content}</span>
                       </span>
-                      <span className="line-clamp-3 decoration-sage underline-offset-4 group-hover:underline">{t.content}</span>
                     </Link>
                   </li>
                 ))}
@@ -107,28 +110,13 @@ const Discover = () => {
   const closed = finished.data?.debates || [];
 
   return (
-    <div className="space-y-7">
-      <Section title="Topics">
-        <ul className="flex flex-wrap gap-2">
-          {CATEGORIES.map((c) => (
-            <li key={c}>
-              <Link
-                to={`/debates?category=${encodeURIComponent(c)}`}
-                className="chip"
-              >
-                {c}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Trending now" aside={<Link to="/debates" className="link text-[0.9375rem]">All debates</Link>}>
+    <div>
+      <Section title="Trending now" aside={<Link to="/debates" className="link text-sm">All debates</Link>}>
         <Handoff isLoading={open.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={2} />}>
           {open.status === 'error' ? (
             <ErrorState title="The debates didn’t load" message={open.error?.message} onRetry={open.retry} />
           ) : trending.length ? (
-            <div className="space-y-4">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
+            <div className="rows">{trending.map((d) => <DebateCard heading="h3" key={d._id} debate={d} />)}</div>
           ) : (
             <EmptyState title="Nothing is live right now">Open a debate and it will show up here.</EmptyState>
           )}
@@ -137,12 +125,12 @@ const Discover = () => {
 
       {closed.length > 0 && (
         <Section title="Recently closed">
-          <ul className="panel">
+          <ul className="rows">
             {closed.map((d) => (
               <li key={d._id}>
-                <Link to={`/debates/${d._id}`} className="group block px-4 py-3 hover:bg-tint focus-visible:-outline-offset-2">
-                  <span className="block font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">{d.title}</span>
-                  <span className="mt-1 block text-[0.9375rem] text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
+                <Link to={`/debates/${d._id}`} className="row row-link focus-visible:-outline-offset-2">
+                  <span className="block font-semibold text-primary">{d.title}</span>
+                  <span className="mt-0.5 block text-sm text-muted">{d.finalVerdict?.communityVerdict || d.category}</span>
                 </Link>
               </li>
             ))}
@@ -162,6 +150,7 @@ export default function Explore() {
   const pushedQuery = useRef(urlQuery);
   const urlTimer = useRef(null);
   const query = input.trim();
+  const isSearching = query.length >= 1 && query !== '#';
 
   // The input is the source of truth while typing; the URL is updated after a
   // short pause. Router navigations commit asynchronously, so writing the URL
@@ -205,40 +194,27 @@ export default function Explore() {
 
   return (
     <Page title="Explore" description="Find a question, a person or something someone said." hasOwnSearch>
-      <form role="search" className="relative mb-6" onSubmit={(e) => { e.preventDefault(); update(input, { immediate: true }); inputRef.current?.blur(); }}>
-        <Search size={20} strokeWidth={2.25} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-primary" aria-hidden="true" />
-        <label htmlFor="explore-search" className="sr-only">Search ForReal</label>
-        <input
+      <form role="search" className="block-x !pb-3" onSubmit={(e) => { e.preventDefault(); update(input, { immediate: true }); inputRef.current?.blur(); }}>
+        <SearchField
           id="explore-search"
           ref={inputRef}
-          type="search"
           value={input}
-          onChange={(e) => update(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && input) {
-              e.preventDefault();
-              update('', { immediate: true });
-            }
-          }}
+          onChange={update}
+          onClear={() => { update('', { immediate: true }); inputRef.current?.focus(); }}
+          label="Search ForReal"
           placeholder="Debates, people, talks or #tags"
-          className="field h-11 !pl-11 !pr-12"
-          autoComplete="off"
-          enterKeyHint="search"
           aria-keyshortcuts="/"
         />
-        {input && (
-          <button
-            type="button"
-            onClick={() => { update('', { immediate: true }); inputRef.current?.focus(); }}
-            className="icon-button absolute right-1 top-1/2 !h-9 !w-9 -translate-y-1/2 active:!scale-100"
-            aria-label="Clear search"
-          >
-            <X size={19} strokeWidth={2.25} />
-          </button>
+        {!isSearching && (
+          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Topics">
+            {CATEGORIES.map((c) => (
+              <li key={c}><Link to={`/debates?category=${encodeURIComponent(c)}`} className="chip">{c}</Link></li>
+            ))}
+          </ul>
         )}
       </form>
 
-      {query.length >= 1 && query !== '#' ? <SearchResults query={query} /> : <Discover />}
+      {isSearching ? <SearchResults query={query} /> : <Discover />}
       <span className="sr-only" aria-live="polite">{query ? `Showing results for ${query}` : ''}</span>
     </Page>
   );

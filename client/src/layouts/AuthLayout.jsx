@@ -26,7 +26,7 @@ export const AuthLayout = () => {
         </p>
         <ul className="max-w-md space-y-3">
           {HOUSE_RULES.map(({ rule, detail }) => (
-            <li key={rule} className="text-[0.9375rem] text-background/80">
+            <li key={rule} className="text-base text-background/80">
               <strong className="font-semibold text-background">{rule}</strong> {detail}
             </li>
           ))}

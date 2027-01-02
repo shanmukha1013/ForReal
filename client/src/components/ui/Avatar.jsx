@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { resolveMediaUrl } from '@/lib/media';
 
 const SIZES = {
-  xs: 'h-6 w-6 text-[0.6875rem]',
-  sm: 'h-8 w-8 text-[0.8125rem]',
-  md: 'h-10 w-10 text-[0.9375rem]',
+  xs: 'h-6 w-6 text-xs',
+  sm: 'h-8 w-8 text-sm',
+  md: 'h-10 w-10 text-base',
   lg: 'h-12 w-12 text-lg',
   xl: 'h-20 w-20 text-3xl',
   '2xl': 'h-24 w-24 text-4xl sm:h-28 sm:w-28',

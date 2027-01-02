@@ -71,14 +71,17 @@ Six colours, each with a job. Everything else (hover states, borders, tints, mut
 | `sage` | `#789575` | Changed my mind, illustrations, secondary accents |
 | `terracotta` | `#B8593B` | **Needs proof** and **Challenge this** only. Not an error colour. |
 | `text` near black | `#1A231C` | Body text |
+| `muted` grey | `#6B7280` | Handles, times, counts and other second-level text |
 
 - **Single source of truth:** `client/src/index.css` defines the tokens for colour, type, shape and motion, and removes Tailwind’s default palette, so a class like `bg-blue-500` generates no CSS.
-- **Measured contrast (WCAG 2.2):** body text on white 16.1:1, green on white 9.8:1, muted text on white 6.0:1, terracotta on white 4.6:1. White on sage is only 3.3:1, so sage always carries near-black text.
+- **Measured contrast (WCAG 2.2):** body text on white 16.1:1, green on white 9.8:1, muted text on white 4.8:1, terracotta on white 4.6:1. White on sage is only 3.3:1, so sage always carries near-black text.
 - **Colour is never the only cue:** sides carry their label, errors use an icon, a border and a message next to the field that caused them.
 - **The logo is FR**, two letters in a speech bubble (`components/ui/Logo.jsx`). The same shapes make the favicon, the app icons and the chat wallpaper.
 - **Typography:** Schibsted Grotesk throughout, served from the app itself. Body text is 15px with a mouse and 16px on touch.
 - **One shell, one menu:** `layouts/Sidebar.jsx` is the only side menu and takes no per-page options, so it has the same size and position on every route. Pages sit in `layouts/Page.jsx`, which sets the title bar, the width and the right-hand column. The `--shell-*` and `--page-*` tokens in `index.css` hold every layout size.
-- **Motion explains something or it isn’t there:** the tab pill shows where you went, menus open from the control you pressed, and a button only says “Posted” after the server has confirmed it. All of it is reduced under `prefers-reduced-motion`.
+- **Three columns, one block:** menu, page and related things stand side by side in the middle of the window. Messages and a single debate use the room of the second and third column, so the outer edges are the same everywhere. A page is made of blocks and rows that run edge to edge and end in a hairline (`.block-x`, `.rows`, `.row`), not of floating cards.
+- **One icon family:** every icon keeps the same line thickness at any size (`.lucide` in `index.css`). A chosen action fills its icon.
+- **Motion explains something or it isn’t there:** the line under the tabs shows where you went, menus open from the control you pressed, and a button only says “Posted” after the server has confirmed it. All of it is reduced under `prefers-reduced-motion`.
 
 ---
 

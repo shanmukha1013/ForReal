@@ -27,16 +27,16 @@ const NothingOpen = ({ category, sort }) => {
   const closed = isClosedView ? [] : data?.debates || [];
   return (
     <div>
-      <div className="card p-4">
-        <h2 className="text-[1.125rem]">
+      <div className="block-x">
+        <h2 className="text-lg">
           {isClosedView ? 'No debates have closed yet' : category ? `Nobody is debating ${category.toLowerCase()} right now` : 'No open debates right now'}
         </h2>
         <p className="mt-1 text-muted">Use one of the ideas above, or ask your own question. Everyone will see it here.</p>
       </div>
       {closed.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-3 text-[1.25rem]">Already argued</h2>
-          <div className="space-y-4">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
+        <section>
+          <h2 className="block-title text-xl">Already argued</h2>
+          <div className="rows">{closed.map((debate) => <DebateCard key={debate._id} debate={debate} heading="h3" />)}</div>
         </section>
       )}
     </div>
@@ -90,14 +90,14 @@ export default function Debates() {
 
   return (
     <Page title="Debates" description="Pick a question, take a side, and say why.">
-      <DebateStarter onStart={start} />
-
-      <div className="my-(--page-gap) flex flex-wrap items-center justify-between gap-3">
+      <div className="tab-strip">
         <Tabs label="Sort debates" tabs={SORTS} value={sort} onChange={(value) => updateParam('sort', value === 'trending' ? '' : value)} />
-        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="control-outline">
-          {category || 'All topics'} <ChevronDown size={16} strokeWidth={2.25} aria-hidden="true" />
+        <Menu items={topicItems} label={`Topic: ${category || 'all topics'}`} triggerClassName="tab gap-1 !pr-(--page-pad)">
+          {category || 'All topics'} <ChevronDown size={16} aria-hidden="true" />
         </Menu>
       </div>
+
+      <DebateStarter onStart={start} />
 
       <Handoff isLoading={first.status === 'loading'} label="Loading debates" skeleton={<DebateCardSkeletons count={3} />}>
         {first.status === 'error' ? (
@@ -105,20 +105,20 @@ export default function Debates() {
         ) : debates.length === 0 ? (
           <NothingOpen category={category} sort={sort} />
         ) : (
-          <div className="space-y-4">
-            {debates.map((debate) => <DebateCard key={debate._id} debate={debate} />)}
+          <div>
+            <div className="rows">{debates.map((debate) => <DebateCard key={debate._id} debate={debate} />)}</div>
             {more.page < pages && more.status !== 'error' && (
-              <div className="flex justify-center pt-3">
+              <div className="flex justify-center py-6">
                 <Button variant="secondary" onClick={loadMore} isLoading={more.status === 'loading'} loadingLabel="Loading">Load more debates</Button>
               </div>
             )}
             {more.status === 'error' && (
-              <p role="alert" className="pt-2 text-center">
+              <p role="alert" className="py-6 text-center">
                 {more.error} <button type="button" className="link" onClick={loadMore}>Try again</button>
               </p>
             )}
             {more.page >= pages && debates.length < 4 && sort !== 'finished' && (
-              <p className="pt-3 text-center text-muted">
+              <p className="py-8 text-center text-sm text-muted">
                 That’s everything open. <Link to="/debates?sort=finished" className="link">See closed debates</Link>
               </p>
             )}

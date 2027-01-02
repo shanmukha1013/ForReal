@@ -24,7 +24,7 @@ export const Quote = ({ message, userId, other, onOpen, className = '' }) => {
     >
       <span className="block font-bold text-primary">{author}</span>
       <span className="line-clamp-2 [overflow-wrap:anywhere]">
-        {kind && <span className="mr-1 inline-flex translate-y-0.5"><KindIcon kind={kind} size={13} /></span>}
+        {kind && <span className="mr-1 inline-flex translate-y-0.5"><KindIcon kind={kind} size={14} /></span>}
         {plainText(text)}
       </span>
     </Tag>
@@ -68,22 +68,22 @@ const DocumentCard = ({ media }) => {
       className="flex w-[min(20rem,64vw)] items-center gap-3 rounded-[0.5rem] bg-text/8 px-3 py-2.5 text-left"
       aria-label={`Download ${media.name || 'document'}`}
     >
-      <FileText size={28} strokeWidth={1.75} className="shrink-0 text-primary" aria-hidden="true" />
+      <FileText size={28} className="shrink-0 text-primary" aria-hidden="true" />
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{media.name || 'Document'}</span>
         <span className="block text-xs text-muted">{fileKind(media.name)}, {fileSize(media.size)}</span>
       </span>
-      {isBusy ? <Spinner size={18} label="Downloading" /> : <Download size={19} className="shrink-0 text-primary" aria-hidden="true" />}
+      {isBusy ? <Spinner size={18} label="Downloading" /> : <Download size={20} className="shrink-0 text-primary" aria-hidden="true" />}
     </button>
   );
 };
 
 const Meta = ({ message, isMine, onImage }) => (
-  <span className={`flex items-center gap-1 whitespace-nowrap text-[0.7rem] leading-none ${onImage ? 'rounded-full bg-text/70 px-1.5 py-1 text-background [&_.text-primary]:text-ivory [&_svg]:text-background' : 'text-text/75'}`}>
-    {message.isStarred && <Star size={11} fill="currentColor" aria-label="Starred" />}
+  <span className={`flex items-center gap-1 whitespace-nowrap text-xs leading-none ${onImage ? 'rounded-full bg-text/70 px-1.5 py-1 text-background [&_.text-primary]:text-ivory [&_svg]:text-background' : 'text-text/75'}`}>
+    {message.isStarred && <Star size={12} fill="currentColor" aria-label="Starred" />}
     {message.isEdited && <span>Edited</span>}
     <time dateTime={message.createdAt}>{clock(message.createdAt)}</time>
-    {isMine && <Ticks message={message} size={15} />}
+    {isMine && <Ticks message={message} size={16} />}
   </span>
 );
 
@@ -179,7 +179,7 @@ export const MessageBubble = React.memo(({
           className="absolute inset-0 z-[3] flex items-center pl-3 focus-visible:-outline-offset-2"
         >
           <span className={`flex h-5 w-5 items-center justify-center rounded-chip border-2 ${isSelected ? 'border-primary bg-primary text-background' : 'border-line-strong bg-background'}`}>
-            {isSelected && <Check size={13} strokeWidth={3.5} aria-hidden="true" />}
+            {isSelected && <Check size={14} className="[--icon-stroke:2.5]" aria-hidden="true" />}
           </span>
         </button>
       )}
@@ -234,7 +234,7 @@ export const MessageBubble = React.memo(({
             aria-haspopup="menu"
             className={`absolute right-1 top-1 z-[2] flex h-7 w-7 items-center justify-center rounded-full text-primary opacity-0 transition-opacity focus-visible:opacity-100 group-hover/row:opacity-100 pointer-coarse:hidden ${isPicture ? 'bg-background shadow-raise' : isMine ? 'bg-[color-mix(in_srgb,var(--color-sage)_38%,var(--color-background))]' : 'bg-background'}`}
           >
-            <ChevronDown size={18} strokeWidth={2.4} aria-hidden="true" />
+            <ChevronDown size={18} aria-hidden="true" />
           </button>
         )}
         {message.reactions?.length > 0 && (
@@ -263,6 +263,6 @@ const ReactButton = ({ onClick }) => (
     aria-label="React to message"
     className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-background text-muted opacity-0 shadow-raise transition-opacity hover:text-primary focus-visible:opacity-100 group-hover/row:opacity-100 pointer-coarse:hidden"
   >
-    <Smile size={19} aria-hidden="true" />
+    <Smile size={20} aria-hidden="true" />
   </button>
 );

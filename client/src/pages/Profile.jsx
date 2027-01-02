@@ -32,7 +32,7 @@ const DebatesTab = ({ username, isSelf }) => {
           {isSelf ? 'Ask a question worth arguing about.' : `@${username} hasn’t opened a debate.`}
         </EmptyState>
       ) : (
-        <div className="space-y-4">{data.map((d) => <DebateCard key={d._id} debate={d} />)}</div>
+        <div className="rows">{data.map((d) => <DebateCard key={d._id} debate={d} />)}</div>
       )}
     </Handoff>
   );
@@ -42,15 +42,15 @@ const ArgumentRow = ({ arg }) => {
   const { kind, body } = parseArgument(arg.content);
   return (
     <li>
-      <Link to={`/debates/${arg.debate._id}`} className="group block px-4 py-3.5 hover:bg-tint focus-visible:-outline-offset-2">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="min-w-0 flex-1 truncate font-semibold text-primary decoration-sage decoration-2 underline-offset-4 group-hover:underline">
+      <Link to={`/debates/${arg.debate._id}`} className="row row-link focus-visible:-outline-offset-2">
+        <span className="flex flex-wrap items-baseline gap-2">
+          <span className="min-w-0 flex-1 truncate font-semibold text-primary">
             {arg.debate.title}
           </span>
           <span className="shrink-0 text-sm text-muted">{timeAgo(arg.createdAt)}</span>
         </span>
-        <span className="mt-2 line-clamp-3 block text-pretty">{body}</span>
-        <span className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted">
+        <span className="mt-0.5 line-clamp-3 block text-pretty">{body}</span>
+        <span className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
           <StatusBadge status={arg.debate.status} />
           {!arg.parentComment && <SideChip options={arg.debate.options} optionId={arg.optionId} />}
           {arg.references?.length > 0 && <Mark tone="ivory">Source added</Mark>}
@@ -83,7 +83,7 @@ const ArgumentsTab = ({ username, isSelf }) => {
           {isSelf ? 'Pick a side somewhere and make your case.' : `@${username} hasn’t argued anywhere yet.`}
         </EmptyState>
       ) : (
-        <ul className="panel">
+        <ul className="rows">
           {data.map((arg) => <ArgumentRow key={arg._id} arg={arg} />)}
         </ul>
       )}
@@ -107,8 +107,8 @@ const TalksTab = ({ username, isSelf }) => {
 
 const ProfileSkeleton = () => (
   <div>
-    <div className="panel panel-first">
-      <div className="p-4">
+    <div>
+      <div className="px-(--page-pad) py-4">
         <div className="flex items-start justify-between">
           <Skeleton className="h-20 w-20 !rounded-full" />
           <Skeleton className="h-9 w-28 !rounded-control" />
@@ -119,7 +119,7 @@ const ProfileSkeleton = () => (
         <Skeleton className="mt-4 h-4 w-72" />
       </div>
     </div>
-    <Skeleton className="mt-(--page-gap) h-11 w-72 !rounded-control" />
+    <div className="tab-strip px-(--page-pad) py-4"><Skeleton className="h-4 w-56" /></div>
   </div>
 );
 
@@ -181,8 +181,8 @@ export default function Profile() {
       <Handoff isLoading={!profile} label="Loading profile" skeleton={<ProfileSkeleton />}>
         {profile && (
           <div>
-            <div className="panel panel-first">
-              <header className="p-4">
+            <div>
+              <header className="px-(--page-pad) pb-3 pt-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <Avatar src={profile.profile?.avatar} username={profile.username} size="xl" />
                   <div className="flex gap-2">
@@ -191,7 +191,7 @@ export default function Profile() {
                     ) : (
                       <>
                         <Button to={`/messages?user=${profile._id}`} variant="secondary" size="sm">
-                          <MessageCircle size={17} strokeWidth={2} aria-hidden="true" /> Message
+                          <MessageCircle size={18} aria-hidden="true" /> Message
                         </Button>
                         <Button variant={profile.isFollowing ? 'secondary' : 'primary'} size="sm" onClick={toggleFollow} disabled={followBusy} aria-pressed={profile.isFollowing}>
                           {profile.isFollowing ? 'Following' : 'Follow'}
@@ -201,15 +201,15 @@ export default function Profile() {
                   </div>
                 </div>
 
-                <h2 className="mt-3 text-[1.25rem] [overflow-wrap:anywhere]">{displayName(profile)}</h2>
-                <p className="leading-tight text-muted">@{profile.username}</p>
+                <h2 className="mt-3 text-xl [overflow-wrap:anywhere]">{displayName(profile)}</h2>
+                <p className="text-muted">@{profile.username}</p>
                 {profile.profile?.bio ? (
-                  <p className="mt-3 whitespace-pre-wrap text-pretty leading-[1.4] [overflow-wrap:anywhere]">{profile.profile.bio}</p>
+                  <p className="mt-3 whitespace-pre-wrap text-pretty [overflow-wrap:anywhere]">{profile.profile.bio}</p>
                 ) : isSelf && (
                   <p className="mt-3 text-muted">You haven’t written a bio. <Link to="/settings" className="link">Add one</Link></p>
                 )}
 
-                <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-[0.9375rem] text-muted">
+                <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
                   <div className="flex gap-1.5">
                     <dt className="order-2">{profile.stats.followerCount === 1 ? 'follower' : 'followers'}</dt>
                     <dd className="tabular font-semibold text-text">{compact(profile.stats.followerCount)}</dd>
@@ -219,7 +219,7 @@ export default function Profile() {
                     <dd className="tabular font-semibold text-text">{compact(profile.stats.followingCount)}</dd>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <CalendarDays size={16} strokeWidth={2} aria-hidden="true" />
+                    <CalendarDays size={16} aria-hidden="true" />
                     <dt>Joined</dt>
                     <dd>{new Date(profile.createdAt).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</dd>
                   </div>
@@ -227,7 +227,7 @@ export default function Profile() {
               </header>
             </div>
 
-            <Tabs
+            <div className="tab-strip"><Tabs
               label="Profile sections"
               panelId="profile-panel"
               tabs={[
@@ -237,8 +237,7 @@ export default function Profile() {
               ]}
               value={tab}
               onChange={setTab}
-              className="my-(--page-gap)"
-            />
+            /></div>
 
             <div id="profile-panel" role="tabpanel" aria-label={tab}>
               {tab === 'debates' && <DebatesTab username={profile.username} isSelf={isSelf} />}

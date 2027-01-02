@@ -79,7 +79,7 @@ export const TalkContent = React.memo(({ talk, isEditing, onCancel, onSave }) =>
   }
 
   if (!talk.content?.trim()) return null;
-  return <RichText text={talk.content} className="leading-[1.4]" />;
+  return <RichText text={talk.content} />;
 });
 
 TalkContent.displayName = 'TalkContent';

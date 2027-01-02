@@ -92,7 +92,7 @@ export const Menu = ({ items, label, children, align = 'end', triggerClassName =
     }
   };
 
-  const itemClass = 'flex min-h-10 w-full items-center gap-2.5 rounded-[0.45rem] px-3 text-left text-[0.9375rem] font-medium text-text transition-colors hover:bg-tint-strong focus-visible:bg-tint-strong focus-visible:-outline-offset-2 pointer-coarse:min-h-11';
+  const itemClass = 'flex min-h-10 w-full items-center gap-2.5 rounded-[0.45rem] px-3 text-left text-base font-medium text-text transition-colors hover:bg-tint-strong focus-visible:bg-tint-strong focus-visible:-outline-offset-2 pointer-coarse:min-h-11';
 
   return (
     <>
@@ -128,9 +128,9 @@ export const Menu = ({ items, label, children, align = 'end', triggerClassName =
           {items.map(({ label: text, icon: Icon, to, onSelect, checked }) => {
             const content = (
               <>
-                {Icon && <Icon size={17} strokeWidth={2} className="shrink-0 text-primary" aria-hidden="true" />}
+                {Icon && <Icon size={18} className="shrink-0 text-primary" aria-hidden="true" />}
                 <span className="flex-1 truncate">{text}</span>
-                {checked && <Check size={16} strokeWidth={2.5} className="shrink-0 text-primary" aria-hidden="true" />}
+                {checked && <Check size={16} className="shrink-0 text-primary" aria-hidden="true" />}
               </>
             );
             if (to) {

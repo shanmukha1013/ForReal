@@ -21,7 +21,7 @@ export const EmptyState = ({ title, children, action, className = '' }) => (
   <div className={`flex flex-col items-center px-6 py-14 text-center ${className}`}>
     <QuietIllustration />
     <h2 className="mt-5 text-xl">{title}</h2>
-    {children && <p className="mt-1.5 max-w-sm text-pretty text-[0.9375rem] text-muted">{children}</p>}
+    {children && <p className="mt-1.5 max-w-sm text-pretty text-base text-muted">{children}</p>}
     {action && <div className="mt-5">{action}</div>}
   </div>
 );
@@ -34,9 +34,9 @@ const RetryOnReconnect = ({ onRetry }) => {
 
 export const ErrorState = ({ title = 'Something went wrong on our side.', message, onRetry, className = '' }) => (
   <div role="alert" className={`flex flex-col items-center px-6 py-12 text-center ${className}`}>
-    <AlertTriangle size={26} strokeWidth={2} className="text-text" aria-hidden="true" />
+    <AlertTriangle size={24} className="text-text" aria-hidden="true" />
     <h2 className="mt-3 text-xl">{title}</h2>
-    {message && <p className="mt-1.5 max-w-sm text-pretty text-[0.9375rem] text-muted">{message}</p>}
+    {message && <p className="mt-1.5 max-w-sm text-pretty text-base text-muted">{message}</p>}
     {onRetry && <RetryOnReconnect onRetry={onRetry} />}
     {onRetry && <Button variant="secondary" size="sm" onClick={onRetry} className="mt-5">Try again</Button>}
   </div>
@@ -46,7 +46,7 @@ export const ErrorState = ({ title = 'Something went wrong on our side.', messag
 export const FormAlert = ({ children }) => (
   children ? (
     <p role="alert" className="flex items-start gap-2 rounded-control border border-text px-3.5 py-3 text-sm font-medium text-text">
-      <AlertTriangle size={17} strokeWidth={2.25} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <AlertTriangle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
       <span>{children}</span>
     </p>
   ) : null

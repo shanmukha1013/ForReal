@@ -2,7 +2,8 @@ import React, { useId } from 'react';
 import { useGlide } from '@/hooks/useGlide';
 
 /*
- * A strip of choices with one gliding pill behind the active one.
+ * A strip of choices with one line gliding under the active one. It stands on
+ * the hairline of a .tab-strip.
  *
  * As a filter (the default) it is a group of toggle buttons. With `panelId` it
  * becomes a true tab list: arrow keys move between tabs and each one is tied
@@ -34,24 +35,16 @@ export const Tabs = ({ tabs, value, onChange, label, panelId, className = '' }) 
       role={isTabList ? 'tablist' : 'group'}
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={`no-scrollbar relative flex w-fit max-w-full overflow-x-auto rounded-control bg-tint-strong p-1 ${className}`}
+      className={`no-scrollbar relative flex min-w-0 overflow-x-auto ${className}`}
     >
-      <span ref={indicatorRef} className="glide rounded-[0.45rem] bg-primary" aria-hidden="true" />
+      <span ref={indicatorRef} className="glide tab-line" aria-hidden="true" />
       {tabs.map((tab) => {
         const active = tab.value === value;
         const semantics = isTabList
           ? { role: 'tab', id: `${baseId}-${tab.value}`, 'aria-selected': active, 'aria-controls': panelId, tabIndex: active ? 0 : -1 }
           : { 'aria-pressed': active };
         return (
-          <button
-            key={tab.value}
-            type="button"
-            onClick={() => onChange(tab.value)}
-            className={`relative z-[1] flex h-9 max-w-52 shrink-0 items-center rounded-[0.45rem] px-3.5 text-sm font-semibold transition-colors duration-(--dur-glide) pointer-coarse:h-10 ${
-              active ? 'text-background focus-visible:-outline-offset-4 focus-visible:outline-ivory' : 'text-primary focus-visible:-outline-offset-2'
-            }`}
-            {...semantics}
-          >
+          <button key={tab.value} type="button" onClick={() => onChange(tab.value)} className="tab" {...semantics}>
             <span className="truncate">{tab.label}</span>
           </button>
         );

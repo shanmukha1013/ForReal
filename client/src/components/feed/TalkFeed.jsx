@@ -7,7 +7,7 @@ import { TalkCard } from './TalkCard';
 
 // Renders a paginated list of talks from a useFeed() instance with infinite
 // scroll, loading, error and empty states.
-export const TalkFeed = ({ feed, empty }) => {
+export const TalkFeed = ({ feed, empty, end }) => {
   const { talks, isLoading, hasMore, hasLoaded, error, fetchTalks, updateTalk, removeTalk, prependTalk } = feed;
   const actions = useTalkActions({ talks, updateTalk, removeTalk, prependTalk });
   const sentinelRef = useRef(null);
@@ -59,7 +59,7 @@ export const TalkFeed = ({ feed, empty }) => {
             The rest of the feed didn’t load. <button type="button" className="link" onClick={() => fetchTalks()}>Try again</button>
           </p>
         )}
-        {!hasMore && <p className="py-8 text-center text-sm text-muted">You’ve reached the end.</p>}
+        {!hasMore && (end || <p className="py-8 text-center text-sm text-muted">You’ve reached the end.</p>)}
       </>
     );
   };

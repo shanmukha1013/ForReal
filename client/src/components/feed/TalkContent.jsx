@@ -55,7 +55,7 @@ export const TalkContent = React.memo(({ talk, isEditing, onCancel, onSave }) =>
       if (ok) onCancel();
     };
     return (
-      <div className="mb-2">
+      <div className="mb-2 mt-2">
         <label htmlFor={`edit-${talk._id}`} className="sr-only">Edit talk</label>
         <textarea
           id={`edit-${talk._id}`}
@@ -79,7 +79,9 @@ export const TalkContent = React.memo(({ talk, isEditing, onCancel, onSave }) =>
   }
 
   if (!talk.content?.trim()) return null;
-  return <RichText text={talk.content} />;
+  // A short claim is set larger: it is the whole post.
+  const isShort = talk.content.length <= 140;
+  return <RichText text={talk.content} className={`mt-1.5 !leading-normal ${isShort ? 'text-lg sm:text-xl' : 'text-base sm:text-lg'}`} />;
 });
 
 TalkContent.displayName = 'TalkContent';

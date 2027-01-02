@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import { CreateTalk, TalkFeed } from '@/components/feed';
+import { Button } from '@/components/ui';
 import { Page } from '@/layouts/Page';
 import { TALK_STARTERS } from '@/lib/starters';
 import { useFeed, usePageTitle } from '@/hooks';
@@ -21,6 +22,13 @@ export default function Home() {
 
       <TalkFeed
         feed={feed}
+        end={(
+          <div className="flex flex-col items-center px-(--page-pad) py-12 text-center">
+            <h2 className="text-xl">Nothing left to challenge.</h2>
+            <p className="mb-5 mt-1.5 text-muted">Ask a question and let people pick a side.</p>
+            <Button to="/debates?new=1">Open a debate</Button>
+          </div>
+        )}
         empty={(
           <div className="block-x">
             <h2 className="text-lg">Nobody has posted yet</h2>

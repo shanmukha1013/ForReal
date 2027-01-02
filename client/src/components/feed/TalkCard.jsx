@@ -14,7 +14,8 @@ const CONTROLS = 'a, button, input, textarea, label, form, [data-stay]';
 /*
  * One post in the timeline: a fixed column for the avatar, and one column for
  * everything else, so names, text, images and actions share a left edge.
- * In a list the whole row opens the post; on the post's own page it does not.
+ * Each part has room around it: who, what they said, where people stand, and
+ * last the small things. In a list the whole row opens the post.
  */
 export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, onUpdate, onPatch, isPage = false }) => {
   const userId = useAuthStore((s) => s.user?._id);
@@ -40,12 +41,12 @@ export const TalkCard = React.memo(({ talk, onReaction, onBookmark, onDelete, on
   return (
     <article
       onClick={openTalk}
-      className={`row flex gap-3 !pb-1 [content-visibility:auto] [contain-intrinsic-size:auto_120px] ${opens ? 'row-link cursor-pointer' : ''} ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
+      className={`row post [content-visibility:auto] [contain-intrinsic-size:auto_210px] ${opens ? 'row-link cursor-pointer' : ''} ${talk.isOptimistic ? 'pointer-events-none opacity-65' : ''}`}
       aria-busy={talk.isOptimistic || undefined}
     >
       {/* The name next to it is the same link. */}
       <Link to={`/profile/${talk.author?.username}`} className="h-fit shrink-0 rounded-full" tabIndex={-1} aria-hidden="true">
-        <Avatar src={talk.author?.profile?.avatar} username={talk.author?.username} size="md" />
+        <Avatar src={talk.author?.profile?.avatar} username={talk.author?.username} size="lg" className="max-sm:!h-10 max-sm:!w-10" />
       </Link>
       <div className="min-w-0 flex-1">
         <TalkHeader talk={talk} isOwner={isOwner} onEdit={() => setIsEditing(true)} onDelete={onDelete} />

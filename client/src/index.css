@@ -391,6 +391,21 @@
     }
   }
 
+  /* A post or a debate in a list: who on the left, everything else on one edge
+     to the right, with clear air above and below. */
+  .post {
+    display: flex;
+    gap: 0.75rem;
+    padding-block: 1.25rem 0.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .post {
+      gap: 1rem;
+      padding-block: 1.5rem 1rem;
+    }
+  }
+
   /* The heading over a run of rows. */
   .block-title {
     padding: 1rem var(--page-pad) 0.5rem;
@@ -605,22 +620,58 @@
     font-weight: 700;
   }
 
-  /* The row under a post. Seven actions, each in a column of its own, so the
-     icons of every post stand exactly under those of the post before it. */
-  .post-actions {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr)) 2.5rem 2.25rem;
-    margin-inline: -0.625rem;
+  /* Agree and Disagree: the two halves under a post. */
+  .stance {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    height: 2.75rem;
+    padding-inline: 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 26%, var(--color-background));
+    border-radius: var(--radius-control);
+    background: var(--color-background);
+    color: var(--color-primary);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color var(--dur-state) ease, border-color var(--dur-state) ease,
+      color var(--dur-state) ease, transform var(--dur-press) ease;
   }
 
-  @media (min-width: 40rem) {
-    .post-actions {
-      grid-template-columns: 7.25rem 8.5rem 4.5rem 4.5rem 4.5rem 1fr 2.5rem;
+  @media (hover: hover) {
+    .stance:hover {
+      border-color: var(--color-primary);
+      background: var(--color-tint-strong);
     }
+  }
 
-    /* The bookmark starts the group on the right. */
-    .post-actions > :nth-child(6) {
-      justify-self: end;
+  .stance:active {
+    transform: scale(0.985);
+  }
+
+  .stance[aria-pressed='true'] {
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-background);
+  }
+
+  /* The quiet row under that. Five actions, each in a column of its own, so
+     the icons of every post stand exactly under those of the post before it. */
+  .post-actions {
+    display: grid;
+    grid-template-columns: 7.75rem 3.75rem 3.75rem 1fr 2.5rem;
+    margin: 0.5rem -0.625rem 0;
+  }
+
+  /* The bookmark starts the group on the right. */
+  .post-actions > :nth-child(4) {
+    justify-self: end;
+  }
+
+  @media (max-width: 39.99rem) {
+    .post-actions {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) 2.75rem 2.75rem;
     }
   }
 
@@ -660,19 +711,8 @@
 
   @media (pointer: coarse) {
     .post-action {
-      min-width: 100%;
+      min-width: 2.75rem;
       height: 2.75rem;
-    }
-
-    .post-actions > :nth-child(6) {
-      min-width: 2.5rem;
-    }
-  }
-
-  @media (max-width: 39.99rem) {
-    .post-action {
-      gap: 0.25rem;
-      padding-right: 0;
     }
   }
 

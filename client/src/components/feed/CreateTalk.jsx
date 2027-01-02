@@ -119,15 +119,15 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
 
   return (
     <section
-      className={`block-x !py-3 transition-colors ${isDropTarget ? 'bg-ivory' : ''}`}
+      className={`block-x !pb-3 !pt-5 transition-colors ${isDropTarget ? 'bg-ivory' : ''}`}
       aria-label="Write a talk"
       onPaste={onPaste}
       onDragOver={onDragOver}
       onDragLeave={() => setIsDropTarget(false)}
       onDrop={onDrop}
     >
-      <div className="flex gap-3">
-        <Avatar src={user?.profile?.avatar} username={user?.username} size="md" />
+      <div className="flex gap-3 sm:gap-4">
+        <Avatar src={user?.profile?.avatar} username={user?.username} size="lg" className="max-sm:!h-10 max-sm:!w-10" />
         <div className="min-w-0 flex-1">
           <label htmlFor="composer" className="sr-only">Write a talk</label>
           <textarea
@@ -141,7 +141,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
             rows={1}
             maxLength={MAX_TALK_LENGTH}
             placeholder="What do you think, and why?"
-            className="block w-full resize-none bg-transparent py-1.5 text-xl focus-visible:outline-none"
+            className="block w-full resize-none bg-transparent py-2 text-xl focus-visible:outline-none"
           />
 
           {files.length > 0 && (
@@ -164,7 +164,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
 
           {/* One line on wide screens. The suggestions leave it once somebody
               writes, and because the line stays, nothing below it moves. */}
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
             {starters.length > 0 && !content && !files.length && (
               <div className="no-scrollbar -my-1 flex gap-2 overflow-x-auto py-1 max-xl:basis-full max-sm:-mr-4 max-sm:basis-[calc(100%+1rem)] max-sm:pr-4" role="group" aria-label="Ways to start">
                 {starters.map((text) => (
@@ -214,7 +214,7 @@ export const CreateTalk = forwardRef(({ onOptimistic, onCreated, onFailed, start
                   <span className="sr-only"> characters left</span>
                 </span>
               )}
-              <Button size="sm" onClick={submit} disabled={!canPost && state === 'idle'} state={state} loadingLabel="Posting" successLabel="Posted" errorLabel="Retry">
+              <Button size="sm" className="!px-5" onClick={submit} disabled={!canPost && state === 'idle'} state={state} loadingLabel="Posting" successLabel="Posted" errorLabel="Retry">
                 Post
               </Button>
             </div>

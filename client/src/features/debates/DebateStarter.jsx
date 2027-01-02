@@ -17,9 +17,9 @@ export const DebateStarter = ({ onStart }) => {
   const ideas = Array.from({ length: SHOWN }, (_, i) => DEBATE_STARTERS[(offset + i) % DEBATE_STARTERS.length]);
 
   return (
-    <section className="block-x flex gap-3 !py-3" aria-labelledby="starter-title">
+    <section className="block-x flex gap-3 !py-5 sm:gap-4" aria-labelledby="starter-title">
       <h2 id="starter-title" className="sr-only">Open a debate</h2>
-      <Avatar src={user?.profile?.avatar} username={user?.username} size="md" />
+      <Avatar src={user?.profile?.avatar} username={user?.username} size="lg" className="max-sm:!h-10 max-sm:!w-10" />
       <div className="min-w-0 flex-1">
         <form
           className="flex items-center gap-3"
@@ -37,12 +37,12 @@ export const DebateStarter = ({ onStart }) => {
             maxLength={200}
             placeholder="Ask one clear question"
             autoComplete="off"
-            className="h-10 min-w-0 flex-1 text-ellipsis bg-transparent text-xl focus-visible:outline-none pointer-coarse:h-11 max-sm:text-lg"
+            className="h-12 min-w-0 flex-1 text-ellipsis bg-transparent text-xl focus-visible:outline-none max-sm:h-10 max-sm:text-lg"
           />
           <Button type="submit" size="sm">Open it</Button>
         </form>
 
-        <div className="mt-1 flex items-center justify-between gap-3">
+        <div className="mt-2 flex items-center justify-between gap-3">
           <p className="text-sm text-muted">Or borrow one of these.</p>
           <button type="button" onClick={() => setOffset((n) => (n + SHOWN) % DEBATE_STARTERS.length)} className="action -mr-2.5" aria-label="Show other ideas">
             <Shuffle size={16} aria-hidden="true" /> More ideas

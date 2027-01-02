@@ -76,7 +76,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
   };
 
   return (
-    <div className="mb-3 mt-1 animate-fade cursor-auto border-t border-line pt-3" data-stay>
+    <div className="mb-3 mt-3 animate-fade cursor-auto border-t border-line pt-4" data-stay>
       {status === 'loading' && (
         <div className="space-y-3" role="status" aria-label="Loading comments">
           {[0, 1].map((i) => (
@@ -96,11 +96,11 @@ export const CommentSection = ({ talk, onCountChange }) => {
         <p className="text-sm text-muted">No comments yet.</p>
       )}
 
-      <ul className="space-y-3">
+      <ul className="space-y-4">
         {comments.map((comment) => {
           const canDelete = !comment.isOptimistic && (sameId(user?._id, comment.author?._id) || isTalkOwner);
           return (
-            <li key={comment._id} className={`flex gap-2.5 ${comment.isOptimistic ? 'opacity-60' : ''}`}>
+            <li key={comment._id} className={`flex gap-3 ${comment.isOptimistic ? 'opacity-60' : ''}`}>
               <Avatar src={comment.author?.profile?.avatar} username={comment.author?.username} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
@@ -108,7 +108,7 @@ export const CommentSection = ({ talk, onCountChange }) => {
                     <Link to={`/profile/${comment.author?.username}`} className="truncate rounded-chip font-bold hover:underline">
                       {displayName(comment.author)}
                     </Link>
-                    <span className="min-w-0 shrink-[2] truncate text-muted">@{comment.author?.username}</span>
+                    <span className="min-w-0 shrink-[50] truncate text-muted">@{comment.author?.username}</span>
                     <span className="shrink-0 text-muted"><span aria-hidden="true">· </span><time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time></span>
                   </p>
                   {canDelete && (
@@ -117,14 +117,14 @@ export const CommentSection = ({ talk, onCountChange }) => {
                     </button>
                   )}
                 </div>
-                <RichText text={comment.content} />
+                <RichText text={comment.content} className="mt-0.5 !leading-normal" />
               </div>
             </li>
           );
         })}
       </ul>
 
-      <form onSubmit={submit} className="mt-3 flex items-end gap-2">
+      <form onSubmit={submit} className="mt-4 flex items-end gap-2">
         <label htmlFor={`comment-${talk._id}`} className="sr-only">Write a comment</label>
         <textarea
           ref={inputRef}

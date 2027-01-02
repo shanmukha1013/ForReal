@@ -9,9 +9,9 @@ export const TalkHeader = React.memo(({ talk, isOwner, onEdit, onDelete }) => {
 
   return (
     <div className="flex items-start justify-between gap-2">
-      <p className="flex min-w-0 items-baseline gap-1.5 leading-snug">
+      <p className="flex min-w-0 items-baseline gap-1.5">
         <Link to={`/profile/${author.username}`} className="truncate rounded-chip font-bold hover:underline">{displayName(author)}</Link>
-        <span className="min-w-0 shrink-[2] truncate text-muted">@{author.username || 'unknown'}</span>
+        <span className="min-w-0 shrink-[50] truncate text-muted">@{author.username || 'unknown'}</span>
         <span className="shrink-0 whitespace-nowrap text-muted">
           <span aria-hidden="true">· </span>
           {talk.isOptimistic ? 'posting' : (

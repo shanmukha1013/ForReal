@@ -18,9 +18,9 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
   const isPair = options.length === 2;
 
   return (
-    <article className="row row-link group relative flex gap-3">
+    <article className="row post row-link group relative !pb-5">
       <Link to={`/profile/${debate.creator?.username}`} className="relative z-10 h-fit shrink-0 rounded-full" tabIndex={-1} aria-hidden="true">
-        <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="md" />
+        <Avatar src={debate.creator?.profile?.avatar} username={debate.creator?.username} size="lg" className="max-sm:!h-10 max-sm:!w-10" />
       </Link>
 
       <div className="min-w-0 flex-1">
@@ -39,7 +39,7 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
           </span>
         </div>
 
-        <Heading className="mt-0.5 text-lg">
+        <Heading className="mt-1.5 text-xl">
           {/* The whole row is the link; the author links sit above it. */}
           <Link
             to={`/debates/${debate._id}`}
@@ -49,11 +49,11 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
             {debate.title}
           </Link>
         </Heading>
-        {debate.description && <p className="mt-0.5 line-clamp-2 text-pretty">{debate.description}</p>}
+        {debate.description && <p className="mt-1.5 line-clamp-2 text-pretty !leading-normal">{debate.description}</p>}
 
-        <div className="mt-2.5">
+        <div className="mt-4">
           <VoteBar options={options} totalVotes={total} className="h-2" />
-          <ul className={`mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm ${isPair ? 'justify-between' : ''}`}>
+          <ul className={`mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm ${isPair ? 'justify-between' : ''}`}>
             {options.map((opt, i) => (
               <li key={opt._id} className="inline-flex min-w-0 max-w-[48%] items-center gap-1.5">
                 <span className={`h-2.5 w-2.5 shrink-0 rounded-[3px] border border-primary ${sideTone(i).fill}`} aria-hidden="true" />
@@ -64,7 +64,7 @@ export const DebateCard = React.memo(({ debate, heading: Heading = 'h2' }) => {
           </ul>
         </div>
 
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted">
           {count(total, 'vote')}
           {count(debate.stats?.participantCount || 0, 'participant')}
           {count(debate.stats?.totalComments || 0, 'post')}

@@ -3,6 +3,7 @@ import { Bookmark, CircleCheck, CircleX, MessageCircle, Share2, ThumbsDown } fro
 import toast from 'react-hot-toast';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { LiquidHeart } from '@/components/ui/LiquidHeart';
+import { VoteBar } from '@/components/ui/VoteBar';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { compact } from '@/lib/format';
 
@@ -21,10 +22,18 @@ const ShareButton = ({ url }) => {
   );
 };
 
-// A chosen action fills its icon and turns green. Nothing else changes, and
-// every action has a place of its own, so a new count never moves the others.
-const SOLID = '[&>circle]:fill-primary [&>circle]:stroke-primary [&>path]:stroke-background';
+// The two sides of a post. Both halves are always equally wide, and the count
+// sits at the far end, so a new vote never moves anything.
+const Stance = ({ label, icon: Icon, count, chosen, onClick }) => (
+  <button type="button" className="stance" aria-label={`${label}${count ? `, ${count}` : ''}`} aria-pressed={chosen} onClick={onClick}>
+    <Icon size={18} className="max-[22.5rem]:hidden" aria-hidden="true" />
+    <span>{label}</span>
+    <span className="tabular ml-auto">{compact(count)}</span>
+  </button>
+);
 
+// A chosen action fills its icon and turns green. Every action has a place of
+// its own in the row.
 const Action = ({ label, count = 0, showLabel = false, children, ...props }) => (
   <button type="button" className="post-action" aria-label={`${label}${count ? `, ${count}` : ''}`} title={label} {...props}>
     {children}
@@ -42,28 +51,32 @@ export const ReactionBar = React.memo(({ talk, onReaction, onBookmark, onComment
   const is = (type) => talk.userReaction === type;
   const react = (type) => () => onReaction(talk._id, type);
 
+  const agree = countOf('agree');
+  const disagree = countOf('disagree');
+
   return (
-    <div className="post-actions">
-      <Action label="Agree" showLabel count={countOf('agree')} aria-pressed={is('agree')} onClick={react('agree')}>
-        <CircleCheck size={18} className={is('agree') ? SOLID : ''} aria-hidden="true" />
-      </Action>
-      <Action label="Disagree" showLabel count={countOf('disagree')} aria-pressed={is('disagree')} onClick={react('disagree')}>
-        <CircleX size={18} className={is('disagree') ? SOLID : ''} aria-hidden="true" />
-      </Action>
-      <Action label="Comments" count={talk.commentsCount || 0} aria-label={`Comments, ${talk.commentsCount || 0}`} aria-expanded={commentsOpen} onClick={onComment}>
-        <MessageCircle size={18} aria-hidden="true" />
-      </Action>
-      <Action label="Like" count={countOf('like')} aria-pressed={is('like')} onClick={react('like')}>
-        <LiquidHeart filled={is('like')} size={18} />
-      </Action>
-      <Action label="Dislike" count={countOf('dislike')} aria-pressed={is('dislike')} onClick={react('dislike')}>
-        <ThumbsDown size={18} className={is('dislike') ? 'fill-primary' : ''} aria-hidden="true" />
-      </Action>
-      <Action label={talk.isBookmarked ? 'Remove bookmark' : 'Bookmark'} aria-pressed={Boolean(talk.isBookmarked)} onClick={() => onBookmark(talk._id)}>
-        <Bookmark size={18} className={talk.isBookmarked ? 'fill-primary' : ''} aria-hidden="true" />
-      </Action>
-      {isTouch && navigator.share ? <ShareButton url={url} /> : <CopyButton text={url} iconOnly className="post-action" />}
-    </div>
+    <>
+      <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Where do you stand?">
+        <Stance label="Agree" icon={CircleCheck} count={agree} chosen={is('agree')} onClick={react('agree')} />
+        <Stance label="Disagree" icon={CircleX} count={disagree} chosen={is('disagree')} onClick={react('disagree')} />
+        <VoteBar options={[{ _id: 'agree', label: 'Agree', votes: agree }, { _id: 'disagree', label: 'Disagree', votes: disagree }]} totalVotes={agree + disagree} className="col-span-2 h-1.5" />
+      </div>
+      <div className="post-actions">
+        <Action label="Comment" showLabel count={talk.commentsCount || 0} aria-label={`Comments, ${talk.commentsCount || 0}`} aria-expanded={commentsOpen} onClick={onComment}>
+          <MessageCircle size={18} aria-hidden="true" />
+        </Action>
+        <Action label="Like" count={countOf('like')} aria-pressed={is('like')} onClick={react('like')}>
+          <LiquidHeart filled={is('like')} size={18} />
+        </Action>
+        <Action label="Dislike" count={countOf('dislike')} aria-pressed={is('dislike')} onClick={react('dislike')}>
+          <ThumbsDown size={18} className={is('dislike') ? 'fill-primary' : ''} aria-hidden="true" />
+        </Action>
+        <Action label={talk.isBookmarked ? 'Remove bookmark' : 'Bookmark'} aria-pressed={Boolean(talk.isBookmarked)} onClick={() => onBookmark(talk._id)}>
+          <Bookmark size={18} className={talk.isBookmarked ? 'fill-primary' : ''} aria-hidden="true" />
+        </Action>
+        {isTouch && navigator.share ? <ShareButton url={url} /> : <CopyButton text={url} iconOnly className="post-action" />}
+      </div>
+    </>
   );
 });
 
